@@ -30,3 +30,9 @@ Bu disiplin geçmişteki gerçek arızalardan çıktı: 504 hatası (IPv6/firewa
 service worker cache, container'da eksik CLI bağımlılığı (vectorcraft-cli/photocraft-cli —
 2026-11-02'de `60dbb4e` ile çözüldü, Coolify build_command'ın `scripts/fetch-craft-cli.sh`'yi
 çağırdığı panelden ayrıca doğrulanmalı).
+## Çalışma ve Mühendislik Kuralları
+
+1. **Git Dalı (Branch) Disiplini:** Doğrudan `main` veya `master` dalına kod yazma. Her yeni özellik veya hata düzeltmesi için ayrı bir dal (`feat/<kisa-aciklama>` veya `fix/<kisa-aciklama>`) açarak çalış.
+2. **Güncel Dokümantasyon:** Kütüphane, SDK veya API entegrasyonu yazmadan önce güncel sürüm dokümantasyonunu kontrol et.
+3. **Tasarım ve UI Standartları:** Arayüz bileşenleri üretirken `~/.hermes/skills/` altındaki yeteneklerini (`ArtCraft`, `Superpowers` vb.) uygula; tutarsız inline stiller kullanma.
+4. **Doğrulama:** Değişiklikleri tamamlamadan önce ilgili build veya test komutunu çalıştırıp hatasız çalıştığını doğrula.
