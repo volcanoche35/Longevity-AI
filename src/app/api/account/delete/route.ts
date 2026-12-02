@@ -37,6 +37,8 @@ export async function POST(req: Request) {
 
   // user_id sütunu taşıyan tüm kullanıcı tabloları (çocuktan ebeveyne doğru).
   const userTables = [
+    'lab_results',         // lab_reports + auth.users'a bağlı (çocuk önce)
+    'lab_reports',         // auth.users'a bağlı
     'daymarks',            // user_supplements + auth.users'a bağlı
     'reminder_acks',       // reminders + auth.users'a bağlı
     'user_supplements',    // profiles.id'ye bağlı
