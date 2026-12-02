@@ -22,6 +22,7 @@ import { isRemoteMode } from '@/lib/supabase'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import SupplementSheet from '@/components/supplement-sheet'
 import ReportDownload from '@/components/report-download'
+import LabsHomeCard from '@/components/labs-home-card'
 import PerformancePanel from '@/components/performance-panel'
 import { usePreferences } from '@/lib/preferences'
 import MoodGlow from '@/components/mood-glow'
@@ -368,7 +369,7 @@ export default function DashboardPage() {
     <div className="dv-shell">
       <header className="dv-head">
         <div className="dv-head-top">
-          <p className="dv-eyebrow">LongevityAI · GÜNLÜK PANEL</p>
+          <p className="dv-eyebrow">GÜNLÜK PANEL</p>
           <CustomizeButton section="dashboard" />
         </div>
         <h1 className="dv-title font-display">
@@ -482,6 +483,8 @@ export default function DashboardPage() {
             onChanged={() => { setReloadTick(t => t + 1); reloadRemoteMarks() }}
           />
         )}
+
+        <LabsHomeCard />
 
         {dashboardPrefs.showPerformance !== false && <PerformancePanel />}
 

@@ -4,34 +4,10 @@ import { useEffect, useState } from 'react'
 import { supabase, IS_DEMO } from '@/lib/data'
 import AuthPage from './auth/page'
 import ReminderBanner from '@/components/reminder-banner'
-import Link from 'next/link'
+import { AppBar, TabBar } from '@/components/app-nav'
 import { usePathname, useRouter } from 'next/navigation'
 
 type SessionState = { user: { email?: string | null; id: string } } | null
-
-const TABS = [
-  { href: '/dashboard', icon: 'today', label: 'Bugün' },
-  { href: '/supplements', icon: 'pill', label: 'Takviyeler' },
-  { href: '/interactions', icon: 'network', label: 'Etkileşim' },
-  { href: '/tracking', icon: 'chart', label: 'Günlüğüm' },
-  { href: '/labs', icon: 'flask', label: 'Tahlillerim' },
-  { href: '/chat', icon: 'chat', label: 'Asistan' },
-  { href: '/profile', icon: 'profile', label: 'Profil' },
-  { href: '/settings', icon: 'gear', label: 'Ayarlar' },
-]
-function NavIcon({ kind }: { kind: string }) {
-  const shapes: Record<string, React.ReactNode> = {
-    today: <><path d="M4 10 12 3l8 7v10H4z"/><path d="M9 20v-7h6v7"/></>,
-    pill: <><path d="M8.5 4.5a5 5 0 0 1 7 7l-5 5a5 5 0 0 1-7-7z" transform="translate(3 1)"/><path d="m8 9 7 7"/></>,
-    network: <><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6"/></>,
-    chart: <><path d="M4 4v16h16"/><path d="m7 14 4-4 4 2 5-7"/></>,
-    flask: <><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/></>,
-    chat: <><path d="M20 11a8 8 0 0 1-8 8H7l-4 3v-7a8 8 0 1 1 17-4Z"/><path d="M8 10h8M8 14h5"/></>,
-    profile: <><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>,
-    gear: <><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></>,
-  }
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[kind]}</svg>
-}
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   /**
@@ -92,7 +68,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <main className={`mx-auto min-h-screen ${mainWidth}`}>
+      {!hideChrome && <AppBar pathname={pathname} />}
+      <main className={`mx-auto ${hideChrome ? 'min-h-screen' : 'app-view'} ${mainWidth}`} data-route={pathname}>
         {!remoteAuth && !IS_DEMO && (
           <div className="px-4 pt-3">
             <p
@@ -105,14 +82,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         )}
         {!hideChrome && <ReminderBanner />}
         {children}
-        {!hideChrome && (
-          <nav className="app-nav tabbar" aria-label="Ana menü">
-            {TABS.map(t => <Link key={t.href} href={t.href} className="app-nav-link" aria-current={pathname.startsWith(t.href) ? 'page' : undefined}>
-              <NavIcon kind={t.icon} /><span>{t.label}</span>
-            </Link>)}
-          </nav>
-        )}
       </main>
+      {!hideChrome && <TabBar pathname={pathname} />}
     </div>
   )
 }
