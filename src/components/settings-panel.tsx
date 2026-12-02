@@ -301,6 +301,7 @@ export default function SettingsPanel({
       </Note>
       <InfoLink href="/tracking" title="Günlüğüm ekranı" detail="Kayıtları görüntüle ve sürdür." />
       <InfoLink href="/reminders" title="Hatırlatıcılar" detail="Kayıt saatlerini planla." />
+      <InfoLink href="/labs" title="Tahlillerim" detail="Kan tahlili değerlerini gir, notları ve trendi gör." />
     </section>
   )
 }

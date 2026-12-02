@@ -10,6 +10,10 @@ export const KVKK_CONSENT_VERSION = '1.0'
 export const KVKK_CONSENT_LABEL =
   '6698 sayılı KVKK kapsamında hazırlanan Aydınlatma Metni\'ni okudum; kişisel verilerimin ve özel nitelikli sağlık verilerimin belirtilen amaçlarla işlenmesine ve yurt dışına aktarılmasına açık rıza veriyorum.'
 
+/** Kan tahlili modülüne özel, işaretsiz başlayan ek onay etiketi (KVKK m.6 açık rıza). */
+export const LAB_CONSENT_LABEL =
+  'Kan tahlili verilerimin (laboratuvar belirteç değerleri, birim, referans aralığı ve işaretler) yalnızca bu uygulamada işlenmesine, yukarıdaki Aydınlatma Metni kapsamında açık rıza veriyorum. Bu veriler yapay zekâ sunucusuna gönderilmez.'
+
 /**
  * Kişisel Verilerin Korunması ve İşlenmesi Hakkında Aydınlatma Metni.
  * KVKK m.10 + GDPR'ye uygun, Türkiye'de en yaygın kullanılan standart şablondur.
@@ -27,7 +31,8 @@ export const KVKK_SECTIONS: KvkkSection[] = [
       '• Kimlik bilgileri: ad, e-posta adresi.\n' +
       '• Özel nitelikli kişisel veriler (sağlık verisi): yaş, cinsiyet, boy, kilo, sağlık hedefi, kullandığınız ilaçlar, bilinen hastalıklar/özel durumlar ve alerjiler.\n' +
       '• Takviye kullanım kayıtları: kullandığınız takviyeler, dozaj ve kullanım zamanları.\n' +
-      '• Günlük özbildirim verileri: enerji, uyku ve sindirim durumunuza ilişkin beyanlarınız.',
+      '• Günlük özbildirim verileri: enerji, uyku ve sindirim durumunuza ilişkin beyanlarınız.\n' +
+      '• Kan tahlili verileri: laboratuvar belirteç değerleri, birim, lab referans aralığı ve işaretler (ad, T.C. kimlik gibi kimlik bilgileri ve PDF dosyası saklanmaz; PDF cihazınızda kalır).',
   },
   {
     title: '3. Kişisel Verilerin İşlenme Amaçları',

@@ -3,6 +3,7 @@ import { listSupplements } from './data'
 import { loadWellnessAsync } from './wellness'
 import { readMarksAsync } from './daymarks'
 import { getPreferences } from './preferences'
+import { loadLabReportsAsync } from './labs/store'
 
 export interface ExportBundle {
   exportedAt: string
@@ -11,18 +12,20 @@ export interface ExportBundle {
   profile: unknown
   supplements: unknown
   wellness: unknown
+  labs: unknown
   dayMarks: unknown
   preferences: unknown
   theme: string
 }
 
-/** Kullanıcının tüm verisini toplar (profil + takviye + günlük + tercih). */
+/** Kullanıcının tüm verisini toplar (profil + takviye + günlük + tahlil + tercih). */
 export async function collectUserData(): Promise<ExportBundle> {
-  const [profile, supplements, wellness, dayMarks] = await Promise.all([
+  const [profile, supplements, wellness, dayMarks, labs] = await Promise.all([
     loadProfileAsync(),
     listSupplements(),
     loadWellnessAsync(),
     readMarksAsync(),
+    loadLabReportsAsync(),
   ])
   let theme = 'indigo'
   try { theme = localStorage.getItem('biotrack.theme.v1') || 'indigo' } catch { /* yok */ }
@@ -33,6 +36,7 @@ export async function collectUserData(): Promise<ExportBundle> {
     profile,
     supplements,
     wellness,
+    labs,
     dayMarks,
     preferences: getPreferences(),
     theme,
