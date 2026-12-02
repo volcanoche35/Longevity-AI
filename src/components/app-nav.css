@@ -1,0 +1,195 @@
+/* ═══════════════════════════════════════════════════════════════════
+   LongevityAI · Navigasyon: üst bar, yan menü, alt sekmeler, sayfa geçişi
+   Renkler yalnız tema değişkenlerinden; tek vurgu rengi var(--primary).
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --appbar-h: calc(56px + env(safe-area-inset-top, 0px));
+  --tabbar-h: calc(65px + env(safe-area-inset-bottom, 0px));
+  --nav-ease: cubic-bezier(.22, 1, .36, 1);
+}
+/* Klavye odağı ve sayfa içi bağlantılar sabit barların altında kalmasın. */
+html:has(.appbar) {
+  scroll-padding-top: calc(var(--appbar-h) + 8px);
+  scroll-padding-bottom: calc(var(--tabbar-h) + 8px);
+}
+
+.nav-icon { flex: none; width: 22px; height: 22px; stroke-width: 1.7; }
+
+/* ── üst bar ────────────────────────────────────────────────────── */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--appbar-h);
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid transparent;
+  background: var(--bg);
+  transition: border-color .2s ease;
+}
+.appbar[data-scrolled] { border-bottom-color: var(--line); }
+.appbar-inner {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: 0 8px;
+}
+.appbar-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-2);
+  transition: background .18s ease, color .18s ease;
+}
+.appbar-btn:hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+.appbar-btn[aria-current='page'] { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+.appbar-title { display: grid; place-items: center; margin: 0; overflow: hidden; }
+.appbar-title > span { grid-area: 1 / 1; max-width: 100%; transition: opacity .2s ease, transform .28s var(--nav-ease); }
+.appbar-brand { margin: 0; font-family: var(--serif); font-size: 18px; font-weight: 500; letter-spacing: -.01em; color: var(--text); }
+.appbar-brand b { margin-left: 1px; font-weight: 600; color: var(--primary); }
+.appbar-section { font-size: 15px; font-weight: 600; color: var(--text); opacity: 0; transform: translateY(10px); }
+.appbar[data-scrolled] .appbar-title .appbar-brand { opacity: 0; transform: translateY(-10px); }
+.appbar[data-scrolled] .appbar-section { opacity: 1; transform: none; }
+
+/* ── yan menü ───────────────────────────────────────────────────── */
+.drawer {
+  width: min(320px, calc(100vw - 56px));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0 20px 20px 0;
+  background: var(--surface);
+  color: var(--text);
+  transform: translateX(-100%);
+  transition: transform .28s var(--nav-ease), overlay .28s allow-discrete, display .28s allow-discrete;
+}
+.drawer[open] { transform: none; }
+.drawer::backdrop {
+  background: rgba(0, 0, 0, .55);
+  opacity: 0;
+  transition: opacity .28s ease, overlay .28s allow-discrete, display .28s allow-discrete;
+}
+.drawer[open]::backdrop { opacity: 1; }
+@starting-style {
+  .drawer[open] { transform: translateX(-100%); }
+  .drawer[open]::backdrop { opacity: 0; }
+}
+.drawer-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.drawer-head { display: flex; flex: none; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 24px; }
+.drawer-nav { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.drawer-nav ul { margin: 0; padding: 0; list-style: none; }
+.drawer-scroll { flex: 1; min-height: 0; padding: 0 12px 12px; overflow-y: auto; overscroll-behavior: contain; }
+.drawer-group { margin: 0; padding: 16px 12px 6px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+  transition: background .18s ease;
+}
+.drawer-link .nav-icon { color: var(--text-2); }
+.drawer-link:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.drawer-link[aria-current='page'] { background: color-mix(in srgb, var(--primary) 14%, transparent); font-weight: 700; }
+.drawer-link[aria-current='page'] .nav-icon { color: var(--primary); }
+.drawer-nav .drawer-account { flex: none; padding: 8px 12px 12px; border-top: 1px solid var(--line); }
+
+/* Kısa ekran (küçük telefon, yatay tutuş): hesap bölümü sabit durmaz, liste bütün kayar. */
+@media (max-height: 640px) {
+  .drawer-nav { overflow-y: auto; overscroll-behavior: contain; }
+  .drawer-scroll { flex: none; overflow: visible; }
+}
+
+/* ── alt sekmeler ───────────────────────────────────────────────── */
+.app-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  max-width: 640px;
+  margin: auto;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--input-border);
+  background: var(--input-bg);
+}
+.app-nav-link {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 52px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--nav-text);
+  text-decoration: none;
+  transition: color .18s ease;
+}
+.app-nav-link .nav-icon {
+  box-sizing: content-box;
+  padding: 3px 14px;
+  border-radius: 999px;
+  transition: background .22s ease, color .18s ease, transform .28s var(--nav-ease);
+}
+@media (hover: hover) { .app-nav-link:hover { color: var(--text); } }
+.app-nav-link:active .nav-icon { transform: scale(.92); }
+.app-nav-link[aria-current='page'] { font-weight: 700; color: var(--text); }
+.app-nav-link[aria-current='page'] .nav-icon { background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); }
+
+:is(.appbar-btn, .drawer-link, .app-nav-link):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+@media (max-width: 359px) {
+  .app-nav { padding-right: 2px; padding-left: 2px; }
+  .app-nav-link { font-size: 10px; }
+}
+@media (min-width: 640px) {
+  .app-nav { border: 1px solid var(--input-border); border-bottom: 0; border-radius: 20px 20px 0 0; }
+}
+@media (min-width: 1024px) {
+  :root { --tabbar-h: 78px; }
+  .app-nav { bottom: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--input-border); border-radius: 18px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); }
+  .app-nav-link { flex-direction: row; gap: 4px; min-height: 48px; font-size: 13px; }
+  .app-nav-link .nav-icon { padding: 3px 6px; }
+}
+
+/* ── sayfa alanı ────────────────────────────────────────────────── */
+.app-view { min-height: calc(100dvh - var(--appbar-h)); }
+/* Yeni rota yeni DOM demektir: giriş animasyonu kendiliğinden bir kez oynar.
+   "backwards": bitince transform kalmaz, sayfa içi position:fixed bozulmaz. */
+.app-view > * { animation: view-in .24s var(--nav-ease) backwards; }
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
+/* Sohbet ekranı tam yüksekliktir; üst bar eklenince mesaj kutusu alt barın altına kaymasın. */
+.app-view[data-route='/chat'] > div:last-child { height: calc(100dvh - var(--appbar-h) - var(--tabbar-h)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer::backdrop { transition: none; }
+}

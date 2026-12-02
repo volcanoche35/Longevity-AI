@@ -987,3 +987,22 @@
 .dv-conflict { border: 1px solid rgba(255,154,122,.35); background: rgba(255,107,74,.07); border-radius: 14px; padding: 10px 12px; font-size: 12px; line-height: 1.45; color: var(--text); }
 .dv-conflict p { margin: 0 0 4px; }
 .dv-conflict span { display: block; color: var(--text-3); font-size: 10.5px; margin-top: 4px; }
+
+/* ── Başlık satırı, açık tema ve masaüstü yerleşimi ─────────────── */
+.dv-head-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dv-side > .pf-card { margin-top: 0; }
+/* Sabit beyaz tonlar açık temada görünmüyordu: işaret dairesi ve işaretli satır adı. */
+.dv-check:not(.is-on) { border-color: color-mix(in srgb, var(--text) 38%, transparent); }
+.dv-row[aria-pressed='true'] .dv-row-name { color: var(--text-2); }
+.dv-list li + li .dv-row { border-top-color: var(--line); }
+
+/* Sol: his · özet · tahliller · performans — sağ: başlık · bugünkü kayıtlar · alt bilgi.
+   .dv-side kutusu kalkar, DOM (ve odak) sırası mobildekiyle aynı kalır. */
+@media (min-width: 1024px) {
+  .dv-shell { grid-template-rows: auto auto 1fr auto; padding-bottom: calc(var(--tabbar-h) + 32px); }
+  .dv-side { display: contents; }
+  .dv-side > .dv-today { grid-column: 2; grid-row: 2 / span 2; }
+  .dv-side > .lh-card { grid-column: 1; grid-row: 3; }
+  .dv-side > .pf-card { grid-column: 1; grid-row: 4; }
+  .dv-side > .dv-foot { grid-column: 2; grid-row: 4; }
+}
