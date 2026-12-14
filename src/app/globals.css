@@ -12,7 +12,7 @@
   --overlay:rgba(255,255,255,.03); --overlay-2:rgba(255,255,255,.02);
   --grade-a:#2fc1b4; --grade-b:#ebd3a2; --grade-c:#eb7a54;
   --serif:'Fraunces',Georgia,serif;
-  --r-lg:18px; --r-md:14px;
+  --r-lg:14px; --r-md:10px;
 }
 * {box-sizing:border-box}
 html,body {background:var(--bg)}
@@ -26,7 +26,7 @@ button:disabled {cursor:wait}
 .glass-card:hover {border-color:rgba(235,211,162,.22)}
 .glass-strong {background:var(--surface-2);box-shadow:0 12px 40px #0008}
 .text-gradient {color:var(--text);background:none}
-.chip {display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:500;border:1px solid var(--line);background:var(--overlay)}
+.chip {display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:500;border:1px solid var(--line);background:var(--overlay)}
 .chip-a {color:var(--vital);background:color-mix(in srgb, var(--primary) 7%, transparent);border-color:color-mix(in srgb, var(--primary) 25%, transparent)}
 .chip-b {color:var(--amber);background:color-mix(in srgb, var(--amber) 7%, transparent);border-color:color-mix(in srgb, var(--amber) 25%, transparent)}
 .chip-c {color:var(--grade-c);background:color-mix(in srgb, var(--magenta) 7%, transparent);border-color:color-mix(in srgb, var(--magenta) 25%, transparent)}
@@ -37,8 +37,8 @@ button:disabled {cursor:wait}
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 input,select,textarea {font-size:16px!important}
 ::selection {background:color-mix(in srgb, var(--primary) 25%, transparent);color:var(--text)}
-.supplement-form {background:var(--surface);border:1px solid var(--line);border-radius:18px}
-.dose-section {background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.supplement-form {background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.dose-section {background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
 .field-label {display:block;color:var(--text-2);font-size:12px;line-height:1.5;margin-bottom:6px}
 .dose-input {display:block;min-width:0;width:100%;background:var(--input-bg);color:var(--text);border:1px solid var(--input-border);border-radius:10px;padding:12px;outline:none;accent-color:var(--primary)}
 .dose-input:focus-visible {border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent)}
@@ -46,13 +46,13 @@ input,select,textarea {font-size:16px!important}
 .theme-select {position:relative;min-width:0}
 .theme-select:has([aria-expanded='true']) {z-index:40}
 .theme-select-trigger {display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:16px;min-height:48px;cursor:pointer}
-.theme-options {position:absolute;top:100%;left:0;right:0;margin-top:6px;max-height:240px;overflow-y:auto;z-index:40;padding:5px;background:var(--popover-bg);border:1px solid var(--popover-border);border-radius:12px;box-shadow:0 16px 40px #000a}
-.theme-option {display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:11px 12px;min-height:44px;border-radius:8px;color:var(--text);background:transparent;cursor:pointer}
+.theme-options {position:absolute;top:100%;left:0;right:0;margin-top:6px;max-height:240px;overflow-y:auto;z-index:40;padding:5px;background:var(--popover-bg);border:1px solid var(--popover-border);border-radius:10px;box-shadow:0 16px 40px #000a}
+.theme-option {display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:11px 12px;min-height:44px;border-radius:6px;color:var(--text);background:transparent;cursor:pointer}
 .theme-option[aria-selected='true'] {color:var(--primary-soft);background:color-mix(in srgb, var(--primary) 15%, transparent)}
 .theme-option:hover,.theme-option:focus-visible {outline:1px solid var(--primary);background:color-mix(in srgb, var(--primary) 10%, transparent)}
-.dose-row {padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
-.dose-add {width:100%;border:1px solid color-mix(in srgb, var(--primary) 36%, transparent);border-radius:10px;padding:12px;color:var(--primary);background:color-mix(in srgb, var(--primary) 3%, transparent);font-size:13px;min-height:44px}
-.dose-total {background:color-mix(in srgb, var(--primary) 7%, transparent);border:1px solid color-mix(in srgb, var(--primary) 25%, transparent);color:var(--primary-soft);padding:12px;margin-top:12px;border-radius:12px;font-size:14px;font-weight:600}
+.dose-row {padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.dose-add {width:100%;border:1px solid color-mix(in srgb, var(--primary) 36%, transparent);border-radius:10px;padding:12px;color:var(--primary);background:color-mix(in srgb, var(--primary) 3%, transparent);font-size:14px;min-height:44px}
+.dose-total {background:color-mix(in srgb, var(--primary) 7%, transparent);border:1px solid color-mix(in srgb, var(--primary) 25%, transparent);color:var(--primary-soft);padding:12px;margin-top:12px;border-radius:10px;font-size:14px;font-weight:600}
 [role=alert] {color:var(--alert)}
 
 /* Navigasyon (üst bar, yan menü, alt sekmeler): src/components/app-nav.css */

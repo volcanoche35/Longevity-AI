@@ -30,11 +30,11 @@ function InteractionNotes({ name }: { name: string }) {
   return (
     <div className="mt-2 space-y-1" aria-label={`${name} etkileşim notları`}>
       {notes.map((n, i) => (
-        <p key={i} className="text-[11px] leading-snug flex gap-1.5" style={{ color: KIND_COLOR[n.kind] }}>
+        <p key={i} className="text-xs leading-snug flex gap-1.5" style={{ color: KIND_COLOR[n.kind] }}>
           <Icon name={KIND_ICON[n.kind]} size={16} /><span className="text-[var(--text-2)]">{n.text} <span className="text-[var(--text-3)]">· {n.source}</span></span>
         </p>
       ))}
-      <p className="text-[10px] text-[var(--text-3)]">{NOTE_DISCLAIMER}</p>
+      <p className="text-xs text-[var(--text-3)]">{NOTE_DISCLAIMER}</p>
     </div>
   )
 }
@@ -204,7 +204,7 @@ export default function SupplementsPage() {
                       <CategoryMark category={s.category} />
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm text-white truncate">{s.name}</span>
-                        <span className="block text-[10px] text-[var(--text-3)] truncate">
+                        <span className="block text-xs text-[var(--text-3)] truncate">
                           {s.category}{s.dailyRef ? ` · DSÖ ${s.dailyRef}` : ''}
                         </span>
                       </span>
@@ -261,8 +261,8 @@ export default function SupplementsPage() {
               {extResult.map((r, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2 mb-1">
                   <span className="text-sm text-white font-medium">{r.name}</span>
-                  <span className="text-[10px] text-[var(--text-3)]">{r.category} · {r.grade}</span>
-                  {r.dailyRef ? <span className="text-[10px] text-[var(--amber)]">DSÖ {r.dailyRef}</span> : null}
+                  <span className="text-xs text-[var(--text-3)]">{r.category} · {r.grade}</span>
+                  {r.dailyRef ? <span className="text-xs text-[var(--amber)]">DSÖ {r.dailyRef}</span> : null}
                 </div>
               ))}
               <label className="block mt-3"><span className="field-label">Günlük miktar (mg)</span>
@@ -302,9 +302,9 @@ export default function SupplementsPage() {
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm text-white truncate">{s.name}</p>
                   <div className="flex gap-2 mt-0.5 flex-wrap">
-                    {s.dosage && <span className="text-[11px] text-[var(--text-2)]">{s.dosage}</span>}
-                    <span className="text-[11px] text-[var(--text-3)]">· {s.frequency}</span>
-                    {s.schedule.length > 0 && <span className="text-[11px] text-[var(--text-2)] inline-flex items-center gap-1">· <Icon name="clock" size={16} /> {s.schedule.join(', ')}</span>}
+                    {s.dosage && <span className="text-xs text-[var(--text-2)]">{s.dosage}</span>}
+                    <span className="text-xs text-[var(--text-3)]">· {s.frequency}</span>
+                    {s.schedule.length > 0 && <span className="text-xs text-[var(--text-2)] inline-flex items-center gap-1">· <Icon name="clock" size={16} /> {s.schedule.join(', ')}</span>}
 
                   </div>
                   <InteractionNotes name={s.name} />

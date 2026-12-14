@@ -84,7 +84,7 @@ export default function ReportDownload() {
                 border: '1px solid var(--line, #e7e9df)',
                 background: days === d ? 'var(--primary, #2e8a74)' : 'transparent',
                 color: days === d ? '#0d1f45' : 'var(--text-2, #8a96af)',
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: 600,
               }}
             >

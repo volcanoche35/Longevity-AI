@@ -73,7 +73,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {!remoteAuth && !IS_DEMO && (
           <div className="px-4 pt-3">
             <p
-              className="text-[11px] leading-snug rounded-xl px-3 py-2"
+              className="text-xs leading-snug rounded-xl px-3 py-2"
               style={{ background: 'rgba(255,176,32,.08)', border: '1px solid rgba(255,176,32,.28)', color: 'var(--amber)' }}
             >
               Yerel mod: Supabase yapılandırılmamış. Üyelik kapalı, veriler yalnızca bu cihazda tutulur.

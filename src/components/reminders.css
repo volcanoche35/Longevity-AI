@@ -11,21 +11,21 @@
 .rem-head { padding: 4px 2px 0; }
 .rem-kicker {
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: 0.2em;
   color: var(--primary);
 }
 .rem-head h1 {
   margin: 8px 0 0;
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 .rem-intro {
   margin: 9px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--text-2);
 }
@@ -39,11 +39,11 @@
 .rem-btn {
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid var(--surface-2);
   background: var(--input-bg);
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
@@ -84,7 +84,7 @@
 .rem-error {
   margin: 12px 0 0;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 12px;
   line-height: 1.55;
 }
@@ -116,7 +116,7 @@
   margin-top: 16px;
   padding: 15px;
   border: 1px solid var(--popover-bg);
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--bg-3);
   display: grid;
   gap: 12px;
@@ -168,7 +168,7 @@
 .rem-chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .rem-hint {
   margin: 8px 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.55;
   color: var(--text-3);
 }
@@ -185,7 +185,7 @@
 }
 .rem-section-head h2 {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 650;
   letter-spacing: 0.02em;
   color: var(--text-2);
@@ -197,7 +197,7 @@
   border: 1px solid var(--surface-2);
   background: var(--input-bg);
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
 }
 .rem-empty-line {
@@ -206,13 +206,13 @@
   border: 1px dashed var(--popover-bg);
   border-radius: 14px;
   color: var(--text-3);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.55;
 }
 .rem-empty {
   padding: 22px 18px;
   border: 1px dashed var(--surface-2);
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--bg-3);
   text-align: center;
 }
@@ -242,7 +242,7 @@
   gap: 8px 12px;
   padding: 13px;
   border: 1px solid var(--input-border);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--bg-2);
 }
 .rem-card-due {
@@ -252,7 +252,7 @@
 }
 .rem-time {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 650;
   line-height: 1.25;
   color: var(--text);
@@ -276,7 +276,7 @@
 }
 .rem-meta {
   margin: 3px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
 }
 .rem-note {
@@ -294,7 +294,7 @@
   border: 1px solid var(--surface-2);
   background: var(--input-bg);
   color: var(--text-3);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.7;
 }
@@ -340,7 +340,7 @@
   margin-top: 26px;
   padding: 14px;
   border: 1px solid var(--surface);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--bg-2);
   font-size: 12px;
   line-height: 1.65;
@@ -353,13 +353,13 @@
   color: var(--alert);
   text-decoration: underline;
   text-underline-offset: 2px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .rem-edu-muted { margin-top: 9px !important; color: var(--text-3); }
 
 .rem-footnote {
   margin: 16px 2px 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-3);
 }

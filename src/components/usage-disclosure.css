@@ -11,7 +11,7 @@
 
 .usage-disclosure__title {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -37,7 +37,7 @@
   gap: 8px;
   min-height: 44px;
   padding: 6px 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   color: var(--text);
@@ -64,12 +64,12 @@
 .usage-disclosure__summary:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 .usage-disclosure__body {
   padding: 2px 0 4px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--text-2);
 }
@@ -86,7 +86,7 @@
   border-radius: 10px;
   background: color-mix(in srgb, var(--primary) 5%, transparent);
   color: var(--primary);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -137,14 +137,14 @@
 .info-head { padding: 4px 2px 0; }
 .info-kicker {
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: 0.2em;
   color: var(--primary);
 }
 .info-head h1 {
   margin: 8px 0 0;
-  font-size: 25px;
+  font-size: 24px;
   line-height: 1.18;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -181,7 +181,7 @@
 .info-note {
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--amber) 24%, transparent);
-  border-radius: 12px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--amber) 5%, transparent);
   color: #a0907a !important;
 }
@@ -211,14 +211,14 @@
 .info-sources li {
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--surface-2);
 }
 .info-sources a {
   display: block;
   min-height: 44px;
   padding: 8px 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
   color: var(--text);

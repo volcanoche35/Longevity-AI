@@ -104,6 +104,50 @@ forbid('mood-glow/css', cssFiles, /\.mood-glow|mg-aura|mg-breathe/)
   }
 }
 
+// ── Task 6: 12px taban, yazı ölçeği, yarıçap ölçeği ───────────────────
+// Ölçek: caption 12 · small 14 · body 16 · title 17 · h2 20 · h1 24 · display 30 (· 36 masaüstü display)
+const FONT_PX = new Set([12, 14, 16, 17, 20, 24, 30, 36])
+const RADIUS_OK = new Set(['0', '6px', '10px', '14px', '999px', 'var(--r-md)', 'var(--r-lg)', 'inherit'])
+{
+  const declRe = (prop) => new RegExp(`(?:^|[;{\\s])${prop}\\s*:\\s*([^;}]+)`, 'gi')
+  for (const { file, text } of cssFiles) {
+    text.split('\n').forEach((line, i) => {
+      for (const m of line.matchAll(declRe('font-size'))) {
+        checks++
+        for (const px of m[1].matchAll(/(\d+(?:\.\d+)?)px/g)) {
+          const n = Number(px[1])
+          if (!FONT_PX.has(n)) failures.push(`[font-size ${n}px] ${rel(file)}:${i + 1}  ${line.trim().slice(0, 90)}`)
+        }
+        if (/\d(?:\.\d+)?(r?em)\b/.test(m[1])) failures.push(`[font-size em/rem] ${rel(file)}:${i + 1}  ${m[1].trim()}`)
+      }
+      for (const m of line.matchAll(declRe('border(?:-[a-z]+)*-radius'))) {
+        checks++
+        for (const part of m[1].trim().replace(/\s*!important/, '').split(/\s+(?![^(]*\))/)) {
+          if (!RADIUS_OK.has(part)) failures.push(`[radius ${part}] ${rel(file)}:${i + 1}  ${line.trim().slice(0, 90)}`)
+        }
+      }
+    })
+  }
+  // TSX'te keyfi piksel yazı boyutu da aynı ölçekte (text-[10px] / text-[11px] yasak)
+  for (const { file, text } of tsxFiles) {
+    text.split('\n').forEach((line, i) => {
+      for (const m of line.matchAll(/text-\[(\d+(?:\.\d+)?)px\]/g)) {
+        checks++
+        if (!FONT_PX.has(Number(m[1]))) failures.push(`[text-[${m[1]}px]] ${rel(file)}:${i + 1}  ${line.trim().slice(0, 90)}`)
+      }
+      for (const m of line.matchAll(/fontSize\s*(?::|=\{)\s*['"]?(\d+(?:\.\d+)?)/g)) {
+        checks++
+        if (!FONT_PX.has(Number(m[1]))) failures.push(`[fontSize ${m[1]}] ${rel(file)}:${i + 1}`)
+      }
+    })
+  }
+  // Global yarıçap token'ları da ölçeğe uyar
+  const globals = fs.readFileSync(path.join(SRC, 'app', 'globals.css'), 'utf8')
+  checks += 2
+  if (!/--r-lg\s*:\s*14px/.test(globals)) failures.push('[radius token] --r-lg 14px olmalı')
+  if (!/--r-md\s*:\s*10px/.test(globals)) failures.push('[radius token] --r-md 10px olmalı')
+}
+
 if (failures.length) {
   console.error(`Tasarım lint ihlali (${failures.length}):\n` + failures.join('\n'))
 }

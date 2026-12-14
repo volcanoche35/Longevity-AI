@@ -44,7 +44,7 @@ html:has(.appbar) {
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   background: transparent;
   color: var(--text-2);
   transition: background .18s ease, color .18s ease;
@@ -53,9 +53,9 @@ html:has(.appbar) {
 .appbar-btn[aria-current='page'] { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
 .appbar-title { display: grid; place-items: center; margin: 0; overflow: hidden; }
 .appbar-title > span { grid-area: 1 / 1; max-width: 100%; transition: opacity .2s ease, transform .28s var(--nav-ease); }
-.appbar-brand { margin: 0; font-family: var(--serif); font-size: 18px; font-weight: 500; letter-spacing: -.01em; color: var(--text); }
+.appbar-brand { margin: 0; font-family: var(--serif); font-size: 17px; font-weight: 500; letter-spacing: -.01em; color: var(--text); }
 .appbar-brand b { margin-left: 1px; font-weight: 600; color: inherit; }
-.appbar-section { font-size: 15px; font-weight: 600; color: var(--text); opacity: 0; transform: translateY(10px); }
+.appbar-section { font-size: 16px; font-weight: 600; color: var(--text); opacity: 0; transform: translateY(10px); }
 .appbar[data-scrolled] .appbar-title .appbar-brand { opacity: 0; transform: translateY(-10px); }
 .appbar[data-scrolled] .appbar-section { opacity: 1; transform: none; }
 
@@ -70,7 +70,7 @@ html:has(.appbar) {
   overflow: hidden;
   border: 0;
   border-right: 1px solid var(--line);
-  border-radius: 0 20px 20px 0;
+  border-radius: 0 14px 14px 0;
   background: var(--surface);
   color: var(--text);
   transform: translateX(-100%);
@@ -104,8 +104,8 @@ html:has(.appbar) {
   gap: 14px;
   min-height: 48px;
   padding: 0 12px;
-  border-radius: 12px;
-  font-size: 15px;
+  border-radius: 10px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--text);
   text-decoration: none;
@@ -146,8 +146,8 @@ html:has(.appbar) {
   gap: 3px;
   min-width: 0;
   min-height: 52px;
-  border-radius: 12px;
-  font-size: 11px;
+  border-radius: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--nav-text);
@@ -169,15 +169,15 @@ html:has(.appbar) {
 
 @media (max-width: 359px) {
   .app-nav { padding-right: 2px; padding-left: 2px; }
-  .app-nav-link { font-size: 10px; }
+  .app-nav-link { font-size: 12px; }
 }
 @media (min-width: 640px) {
-  .app-nav { border: 1px solid var(--input-border); border-bottom: 0; border-radius: 20px 20px 0 0; }
+  .app-nav { border: 1px solid var(--input-border); border-bottom: 0; border-radius: 14px 14px 0 0; }
 }
 @media (min-width: 1024px) {
   :root { --tabbar-h: 78px; }
-  .app-nav { bottom: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--input-border); border-radius: 18px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); }
-  .app-nav-link { flex-direction: row; gap: 4px; min-height: 48px; font-size: 13px; }
+  .app-nav { bottom: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--input-border); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); }
+  .app-nav-link { flex-direction: row; gap: 4px; min-height: 48px; font-size: 14px; }
   .app-nav-link .nav-icon { padding: 3px 6px; }
 }
 

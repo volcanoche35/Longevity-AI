@@ -15,7 +15,7 @@
   color: var(--text-2);
   background: var(--surface);
   border: 1px solid var(--surface-2);
-  border-radius: 16px;
+  border-radius: 14px;
 }
 
 .ixp-hero {
@@ -36,7 +36,7 @@
 
 .ixp-hero__sub {
   margin: 4px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--text-3);
 }
@@ -69,7 +69,7 @@
 .ixp-stat--syn .ixp-stat__num { color: var(--primary); }
 
 .ixp-stat__label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   text-align: center;
 }
@@ -83,7 +83,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 10px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text);
 }
@@ -100,7 +100,7 @@
   padding: 12px 14px;
   background: var(--surface-2);
   border: 1px solid var(--surface-2);
-  border-radius: 12px;
+  border-radius: 10px;
   min-width: 0;
 }
 
@@ -115,7 +115,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
   overflow-wrap: anywhere;
@@ -133,14 +133,14 @@
 
 .ixp-item__cond {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-2);
 }
 
 .ixp-item__src {
   margin: 8px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
 }
 
@@ -152,7 +152,7 @@
 
 .ixp-item__recs p {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.55;
   color: var(--text-2);
 }
@@ -160,7 +160,7 @@
 .ixp-item__tag {
   display: inline-block;
   margin-right: 6px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -168,7 +168,7 @@
 }
 
 .ixp-page__note {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-2);
   border-left: 2px solid var(--primary);
@@ -177,7 +177,7 @@
 
 .ixp-page__disclaimer {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-3);
 }

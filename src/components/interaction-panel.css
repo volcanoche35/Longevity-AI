@@ -4,7 +4,7 @@
   margin-bottom: 20px;
   background: var(--surface);
   border: 1px solid var(--line, var(--surface-2));
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
 }
 
@@ -56,7 +56,7 @@
 
 .ixp-kicker {
   margin: 12px 0 8px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -85,7 +85,7 @@
 .ixp-card {
   background: var(--surface-2, var(--surface-2));
   border: 1px solid var(--surface-2);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 12px;
   min-width: 0;
 }
@@ -107,7 +107,7 @@
 
 .ixp-label {
   display: inline-block;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--primary);
@@ -123,7 +123,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
   overflow-wrap: anywhere;
@@ -140,7 +140,7 @@
 }
 
 .ixp-dosage-tag {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -151,7 +151,7 @@
 
 .ixp-condition {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-2);
 }
@@ -209,7 +209,7 @@
 
 .ixp-scope {
   margin: 6px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-3);
 }
@@ -219,6 +219,6 @@
   .ixp-toggle { padding: 12px; }
   .ixp-body { padding: 2px 12px 12px; }
   .ixp-card { padding: 10px; }
-  .ixp-pair { font-size: 12.5px; }
+  .ixp-pair { font-size: 12px; }
   .ixp-condition { font-size: 12px; }
 }
