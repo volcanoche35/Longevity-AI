@@ -6,7 +6,8 @@ import Link from 'next/link'
 import ThemeSelect from './theme-select'
 import './mobile-app.css'
 import { EMPTY_PROFILE, clearProfile, loadProfile, loadProfileAsync, onProfileChange, profileStorageInfo, saveProfile, saveProfileAsync, type LocalProfile } from '@/lib/profile'
-import { isRemoteMode, supabase } from '@/lib/supabase'
+import { isDemoMode, isRemoteMode, supabase } from '@/lib/supabase'
+import { storageMode, storageNotice } from '@/lib/storage-notice'
 import { askAssistant, clearLocalDemoData, listSupplements } from '@/lib/data'
 import { removeRaw } from '@/lib/local-store'
 import { DAY_MARKS_KEY } from '@/lib/daymarks'
@@ -111,7 +112,7 @@ export default function ProfileEditor({ welcome = false }: { welcome?: boolean }
       <p className="text-[10px] font-mono tracking-[.2em] text-[var(--primary)]">LongevityAI · {welcome ? 'HOŞ GELDİN' : 'PROFİLİM'}</p>
       <h1 className="text-2xl font-bold text-white mt-2">{welcome ? 'Sana göre bir başlangıç.' : 'Sağlık profilin'}</h1>
       <p className="text-sm text-[var(--text-2)] mt-2 leading-relaxed">{welcome ? 'Profilini bir kez doldur; sonraki açılışlarda kaldığın yerden devam et. İzin verdiğin AI değerlendirmesi bu bilgilerle kişiselleşir.' : 'Bilgilerini güncelle, paylaşımı yönet ve istersen AI ile değerlendir.'}</p>
-      <span className="chip chip-b mt-3">Test sürümü · güvenli kayıt</span>
+      <span className="chip chip-b mt-3">{storageNotice(storageMode(remote, isDemoMode()))}</span>
     </header>
     <form onSubmit={save} className="space-y-4">
       <section className="dose-section space-y-4">
@@ -147,7 +148,7 @@ export default function ProfileEditor({ welcome = false }: { welcome?: boolean }
     </form>
     {analysis && <section className="dose-section mt-4" aria-label="AI profil değerlendirmesi"><h2 className="font-semibold mb-3 text-[var(--amber)]">Profiline göre genel değerlendirme</h2><p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-2)]">{analysis}</p></section>}
     <div className="text-xs text-[var(--text-2)] leading-relaxed mt-4">
-      <p>Profil ve ürün kayıtların hesabına bağlı olarak güvenli bulutta (Supabase) saklanır. AI paylaşım izni kapalı olsa bile gönderdiğin sohbet mesajı ve takviye adları yanıt için sağlayıcıya iletilir.</p>
+      <p>AI paylaşım izni kapalı olsa bile gönderdiğin sohbet mesajı ve takviye adları yanıt için sağlayıcıya iletilir.</p>
       {storage.mode !== 'local' && <p role="alert" className="text-[var(--primary)] mt-2">Tarayıcı depolamasına erişilemiyor; kalıcı kayıt yapılamayabilir.</p>}
     </div>
     {!welcome && <><Link href="/dashboard" className="block text-center mt-4 text-sm text-[var(--primary)]">Panele dön →</Link>{remote ? <><button type="button" onClick={logout} className="dose-add mt-5">Çıkış yap</button><button type="button" onClick={deleteAccount} className="dose-add mt-3" style={{ color: '#eb5324' }}>Hesabımı ve verilerimi sil</button></> : <button type="button" onClick={clear} className="dose-add mt-5">Bu cihazdaki verilerimi sil</button>}</>}

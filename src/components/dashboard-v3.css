@@ -717,13 +717,15 @@
   margin-top: 2px;
 }
 
-.dv-privacy {
-  margin: 0;
-  font-size: 10.5px;
-  line-height: 1.5;
-  color: var(--text-3);
+.dv-datalink {
+  align-self: flex-start;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.dv-privacy--dim { opacity: 0.78; }
+.dv-datalink:hover { color: var(--primary); }
 
 .dv-alert {
   margin: 8px 0 0;

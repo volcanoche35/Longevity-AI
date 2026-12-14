@@ -8,7 +8,8 @@
  *  - Kartlardaki sayılar gerçek envanterden türetilir: kayıt sayısı, bugün
  *    işaretlenen kullanım, farklı zaman dilimi sayısı, profil doluluğu.
  *  - "Alındı" işaretleri kullanıcının kendi tıklamasıdır, sağlık önerisi değil;
- *    yalnız bu cihazda ve yerel gün bazında saklanır. Senkronizasyon iddiası yok.
+ *    yerel gün bazında saklanır. Canlı modda (isRemoteMode) Supabase'e, demo/yerel
+ *    modda bu cihaza yazılır; kullanıcıya gösterilen cümle storageNotice()'tan gelir.
  *
  * Yerel veri, React'in kendi abonelik API'siyle (useSyncExternalStore) okunur:
  * sunucu render'ı boş profil döner, istemci cihazdaki gerçek kaydı gösterir.
@@ -19,6 +20,7 @@ import ProfileEditor from '@/components/profile-editor'
 import CustomizeButton from '@/components/customize-button'
 import { DAY_MARKS_KEY as MARKS_KEY, localDayKey, readMarks, readMarksAsync, toggleDayMark, toggleDayMarkAsync } from '@/lib/daymarks'
 import { isRemoteMode } from '@/lib/supabase'
+import { storageNotice } from '@/lib/storage-notice'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import SupplementSheet from '@/components/supplement-sheet'
 import ReportDownload from '@/components/report-download'
@@ -400,7 +402,7 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {DEMO_MODE && <span className="dv-demo">DEMO · cihaz verisi</span>}
+        {DEMO_MODE && <span className="dv-demo">{storageNotice('demo')}</span>}
       </header>
 
       <section className="mood-card" aria-labelledby="mood-title">
@@ -494,12 +496,7 @@ export default function DashboardPage() {
           <Link href="/chat" className="dv-ai dv-ai--wide">
             AI&apos;a sor <span aria-hidden="true">→</span>
           </Link>
-          <p className="dv-privacy">
-            Profil ve günlük işaretler güvenli saklanır; depolama hataları ayrıca gösterilir. AI’a analiz gönderirsen yalnız izin verdiğin profil alanları da iletilir.
-          </p>
-          <p className="dv-privacy dv-privacy--dim">
-            LongevityAI bilgi amaçlıdır; teşhis veya tedavi önerisi değildir.
-          </p>
+          <Link href="/information" className="dv-datalink">Verilerin nerede?</Link>
         </footer>
       </section>
     </div>

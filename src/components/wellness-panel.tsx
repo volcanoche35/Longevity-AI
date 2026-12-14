@@ -25,7 +25,8 @@ import {
   type WellnessMetric,
 } from '@/lib/wellness'
 import { DAY_MARKS_KEY, readMarks, readMarksAsync } from '@/lib/daymarks'
-import { isRemoteMode } from '@/lib/supabase'
+import { isDemoMode, isRemoteMode } from '@/lib/supabase'
+import { storageMode, storageNotice } from '@/lib/storage-notice'
 import { onStorageKey, readRaw } from '@/lib/local-store'
 import { listSupplements, askAssistant, onDemoChange, type ClientSupplement } from '@/lib/data'
 import { usePreferences } from '@/lib/preferences'
@@ -347,8 +348,9 @@ export default function WellnessPanel() {
         <h1 className="wl-title">{isEvening ? 'Günü kapat' : 'Etki günlüğü'}</h1>
         <p className="wl-lede">
           {isEvening
-            ? 'Gün sonunda enerji, uyku ve sindirimini puanla; gününü tek dokunuşla kaydet. Kayıtlar yalnız bu cihazda tutulur.'
-            : 'Takviye kullanımını ve kendi hissettiğin etkileri yan yana gör. Kayıtlar yalnız bu cihazda tutulur; sağlık sonucu veya tanı değildir.'}
+            ? 'Gün sonunda enerji, uyku ve sindirimini puanla; gününü tek dokunuşla kaydet.'
+            : 'Takviye kullanımını ve kendi hissettiğin etkileri yan yana gör.'}{' '}
+          {storageNotice(storageMode(remote, isDemoMode()))}
         </p>
       </header>
 
@@ -683,8 +685,7 @@ export default function WellnessPanel() {
           </button>
         )}
         <p className="wl-fine">
-          Girdiğin kayıtlar uygulamaya kaydedilir. Sağlık durumunla ilgili kararlar için hekimine danış; bu ekran
-          tıbbi değerlendirme üretmez.
+          Sağlık durumunla ilgili kararlar için hekimine danış; bu ekran tıbbi değerlendirme üretmez.
         </p>
       </footer>
     </div>
