@@ -82,6 +82,28 @@ forbid('mood-glow/css', cssFiles, /\.mood-glow|mg-aura|mg-breathe/)
   if (/brand-mark__ring|nucleus/.test(brand)) failures.push('[brand-mark] yörünge halkaları kalkmalı')
 }
 
+// ── Task 5: sohbet ekranı tema token'larına bağlı ──────────────────────
+{
+  const chatFile = path.join(SRC, 'app', 'chat', 'page.tsx')
+  const chat = [{ file: chatFile, text: fs.readFileSync(chatFile, 'utf8') }]
+  forbid('chat/hex', chat, /#[0-9a-fA-F]{3,8}\b/)
+  forbid('chat/white', chat, /\b(text|bg|border)-white\b|\bwhite\/\d+/)
+  forbid('chat/glass', chat, /glass-card/)
+  forbid('chat/model-label', chat, /m\.model\.split|font-mono/) // model adı balonda gösterilmez
+  checks += 3
+  if (!/import ['"]@\/components\/chat\.css['"]/.test(chat[0].text)) failures.push('[chat] @/components/chat.css import edilmeli')
+  if (!/className="chat-disclaimer"/.test(chat[0].text)) failures.push('[chat] kısa uyarı .chat-disclaimer ile gösterilmeli')
+  if (!/chat-info/.test(chat[0].text)) failures.push('[chat] bilgi (i) paneli olmalı: tam uyarı + model adı orada')
+  const chatCssPath = path.join(SRC, 'components', 'chat.css')
+  checks++
+  if (!fs.existsSync(chatCssPath)) failures.push('[chat] src/components/chat.css yok')
+  else {
+    const chatCss = [{ file: chatCssPath, text: stripCssComments(fs.readFileSync(chatCssPath, 'utf8')) }]
+    forbid('chat-css/hex', chatCss, /#[0-9a-fA-F]{3,8}\b/)
+    forbid('chat-css/opacity', chatCss, /opacity\s*:\s*0?\.\d/)
+  }
+}
+
 if (failures.length) {
   console.error(`Tasarım lint ihlali (${failures.length}):\n` + failures.join('\n'))
 }
