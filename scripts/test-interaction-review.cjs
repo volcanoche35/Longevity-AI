@@ -16,7 +16,7 @@ new Function('module', 'exports', output)(mod, mod.exports)
 const {
   reviewSupplements, recognizeFamily, recognizeFamilies, SOURCES, RULES,
   NO_MATCH_MESSAGE, INSUFFICIENT_MESSAGE, SCOPE_NOTICE, DRUG_NOTICE,
-  MAX_PAIRS, PAIR_LABEL,
+  MAX_PAIRS, PAIR_LABEL, summarizeInteractions, interactionSummary, formatInteractionSummary,
 } = mod.exports
 
 const s = (name, dosage) => (dosage === undefined ? { name } : { name, dosage })
@@ -175,5 +175,38 @@ ok(/Bu sınırlı kurallarda eşleşme bulunmadı; birlikte kullanım için güv
 
 // ── 13. Saf fonksiyon: aynı girdi → aynı çıktı ─────────────────────────
 ok(JSON.stringify(reviewSupplements([s('Demir'), s('Kalsiyum')])) === JSON.stringify(reviewSupplements([s('Demir'), s('Kalsiyum')])))
+
+
+// ── 14. Tek sayım kaynağı: panel ve sayfa aynı özeti gösterir ───────────
+// Hata (tasarım denetimi P1-3): panel sinerji dahil tüm çiftleri "1 kaynaklı
+// olası etkileşim" diye sayıyor, sayfa yalnız çatışmaları "0" diye sayıyordu.
+ok(typeof summarizeInteractions === 'function')
+const synOnly = reviewSupplements([s('D3'), s('Magnezyum')])
+const synSum = summarizeInteractions(synOnly.pairs)
+ok(synSum.conflicts === 0 && synSum.synergies === 1)
+const mixed = reviewSupplements([s('Demir'), s('Kalsiyum'), s('D3'), s('K2')])
+const mixedSum = summarizeInteractions(mixed.pairs)
+ok(mixedSum.conflicts === 1 && mixedSum.synergies === 1)
+ok(JSON.stringify(summarizeInteractions([])) === JSON.stringify({ conflicts: 0, synergies: 0 }))
+
+// Kesme sınırı sayımı değiştirmez: panel (6) ve sayfa (12) farklı sayıda kart
+// gösterse de özet tüm çiftlerden hesaplanır.
+const bigList = [s('Demir A'), s('Demir B'), s('Demir C'), s('Kalsiyum A'), s('Kalsiyum B'), s('Kalsiyum C'), s('D3'), s('K2')]
+const full = interactionSummary(bigList)
+ok(full.conflicts === 9 && full.synergies === 1)
+ok(JSON.stringify(interactionSummary(bigList)) === JSON.stringify(full))
+ok(JSON.stringify(interactionSummary([s('Demir')])) === JSON.stringify({ conflicts: 0, synergies: 0 }))
+
+// Metin: aynı kelimeler, aynı sıra
+ok(formatInteractionSummary({ conflicts: 0, synergies: 1 }) === '0 olası etkileşim · 1 sinerji')
+ok(formatInteractionSummary({ conflicts: 2, synergies: 0 }) === '2 olası etkileşim · 0 sinerji')
+
+// Çağrı yerleri: ikisi de ortak fonksiyonu kullanır, kendi sayımını yapmaz
+for (const file of ['src/components/interaction-panel.tsx', 'src/app/interactions/page.tsx']) {
+  const src = fs.readFileSync(file, 'utf8')
+  ok(/interactionSummary\(/.test(src))
+  ok(!/stat__num">\{(conflicts|synergies)\.length\}/.test(src)) // sayaç kutusu filtrelenmiş dizinin uzunluğunu basmaz
+  ok(!/\$\{review\.pairs\.length\} kaynaklı/.test(src))
+}
 
 console.log(`interaction-review: ${checks} assertion geçti`)

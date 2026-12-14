@@ -398,3 +398,32 @@ export function reviewSupplements(
 export function sourceHref(source: InteractionSource): string {
   return source.url
 }
+
+export interface InteractionSummary {
+  conflicts: number
+  synergies: number
+}
+
+/**
+ * Çift listesinden tek sayım. Panel ve Etkileşimler sayfası aynı sayıyı
+ * göstersin diye sayım yalnız burada yapılır (sinerji ≠ olası etkileşim).
+ */
+export function summarizeInteractions(pairs: ReadonlyArray<Pick<InteractionPair, 'kind'>>): InteractionSummary {
+  let conflicts = 0
+  let synergies = 0
+  for (const pair of pairs) {
+    if (pair.kind === 'synergy') synergies++
+    else conflicts++
+  }
+  return { conflicts, synergies }
+}
+
+/** Envanterin tamamı için özet; ekranda gösterilen kart sınırından (maxPairs) bağımsız. */
+export function interactionSummary(supplements: InteractionInput[]): InteractionSummary {
+  return summarizeInteractions(reviewSupplements(supplements, { maxPairs: Number.MAX_SAFE_INTEGER }).pairs)
+}
+
+/** "0 olası etkileşim · 1 sinerji" — panel ve sayfa aynı kelimeleri kullanır. */
+export function formatInteractionSummary(summary: InteractionSummary): string {
+  return `${summary.conflicts} olası etkileşim · ${summary.synergies} sinerji`
+}

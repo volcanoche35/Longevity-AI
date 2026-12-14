@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { listSupplements, type ClientSupplement } from '@/lib/data'
 import { loadProfile, onProfileChange } from '@/lib/profile'
-import { reviewSupplements } from '@/lib/interaction-review'
+import { formatInteractionSummary, interactionSummary, reviewSupplements } from '@/lib/interaction-review'
 import { reviewMedications } from '@/lib/medication-interactions'
 import { recommendationsFor } from '@/lib/usage-recommendations'
 import BrandMark from '@/components/brand-mark'
@@ -32,8 +32,10 @@ export default function InteractionsPage() {
     [medications, supplements],
   )
 
-  const conflicts = review.pairs.filter(p => p.kind === 'conflict')
-  const synergies = review.pairs.filter(p => p.kind === 'synergy')
+  // Sayılar panel ile aynı fonksiyondan; listeler yalnız gösterilen kartlar.
+  const summary = useMemo(() => interactionSummary(input), [input])
+  const conflicts = review.pairs.filter(pair => pair.kind === 'conflict')
+  const synergies = review.pairs.filter(pair => pair.kind === 'synergy')
 
   if (!loaded) {
     return (
@@ -61,13 +63,13 @@ export default function InteractionsPage() {
         </p>
       ) : (
         <>
-          <section className="ixp-stats" aria-label="Özet">
+          <section className="ixp-stats" aria-label={`Özet: ${formatInteractionSummary(summary)}`}>
             <div className="ixp-stat">
-              <span className="ixp-stat__num">{conflicts.length}</span>
+              <span className="ixp-stat__num">{summary.conflicts}</span>
               <span className="ixp-stat__label">Olası etkileşim</span>
             </div>
             <div className="ixp-stat ixp-stat--syn">
-              <span className="ixp-stat__num">{synergies.length}</span>
+              <span className="ixp-stat__num">{summary.synergies}</span>
               <span className="ixp-stat__label">Sinerji</span>
             </div>
             <div className="ixp-stat">

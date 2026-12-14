@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react'
 import {
   reviewSupplements,
+  interactionSummary,
+  formatInteractionSummary,
   DRUG_NOTICE,
   DISCLOSURE_LABEL,
   SCOPE_NOTICE,
@@ -28,6 +30,7 @@ export default function InteractionPanel({ supplements, medications }: Interacti
     [supplements],
   )
   const review = useMemo(() => reviewSupplements(input), [input])
+  const summary = useMemo(() => interactionSummary(input), [input])
   const medConflicts = useMemo(
     () => reviewMedications(medications ?? '', (supplements ?? []).map(s => s.name)),
     [medications, supplements],
@@ -49,8 +52,8 @@ export default function InteractionPanel({ supplements, medications }: Interacti
           <span className="ixp-sub">
             {review.status === 'insufficient'
               ? 'Çift karşılaştırması için en az iki kayıt gerekir'
-              : review.pairs.length > 0
-                ? `${review.pairs.length} kaynaklı olası etkileşim`
+              : summary.conflicts + summary.synergies > 0
+                ? formatInteractionSummary(summary)
                 : 'Sınırlı kurallarda eşleşme yok'}
           </span>
         </span>
