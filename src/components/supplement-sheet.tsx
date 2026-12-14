@@ -80,7 +80,7 @@ export default function SupplementSheet({ row, onClose, onChanged }: {
   const saveEdit = () => {
     const cleanPlan: DosePlan = { ...plan, parts: plan.parts.filter(p => p.amount.trim() !== '' || p.label.trim() !== '') }
     const invalid = validateDose(cleanPlan)
-    if (!name.trim()) { setError('Ürün adını girin.'); return }
+    if (!name.trim()) { setError('Ürün adını gir.'); return }
     if (invalid) { setError(invalid); return }
     void run(() => updateSupplement(row.id, {
       name: name.trim(), time_of_day: time, notes, dose_plan: cleanPlan,

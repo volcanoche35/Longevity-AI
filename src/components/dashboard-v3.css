@@ -163,18 +163,6 @@
 .dv-row:focus-visible { outline: 2px solid var(--electric); outline-offset: 2px; }
 .dv-row[aria-pressed='true'] { background: rgba(57, 224, 122, 0.05); }
 
-.dv-time {
-  flex: 0 0 auto;
-  min-width: 46px;
-  padding: 5px 6px;
-  border: 1px solid;
-  border-radius: 6px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
 .dv-row-main {
   flex: 1 1 auto;
   min-width: 0;
@@ -317,7 +305,6 @@
 @media (max-width: 374px) {
   .dv-shell { padding-left: 12px; padding-right: 12px; }
 
-  .dv-time { min-width: 42px; font-size: 12px; }
 }
 
 /* Mobilde günlük plan önce gelir. */
@@ -363,7 +350,6 @@
 
 .dv-group--compact { opacity: .85; }
 .dv-group--compact .dv-row-sub { display: none; }
-.dv-group--compact .dv-time { display: none; }
 .dv-group--compact.is-done { opacity: .55; }
 .dv-allDone { color: var(--primary); margin: 8px 2px 0; }
 

@@ -177,7 +177,7 @@ export default function RemindersPanel() {
       resetForm()
       setFormOpen(false)
       await refresh()
-      setLive('Hatırlatma eklendi. Saati siz seçtiniz; otomatik plan oluşturulmadı.')
+      setLive('Hatırlatma eklendi. Saati sen seçtin; otomatik plan oluşturulmadı.')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Hatırlatma eklenemedi.')
     }
@@ -296,7 +296,7 @@ export default function RemindersPanel() {
         <p className="rem-kicker">LongevityAI · GÜNLÜK PLAN</p>
         <h1>Hatırlatmalar</h1>
         <p className="rem-intro">
-          Takviye, kısa yürüyüş veya genel bir not için saati kendiniz seçin. Uygulama sizin yerinize
+          Takviye, kısa yürüyüş veya genel bir not için saati kendin seç. Uygulama senin yerine
           saat ya da doz planı oluşturmaz.
         </p>
         <div className="rem-head-actions">
@@ -343,7 +343,7 @@ export default function RemindersPanel() {
 
           <div className="rem-grid">
             <label className="rem-field">
-              <span className="field-label">Saat (siz seçin)</span>
+              <span className="field-label">Saat (sen seç)</span>
               <input
                 ref={timeRef}
                 type="time"
@@ -383,21 +383,21 @@ export default function RemindersPanel() {
                 </div>
               ) : (
                 <p className="rem-hint">
-                  Envanterde kayıtlı takviye yok; başlığı kendiniz yazabilirsiniz.{' '}
+                  Envanterde kayıtlı takviye yok; başlığı kendin yazabilirsin.{' '}
                   <Link href="/supplements">Takviye ekle →</Link>
                 </p>
               )}
               <p className="rem-hint">
-                Başladığınız bir ilaç için bu modül doz önermez ve otomatik doz oluşturmaz; yalnızca
-                sizin girdiğiniz saati hatırlatır. Doz ve kullanım için ürün etiketine/hekim planına uyun.
+                Başladığın bir ilaç için bu modül doz önermez ve otomatik doz oluşturmaz; yalnızca
+                senin girdiğin saati hatırlatır. Doz ve kullanım için ürün etiketine/hekim planına uy.
               </p>
             </div>
           )}
 
           {kind === 'walk' && (
             <p className="rem-hint">
-              Yürüyüş hatırlatması genel bir hareket hatırlatmasıdır; sağlık durumunuz veya hekim
-              kısıtlamanız varsa kendi planınıza uyun.
+              Yürüyüş hatırlatması genel bir hareket hatırlatmasıdır; sağlık durumun veya hekim
+              kısıtlaman varsa kendi planına uy.
             </p>
           )}
 
@@ -451,7 +451,7 @@ export default function RemindersPanel() {
           <div className="rem-empty">
             <p className="rem-empty-title">Henüz hatırlatma yok.</p>
             <p>
-              İlk hatırlatmayı yukarıdan ekleyin; saat alanı boş başlar ve sizin onayınız olmadan
+              İlk hatırlatmayı yukarıdan ekle; saat alanı boş başlar ve senin onayın olmadan
               kaydedilmez. Varsayılan alarm veya otomatik plan oluşturulmaz.
             </p>
           </div>
@@ -479,8 +479,8 @@ export default function RemindersPanel() {
           Kaynak: NIH ODS · Vitamin D fact sheet <Icon name="external-link" size={16} />
         </a>
         <p className="rem-edu-muted">
-          Magnezyum veya başka bir takviye için “en iyi saat” iddiası bu modülde yoktur; zamanı siz
-          belirlersiniz. Başlamış bir ilacın dozunu değiştirmeyin.
+          Magnezyum veya başka bir takviye için “en iyi saat” iddiası bu modülde yoktur; zamanı sen
+          belirlersin. Başlamış bir ilacın dozunu değiştirme.
         </p>
       </aside>
 

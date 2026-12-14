@@ -16,7 +16,6 @@ import Icon, { CategoryMark, type IconName } from '@/components/icon'
 
 interface Supplement { id: string; name: string; dosage: string; frequency: string; time_of_day: string; notes: string; schedule: string[] }
 
-const GRADE_CLASS = { A: 'chip-a', B: 'chip-b', C: 'chip-c' } as const
 const TIMES = ['Sabah', 'Öğle', 'Akşam', 'Gece']
 const FORMS = ['Hap', 'Kapsül', 'Damla', 'Toz', 'Sıvı', 'Diğer']
 
@@ -123,7 +122,7 @@ export default function SupplementsPage() {
     e.preventDefault()
     const cleanPlan: DosePlan = { ...plan, parts: plan.parts.filter(p => p.amount.trim() !== '' || p.label.trim() !== '') }
     const validation = validateDose(cleanPlan)
-    if (!name.trim() || validation) { setError(validation || 'Ürün adını girin.'); return }
+    if (!name.trim() || validation) { setError(validation || 'Ürün adını gir.'); return }
     setError(''); setLoading(true)
     try {
       const ok = await createSupplement({ name, dosage: dailyIntakeSummary(cleanPlan), frequency: 'Günlük toplam', time_of_day: time, notes, schedule, dose_plan: cleanPlan })
@@ -145,6 +144,9 @@ export default function SupplementsPage() {
     ;(acc[t] ??= []).push(s)
     return acc
   }, {} as Record<string, Supplement[]>)
+  // Gün sırası Bugün ekranıyla aynı: Sabah → Öğle → Akşam → Gece; diğerleri sonda.
+  const timeRank = (t: string) => { const i = TIMES.indexOf(t); return i === -1 ? TIMES.length : i }
+  const orderedGroups = Object.entries(groupedByTime).sort(([a], [b]) => timeRank(a) - timeRank(b))
 
   const inputCls = 'dose-input'
 
@@ -219,7 +221,7 @@ export default function SupplementsPage() {
           {/* seçilen kaydın kanıt notu — kullanıcı ne yazdığını bilsin */}
           {picked && (
             <p className="text-xs text-[var(--text-2)]">
-              Katalogdan seçildi.{picked.dailyRef ? <span> DSÖ günlük referans: <span className="text-[var(--amber)]">{picked.dailyRef}</span>.</span> : null} Dozu kendi ürün etiketinizden girin.
+              Katalogdan seçildi.{picked.dailyRef ? <span> DSÖ günlük referans: <span className="text-[var(--amber)]">{picked.dailyRef}</span>.</span> : null} Dozu kendi ürün etiketinden gir.
             </p>
           )}
           {name.trim() && <InteractionNotes name={name} />}
@@ -290,7 +292,7 @@ export default function SupplementsPage() {
 
       {/* ── Zaman grupları ── */}
       {supplements.length > 0 && <InteractionPanel supplements={supplements.map(s => ({ name: s.name, dosage: s.dosage }))} medications={medications} />}
-      {Object.entries(groupedByTime).map(([timeGroup, items]) => (
+      {orderedGroups.map(([timeGroup, items]) => (
         <div key={timeGroup} className="mb-6">
           <h3 className="text-[var(--text-2)] text-xs font-semibold uppercase tracking-wider mb-3 ml-1">{timeGroup}</h3>
           <div className="space-y-2">

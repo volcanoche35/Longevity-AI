@@ -46,13 +46,6 @@ const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
 
 /** Kullanıcının kendi "aldım" işaretleri — cihazda, gün bazında. */
 
-const TIME_TONE: Record<string, string> = {
-  Sabah: '#2fc1b4',
-  Öğle: '#a7d4e4',
-  Akşam: '#ebd3a2',
-  Gece: '#9a72aa',
-}
-
 const TIME_ORDER: Record<string, number> = { Sabah: 0, Öğle: 1, Akşam: 2, Gece: 3 }
 
 const EMPTY_IDS: string[] = []
@@ -303,7 +296,6 @@ export default function DashboardPage() {
   const allDone = groups.length > 0 && groups.every(g => g.done)
   const renderRow = (row: ClientSupplement) => {
     const isTaken = taken.includes(row.id)
-    const tone = TIME_TONE[row.time_of_day] ?? '#8a96af'
     return (
       <li key={row.id} className="dv-li">
         <button
@@ -313,9 +305,6 @@ export default function DashboardPage() {
           onClick={() => toggleTaken(row.id)}
           aria-label={`${row.name}: ${isTaken ? 'işareti kaldır' : 'alındı olarak işaretle'}`}
         >
-          <span className="dv-time" style={{ color: tone, borderColor: `${tone}55`, background: `${tone}14` }}>
-            {row.time_of_day || '—'}
-          </span>
           <span className="dv-row-main">
             <span className="dv-row-name">{row.name}</span>
             <span className="dv-row-sub">

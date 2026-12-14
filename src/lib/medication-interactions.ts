@@ -41,7 +41,7 @@ export interface MedicationConflict {
 }
 
 export const MEDICATION_NOTICE =
-  'İlaç etkileşim taraması yalnızca sınırlı bir ilaç listesini denetler; kapsamlı güvenlik onayı değildir. Düzenli ilaç kullanıyorsanız hekim veya eczacıya danışın.'
+  'İlaç etkileşim taraması yalnızca sınırlı bir ilaç listesini denetler; kapsamlı güvenlik onayı değildir. Düzenli ilaç kullanıyorsan hekim veya eczacıya danış.'
 
 const RULES: MedicationRule[] = [
   {
@@ -49,8 +49,8 @@ const RULES: MedicationRule[] = [
     match: ['warfarin', 'kumadin', 'coumadin', 'varfarin'],
     label: 'Kan sulandırıcı (warfarin)',
     supplements: [
-      { match: ['k vitamini', 'vitamin k', 'k2', 'k1', 'fillokinon', 'menaquinon'], note: 'K vitamini warfarinin pıhtılaşmayı önleyici etkisini azaltabilir. Doz değişikliği gerekebilir; hekime danışmadan K vitamini takviyesi almayın.', source: 'NIH ODS — Vitamin K / Warfarin' },
-      { match: ['koenzim q10', 'coq10', 'ubikinon', 'ubikinol'], note: 'Koenzim Q10 yapısal olarak K vitaminine benzer; warfarin etkisini etkileyebilir. Birlikte kullanmadan önce hekime danışın.', source: 'NIH ODS — CoQ10' },
+      { match: ['k vitamini', 'vitamin k', 'k2', 'k1', 'fillokinon', 'menaquinon'], note: 'K vitamini warfarinin pıhtılaşmayı önleyici etkisini azaltabilir. Doz değişikliği gerekebilir; hekime danışmadan K vitamini takviyesi alma.', source: 'NIH ODS — Vitamin K / Warfarin' },
+      { match: ['koenzim q10', 'coq10', 'ubikinon', 'ubikinol'], note: 'Koenzim Q10 yapısal olarak K vitaminine benzer; warfarin etkisini etkileyebilir. Birlikte kullanmadan önce hekime danış.', source: 'NIH ODS — CoQ10' },
       { match: ["st. john's wort", 'st johns wort', 'kantaron'], note: 'Kantaron warfarin düzeyini düşürerek etkisini azaltabilir.', source: 'NIH NCCIH — St. John’s Wort' },
     ],
   },
@@ -59,9 +59,9 @@ const RULES: MedicationRule[] = [
     match: ['levotiroksin', 'levothyroxine', 'euthyrox', 'levotiron', 'tiroid ilaci', 'tiroid ilacı'],
     label: 'Tiroid ilacı (levotiroksin)',
     supplements: [
-      { match: ['demir', 'iron', 'ferro', 'ferrous'], note: 'Demir, tiroid ilacının emilimini azaltabilir. En az 4 saat arayla alın.', source: 'NIH ODS — Iron' },
-      { match: ['kalsiyum', 'calcium'], note: 'Kalsiyum, tiroid ilacının emilimini azaltabilir. En az 4 saat arayla alın.', source: 'NIH ODS — Calcium' },
-      { match: ['magnezyum', 'magnesium'], note: 'Magnezyum, tiroid ilacının emilimini azaltabilir. En az 4 saat arayla alın.', source: 'NIH ODS — Magnesium' },
+      { match: ['demir', 'iron', 'ferro', 'ferrous'], note: 'Demir, tiroid ilacının emilimini azaltabilir. En az 4 saat arayla al.', source: 'NIH ODS — Iron' },
+      { match: ['kalsiyum', 'calcium'], note: 'Kalsiyum, tiroid ilacının emilimini azaltabilir. En az 4 saat arayla al.', source: 'NIH ODS — Calcium' },
+      { match: ['magnezyum', 'magnesium'], note: 'Magnezyum, tiroid ilacının emilimini azaltabilir. En az 4 saat arayla al.', source: 'NIH ODS — Magnesium' },
     ],
   },
   {
@@ -77,7 +77,7 @@ const RULES: MedicationRule[] = [
     match: ['fluoksetin', 'prozac', 'sertralin', 'essitalopram', 'sitalopram', 'paroksetin', 'fluvoksamin'],
     label: 'Antidepresan (SSRI)',
     supplements: [
-      { match: ['5-htp', '5 htp', 'triptofan', 'tryptophan'], note: '5-HTP/triptofan ile birlikte serotonin sendromu riski olabilir. Hekime danışmadan birlikte kullanmayın.', source: 'NIH NCCIH — Serotonin' },
+      { match: ['5-htp', '5 htp', 'triptofan', 'tryptophan'], note: '5-HTP/triptofan ile birlikte serotonin sendromu riski olabilir. Hekime danışmadan birlikte kullanma.', source: 'NIH NCCIH — Serotonin' },
       { match: ["st. john's wort", 'st johns wort', 'kantaron'], note: 'Kantaron SSRI ile birlikte serotonin sendromu riskini artırabilir.', source: 'NIH NCCIH — St. John’s Wort' },
     ],
   },
@@ -86,7 +86,7 @@ const RULES: MedicationRule[] = [
     match: ['lisinopril', 'ramipril', 'enalapril', 'kaptopril', 'valsartan', 'losartan', 'telmisartan'],
     label: 'Tansiyon ilacı (ACE inhibitörü / ARB)',
     supplements: [
-      { match: ['potasyum', 'potassium'], note: 'Yüksek doz potasyum takviyesi, tansiyon ilacıyla birlikte kan potasyumunu tehlikeli düzeye çıkarabilir (hiperkalemi). Hekime danışın.', source: 'NIH ODS — Potassium' },
+      { match: ['potasyum', 'potassium'], note: 'Yüksek doz potasyum takviyesi, tansiyon ilacıyla birlikte kan potasyumunu tehlikeli düzeye çıkarabilir (hiperkalemi). Hekime danış.', source: 'NIH ODS — Potassium' },
     ],
   },
   {
@@ -94,7 +94,7 @@ const RULES: MedicationRule[] = [
     match: ['atorvastatin', 'rosuvastatin', 'simvastatin', 'pravastatin', 'krestor', 'lipitor'],
     label: 'Kolesterol ilacı (statin)',
     supplements: [
-      { match: ['koenzim q10', 'coq10', 'ubikinon', 'ubikinol'], note: 'Statinler vücuttaki Koenzim Q10 düzeyini düşürebilir; bazıları takviyeyi değerlendirir. Hekim/eczacıya danışın.', source: 'NIH ODS — CoQ10' },
+      { match: ['koenzim q10', 'coq10', 'ubikinon', 'ubikinol'], note: 'Statinler vücuttaki Koenzim Q10 düzeyini düşürebilir; bazıları takviyeyi değerlendirir. Hekim/eczacıya danış.', source: 'NIH ODS — CoQ10' },
     ],
   },
   {
@@ -102,7 +102,7 @@ const RULES: MedicationRule[] = [
     match: ['insülin', 'insulin', 'gliklazid', 'glipizid', 'glibenklamid', 'glimepirid'],
     label: 'Diyabet ilacı (insülin / sülfonilüre)',
     supplements: [
-      { match: ['berberin', 'berberine'], note: 'Berberin kan şekerini düşürebilir; diyabet ilacıyla birlikte hipoglisemi riski olabilir. Hekime danışın.', source: 'NIH NCCIH — Berberine' },
+      { match: ['berberin', 'berberine'], note: 'Berberin kan şekerini düşürebilir; diyabet ilacıyla birlikte hipoglisemi riski olabilir. Hekime danış.', source: 'NIH NCCIH — Berberine' },
       { match: ['krom', 'chromium'], note: 'Krom kan şekerini etkileyebilir; birlikte kullanımda takip gerekebilir.', source: 'NIH ODS — Chromium' },
     ],
   },

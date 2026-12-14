@@ -118,7 +118,7 @@ export const RELATION_RULES: readonly RegionRelationRule[] = [
     kind: 'caution',
     label: 'Aşırı alım uyarısı',
     detail:
-      'ODS: düzenli yüksek doz preformed vitamin A (retinol) alımı karaciğer testlerinde anormallikle ilişkilendirilir. Bu bir doz önerisi değildir; ürün etiketini ve hekiminizi esas alın.',
+      'ODS: düzenli yüksek doz preformed vitamin A (retinol) alımı karaciğer testlerinde anormallikle ilişkilendirilir. Bu bir doz önerisi değildir; ürün etiketini ve hekimini esas al.',
     catalogNames: ['Vitamin A (Retinol)'],
     aliases: ['retinol', 'a vitamini'],
     source: ODS_VITAMIN_A,

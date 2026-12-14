@@ -148,6 +148,39 @@ const RADIUS_OK = new Set(['0', '6px', '10px', '14px', '999px', 'var(--r-md)', '
   if (!/--r-md\s*:\s*10px/.test(globals)) failures.push('[radius token] --r-md 10px olmalı')
 }
 
+// ── Task 7: hitap her yerde "sen" (arayüz metinleri) ───────────────────
+// "siz" zamiri, -ınız/-iniz iyelik ekleri ve resmî emir kipleri (seçin, danışın…) yasak.
+// JSX'teki size={…} özelliği hariç.
+{
+  const L = '\\p{L}'
+  const word = alt => `(?<!${L})(?:${alt})(?!${L})`
+  const voice = new RegExp([
+    word('siz|sizin|sizi|sizde|sizden'),
+    `${word('size')}(?!\\s*[?=}:,])(?<![.{]size)`,
+    `${L}(?:ınız|iniz|unuz|ünüz)${L}{0,3}(?!${L})`,
+    word('seçin|ekleyin|yazın|girin|danışın|uyun|değiştirmeyin|dayandırmayın|bakın|edin|alın'),
+    `(?:yabilirsiniz|ebilirsiniz|irsiniz|ırsınız|ursunuz|ürsünüz|sanız|seniz)(?!${L})`,
+  ].join('|'), 'iu')
+  const visible = tsxFiles.map(({ file, text }) => ({
+    file,
+    // yorum satırları kullanıcıya görünmez
+    text: text.split('\n').map(line => (/^\s*(\/\/|\*|\/\*)/.test(line) ? '' : line)).join('\n'),
+  }))
+  forbid('hitap/siz', visible, voice)
+}
+
+// Bilgi mimarisi: tekrar eden saat etiketi ve gereksiz geri link yok, gruplar Sabah→Gece
+{
+  const dash = fs.readFileSync(path.join(SRC, 'app', 'dashboard', 'page.tsx'), 'utf8')
+  const labs = fs.readFileSync(path.join(SRC, 'components', 'labs-panel.tsx'), 'utf8') // Tahlillerim sayfasının gövdesi
+  const supp = fs.readFileSync(path.join(SRC, 'app', 'supplements', 'page.tsx'), 'utf8')
+  checks += 4
+  if (/className="dv-time"/.test(dash)) failures.push('[ia] dashboard satırında tekrar eden zaman etiketi (dv-time) kalkmalı')
+  if (/labs-back|>Günlüğüm</.test(labs)) failures.push('[ia] Tahlillerim sayfasında "← Günlüğüm" geri linki kalkmalı')
+  if (!/TIMES\.indexOf|TIME_ORDER|orderTimeGroups/.test(supp)) failures.push('[ia] takviye grupları Sabah→Öğle→Akşam→Gece sırasıyla gösterilmeli')
+  if (/text-\[11px\]|text-\[10px\]/.test(dash + labs + supp)) failures.push('[ia] 12px altı yazı')
+}
+
 if (failures.length) {
   console.error(`Tasarım lint ihlali (${failures.length}):\n` + failures.join('\n'))
 }

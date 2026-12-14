@@ -38,16 +38,6 @@
 }
 
 /* ── başlık ─────────────────────────────────────────────────────── */
-.labs-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-size: 14px;
-  color: var(--text-2);
-  text-decoration: none;
-}
-.labs-back:hover { color: var(--text); }
 .labs-title {
   margin: 2px 0 0;
   font-size: clamp(24px, 6.5vw, 30px);

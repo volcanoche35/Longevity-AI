@@ -41,7 +41,7 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
   {
     match: ['demir', 'iron', 'ferro', 'ferrous', 'ferrik', 'ferric'],
     label: 'Demir',
-    timing: 'Aç karnına (veya hafif bir öğünle) almak emilimi artırır; mide rahatsızlığı olursa yemekle alın.',
+    timing: 'Aç karnına (veya hafif bir öğünle) almak emilimi artırır; mide rahatsızlığı olursa yemekle al.',
     food: 'C vitaminiyle birlikte al; kahve/çay ve süt ürünlerinden 1–2 saat ayrı tut.',
     synergy: ['C vitamini'],
     caution: 'Kalsiyum ve çinko ile aynı anda almaktan kaçın.',
@@ -71,7 +71,7 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     timing: 'Yağda çözünür; en büyük öğünle alınabilir.',
     food: 'Yağlı öğünle al.',
     synergy: ['D3'],
-    caution: 'Kan sulandırıcı (warfarin) kullanıyorsanız hekime danışmadan almayın.',
+    caution: 'Kan sulandırıcı (warfarin) kullanıyorsan hekime danışmadan alma.',
     source: 'NIH ODS — Vitamin K',
   },
   {
@@ -80,7 +80,7 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     timing: 'Akşam almak gevşemeye ve uykuya yardımcı olabilir; gün içinde de alınabilir.',
     food: 'Yemekle birlikte alınabilir (mide rahatsızlığını azaltır).',
     synergy: ['D3'],
-    caution: 'Çok yüksek dozda kalsiyumla aynı anda almaktan kaçının.',
+    caution: 'Çok yüksek dozda kalsiyumla aynı anda almaktan kaçın.',
     source: 'NIH ODS — Magnesium',
   },
   {
@@ -89,7 +89,7 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     timing: 'Aç karnına veya hafif öğünle; kahve/çaydan ayrı.',
     food: 'Bakır emilimini etkileyebilir; uzun süreli yüksek dozda bakır takviyesi değerlendirilebilir.',
     synergy: ['Bakır (uzun süreli kullanımda)'],
-    caution: 'Demir ve yüksek doz kalsiyumla aynı anda almaktan kaçının.',
+    caution: 'Demir ve yüksek doz kalsiyumla aynı anda almaktan kaçın.',
     source: 'NIH ODS — Zinc',
   },
   {
@@ -116,7 +116,7 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     timing: 'Günün herhangi bir saati.',
     food: 'Yemekle birlikte alınabilir.',
     synergy: ['B12'],
-    caution: 'Yüksek dozda uzun süre kullanmadan önce B12 düzeyini kontrol ettirin.',
+    caution: 'Yüksek dozda uzun süre kullanmadan önce B12 düzeyini kontrol ettir.',
     source: 'NIH ODS — Folate',
   },
   {
@@ -125,7 +125,7 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     timing: 'En büyük öğünle; günün herhangi bir saati.',
     food: 'Yağlı öğünle al; emilim artar, balıksı geğirme azalır.',
     synergy: ['E vitamini (antioksidan denge)'],
-    caution: 'Kan sulandırıcı kullanıyorsanız hekime danışın.',
+    caution: 'Kan sulandırıcı kullanıyorsan hekime danış.',
     source: 'NIH ODS — Omega-3',
   },
   {
@@ -134,7 +134,7 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     timing: 'Sabah; yağda çözündüğü için öğünle.',
     food: 'Yağlı öğünle al.',
     synergy: ['Omega-3'],
-    caution: 'Statin kullananlarda düzeyi düşebilir; hekim/eczacıya danışın.',
+    caution: 'Statin kullananlarda düzeyi düşebilir; hekim/eczacıya danış.',
     source: 'NIH ODS — CoQ10',
   },
   {
@@ -143,16 +143,16 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     timing: 'Günün her saati olur; düzenlilik önemli.',
     food: 'Bol su ile al.',
     synergy: ['Karbonhidrat (alımda hafif destek)'],
-    caution: 'Böbrek rahatsızlığında hekime danışın.',
+    caution: 'Böbrek rahatsızlığında hekime danış.',
     source: 'ISSN pozisyonu',
   },
   {
     match: ['probiyotik', 'probiotic'],
     label: 'Probiyotik',
     timing: 'Etikete göre aç veya tok; tutarlı saatte almak faydalı.',
-    food: 'Etiketteki yönergeye uyun.',
+    food: 'Etiketteki yönergeye uy.',
     synergy: ['Prebiyotik lif'],
-    caution: 'Bağışıklığı baskılanmış kişilerde hekime danışın.',
+    caution: 'Bağışıklığı baskılanmış kişilerde hekime danış.',
     source: 'Genel mutabakat',
   },
   {

@@ -169,7 +169,7 @@ export default function InteractionsPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="ixp-page__note">Sınırlı ilaç taramasında eşleşme bulunmadı. Düzenli ilaç kullanıyorsanız hekim veya eczacıya danışın.</p>
+                <p className="ixp-page__note">Sınırlı ilaç taramasında eşleşme bulunmadı. Düzenli ilaç kullanıyorsan hekim veya eczacıya danış.</p>
               )}
             </section>
           )}

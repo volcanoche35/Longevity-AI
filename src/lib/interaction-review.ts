@@ -98,7 +98,7 @@ export const PAIR_LABEL = 'Kaynaklı olası etkileşim' as const
 export const SYNERGY_LABEL = 'Önerilen birlikte kullanım' as const
 
 export const DRUG_NOTICE =
-  'İlaç listesi incelenmiyor. Düzenli ilaç (ör. kan sulandırıcı, tansiyon, tiroid) kullanıyorsanız bu panel yeterli değildir; hekim veya eczacıya danışın.'
+  'İlaç listesi incelenmiyor. Düzenli ilaç (ör. kan sulandırıcı, tansiyon, tiroid) kullanıyorsan bu panel yeterli değildir; hekim veya eczacıya danış.'
 
 export const SCOPE_NOTICE =
   'Bu panel sınırlı sayıda kaynaklı kuralı denetler; birlikte kullanım için güvenlik onayı değildir.'
@@ -218,7 +218,7 @@ export const RULES: InteractionRule[] = [
     pair: ['cinko', 'bakir'],
     kind: 'conflict',
     condition:
-      'Koşullu bağlam: yüksek dozda ve uzun süreli çinko alımı bakır emilimini etkileyebilir; kaynak, orta-yüksek çinko alımında (~60 mg/gün, 10 haftaya kadar) bakır durumu belirteçlerinde düşüş bildirildiğini ve yetişkin üst sınırının 40 mg/gün olduğunu yazıyor. Bu, sizin mevcut kullanımınızın riskli olduğu veya bakır eksikliğiniz olduğu anlamına gelmez; doz ve süre etiketiyle birlikte hekim/eczacı değerlendirmesi gerekir.',
+      'Koşullu bağlam: yüksek dozda ve uzun süreli çinko alımı bakır emilimini etkileyebilir; kaynak, orta-yüksek çinko alımında (~60 mg/gün, 10 haftaya kadar) bakır durumu belirteçlerinde düşüş bildirildiğini ve yetişkin üst sınırının 40 mg/gün olduğunu yazıyor. Bu, senin mevcut kullanımının riskli olduğu veya bakır eksikliğin olduğu anlamına gelmez; doz ve süre etiketiyle birlikte hekim/eczacı değerlendirmesi gerekir.',
     sourceIds: ['ods-copper'],
   },
   {

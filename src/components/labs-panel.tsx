@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
 import { ANALYTES, getAnalyte, normalizeUnit, type AnalyteCode } from '@/lib/labs/catalog'
 import {
   INTERPRETATION_LABEL,
@@ -994,7 +993,6 @@ export default function LabsPanel() {
   return (
     <div className="labs-shell">
       <header className="labs-head">
-        <Link href="/tracking" className="labs-back"><span aria-hidden="true">← </span>Günlüğüm</Link>
         <h1 className="labs-title">Tahlillerim</h1>
         <p className="labs-lede">
           Kan tahlili sonuçlarını bir arada tut, zaman içindeki değişimi gör. İşaretler laboratuvarın kendi aralığına ve
