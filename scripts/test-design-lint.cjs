@@ -1,0 +1,89 @@
+/**
+ * Tasarım lint'i — "Eczacı defteri" kurallarının makine denetimi.
+ * Çalıştırma: node scripts/test-design-lint.cjs
+ *
+ * Kaynak: docs/superpowers/plans/2026-12-15-eczane-defteri.md (Global Constraints)
+ * ve tasarım denetimi §2 (P2-1 parıltı/degrade, P2-3 sohbet, erişilebilirlik).
+ * src/lib/_archive/ kapsam dışıdır.
+ */
+const fs = require('node:fs')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+
+const ROOT = path.join(__dirname, '..')
+const SRC = path.join(ROOT, 'src')
+const SKIP_DIRS = new Set([path.join(SRC, 'lib', '_archive')])
+
+function walk(dir, exts, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.has(full)) walk(full, exts, out)
+    } else if (exts.some(ext => entry.name.endsWith(ext))) {
+      out.push(full)
+    }
+  }
+  return out
+}
+
+/** CSS yorumlarını satır sayısını koruyarak boşaltır. */
+function stripCssComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
+}
+
+const rel = file => path.relative(ROOT, file)
+const cssFiles = walk(SRC, ['.css']).map(file => ({ file, text: stripCssComments(fs.readFileSync(file, 'utf8')) }))
+const tsxFiles = walk(SRC, ['.tsx']).map(file => ({ file, text: fs.readFileSync(file, 'utf8') }))
+assert.ok(cssFiles.length >= 10 && tsxFiles.length >= 20, 'kaynak dosyaları bulunamadı')
+
+const failures = []
+let checks = 0
+
+/** files içinde re'ye uyan her satırı ihlal olarak kaydeder. */
+function forbid(rule, files, re) {
+  for (const { file, text } of files) {
+    text.split('\n').forEach((line, i) => {
+      checks++
+      if (re.test(line)) failures.push(`[${rule}] ${rel(file)}:${i + 1}  ${line.trim().slice(0, 110)}`)
+    })
+  }
+}
+
+// ── Task 4: parıltı, degrade, bulanıklık, sonsuz animasyon ──────────────
+forbid('css/background-clip-text', cssFiles, /background-clip\s*:\s*text/i)
+forbid('css/backdrop-filter', cssFiles, /backdrop-filter/i)
+forbid('css/drop-shadow', cssFiles, /drop-shadow/i)
+forbid('css/infinite', cssFiles, /\binfinite\b/i)
+forbid('css/gradient', cssFiles, /(linear|radial|conic)-gradient/i)
+forbid('css/blur', cssFiles, /blur\(/i)
+forbid('css/text-shadow', cssFiles, /text-shadow/i)
+// Parıltı = ofsetsiz bulanık gölge ("0 0 8px renk"). Odak halkası ("0 0 0 3px") serbest.
+forbid('css/glow', cssFiles, /box-shadow\s*:(?:[^;]*,)?\s*(?:inset\s+)?0\s+0\s+[1-9]\d*(?:\.\d+)?px/i)
+
+forbid('tsx/gradient', tsxFiles, /\bbg-gradient-|(linear|radial|conic)-gradient/)
+forbid('tsx/bg-clip-text', tsxFiles, /\bbg-clip-text\b/)
+forbid('tsx/backdrop', tsxFiles, /\bbackdrop-(blur|filter)|backdropFilter/)
+forbid('tsx/blur', tsxFiles, /\bblur-(sm|md|lg|xl|2xl|3xl|\[)|\bdrop-shadow/)
+forbid('tsx/infinite-animation', tsxFiles, /\banimate-(bounce|pulse|spin|ping)\b|animate-\[[^\]]*infinite/)
+
+// Ruh hali halesi tamamen kalkar
+checks++
+if (fs.existsSync(path.join(SRC, 'components', 'mood-glow.tsx'))) failures.push('[mood-glow] src/components/mood-glow.tsx silinmeli')
+forbid('mood-glow/usage', tsxFiles, /MoodGlow|mood-glow/)
+forbid('mood-glow/css', cssFiles, /\.mood-glow|mg-aura|mg-breathe/)
+
+// Marka işareti: tek statik SVG, currentColor, inline stil yok
+{
+  const brand = fs.readFileSync(path.join(SRC, 'components', 'brand-mark.tsx'), 'utf8')
+  checks += 4
+  if (!/<svg\b/.test(brand)) failures.push('[brand-mark] statik SVG olmalı')
+  if (!/currentColor/.test(brand)) failures.push('[brand-mark] currentColor kullanmalı')
+  if (/style=\{/.test(brand)) failures.push('[brand-mark] inline style olmamalı')
+  if (/brand-mark__ring|nucleus/.test(brand)) failures.push('[brand-mark] yörünge halkaları kalkmalı')
+}
+
+if (failures.length) {
+  console.error(`Tasarım lint ihlali (${failures.length}):\n` + failures.join('\n'))
+}
+assert.equal(failures.length, 0, 'tasarım lint kuralları ihlal ediliyor')
+console.log(`design-lint: ${cssFiles.length} CSS + ${tsxFiles.length} TSX dosyası, ${checks} kontrol geçti`)

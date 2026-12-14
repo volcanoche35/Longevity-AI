@@ -5,9 +5,7 @@
   max-width: 640px;
   margin: 0 auto;
   padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 60%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
 }
 
@@ -52,18 +50,16 @@
 }
 
 .ob-icon {
-  font-size: 64px;
-  line-height: 1;
-  width: 132px;
-  height: 132px;
-  margin: 0 auto 28px;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 36px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 26%, transparent), color-mix(in srgb, var(--magenta) 16%, transparent));
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
-  box-shadow: 0 18px 48px -18px color-mix(in srgb, var(--primary) 55%, transparent);
+  border-radius: 14px;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .ob-title {

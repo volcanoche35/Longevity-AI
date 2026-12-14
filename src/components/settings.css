@@ -291,8 +291,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--surface);
 }
 .settings-theme-note {
   margin: 0;

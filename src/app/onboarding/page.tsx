@@ -58,7 +58,7 @@ export default function OnboardingPage() {
   return (
     <div className="ob" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <header className="ob-head">
-        <span className="ob-brand"><BrandMark size={22} label="LongevityAI" /> LongevityAI</span>
+        <span className="ob-brand"><BrandMark size={20} /> LongevityAI</span>
         <Link href="/auth" className="ob-link">Giriş yap</Link>
       </header>
 

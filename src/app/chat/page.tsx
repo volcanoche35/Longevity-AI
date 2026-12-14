@@ -100,7 +100,7 @@ function ChatContent() {
       <div className="flex-1 overflow-y-auto px-4 space-y-4 pb-2">
         {messages.length === 0 && (
           <div className="text-center py-12">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#eb5324]/5 border border-[#eb5324]/10 flex items-center justify-center text-3xl animate-[breathe_3s_ease-in-out_infinite]">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#eb5324]/5 border border-[#eb5324]/10 flex items-center justify-center text-3xl">
               <Icon name="dna" size={24} />
             </div>
             <p className="text-[#8fb0d0]/40 mb-4">Takviyelerin hakkında soru sor</p>
@@ -118,7 +118,7 @@ function ChatContent() {
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in`}>
             <div className={`max-w-[82%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
               m.role === 'user'
-                ? 'bg-gradient-to-br from-[#eb5324]/20 to-[#eb5324]/5 text-[#eef1f6] rounded-br-md border border-[#eb5324]/10'
+                ? 'bg-[#eb5324]/15 text-[#eef1f6] rounded-br-md border border-[#eb5324]/10'
                 : 'glass-card text-[#eef1f6] rounded-bl-md'
             }`}>
               {renderRich(m.content)}
@@ -133,11 +133,7 @@ function ChatContent() {
         {loading && (
           <div className="flex justify-start animate-fade-in">
             <div className="glass-card px-4 py-3 rounded-2xl rounded-bl-md">
-              <div className="flex gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#eb5324]/40 animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-2 h-2 rounded-full bg-[#eb5324]/40 animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-2 h-2 rounded-full bg-[#eb5324]/40 animate-bounce" style={{ animationDelay: '300ms' }} />
-              </div>
+              <p className="text-sm text-[#8fb0d0]" role="status">Yanıt hazırlanıyor…</p>
             </div>
           </div>
         )}
@@ -145,7 +141,7 @@ function ChatContent() {
       </div>
 
       {/* Input */}
-      <div className="p-3 border-t border-white/5 bg-[#000000]/95 backdrop-blur-xl">
+      <div className="p-3 border-t border-white/5 bg-[#000000]">
         <div className="flex gap-2">
           <input value={input} onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && send()}

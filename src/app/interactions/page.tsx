@@ -49,7 +49,7 @@ export default function InteractionsPage() {
   return (
     <div className="ixp-page">
       <header className="ixp-hero">
-        <BrandMark size={56} label="LongevityAI — etkileşim ve öneriler" />
+        <BrandMark size={32} />
         <div className="ixp-hero__text">
           <h1 className="ixp-hero__title">Etkileşimler &amp; Öneriler</h1>
           <p className="ixp-hero__sub">

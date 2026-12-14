@@ -28,7 +28,6 @@ import ReportDownload from '@/components/report-download'
 import LabsHomeCard from '@/components/labs-home-card'
 import PerformancePanel from '@/components/performance-panel'
 import { usePreferences } from '@/lib/preferences'
-import MoodGlow from '@/components/mood-glow'
 import '@/components/mobile-app.css'
 import '@/components/dashboard-v3.css'
 import { listSupplements, onDemoChange, type ClientSupplement } from '@/lib/data'
@@ -403,7 +402,6 @@ export default function DashboardPage() {
       </header>
 
       <section className="mood-card" aria-labelledby="mood-title">
-        <MoodGlow value={mood} />
         <h2 id="mood-title" className="dv-card-title">Nasıl hissediyorum</h2>
         <p className="dv-card-sub">Bugünkü halini tek dokunuşla kaydet · tekrar dokunursan kalkar</p>
         <div className="mood-chips" role="group" aria-label="Bugünkü his">
@@ -417,7 +415,7 @@ export default function DashboardPage() {
               disabled={moodBusy || !todayKey}
               onClick={() => pickMood(m.value)}
             >
-              <span aria-hidden="true" className="mood-num">{m.value}</span>
+              <span aria-hidden="true">{m.value}</span>
             </button>
           ))}
         </div>

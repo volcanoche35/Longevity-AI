@@ -19,6 +19,7 @@ import {
   type NavIconKind,
   type NavItem,
 } from '@/lib/nav'
+import BrandMark from './brand-mark'
 import './app-nav.css'
 
 const SHAPES: Record<NavIconKind | 'menu' | 'close', React.ReactNode> = {
@@ -104,7 +105,7 @@ export function AppBar({ pathname }: { pathname: string }) {
         </button>
         {/* Sayfa başlığı kayınca marka yerini bölüm adına bırakır; asıl başlık sayfadaki h1'dir. */}
         <p className="appbar-title" aria-hidden="true">
-          <span className="appbar-brand">Longevity<b>AI</b></span>
+          <span className="appbar-brand"><BrandMark size={20} /> LongevityAI</span>
           <span className="appbar-section">{routeLabel(pathname)}</span>
         </p>
         <Link href={NAV_PROFILE.href} className="appbar-btn" aria-label={NAV_PROFILE.label} aria-current={current(pathname, NAV_PROFILE.href)}>
