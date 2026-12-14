@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import ThemeSelect from '@/components/theme-select'
+import { CategoryMark } from '@/components/icon'
 import { suggest } from '@/lib/catalog'
 import {
   dailyIntakeSummary, emptyPart, formWord, labelContentLines, unitsForForm,
@@ -49,7 +50,7 @@ function IngredientNameInput({ value, onChange, placeholder }: {
                 onClick={() => { onChange(s.name); setOpen(false) }}
                 className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/6 transition-colors"
               >
-                <span className="text-lg shrink-0">💊</span>
+                <CategoryMark category={s.category} />
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm text-white truncate">{s.name}</span>
                   <span className="block text-[10px] text-[var(--text-3)] truncate">{s.category}</span>
@@ -125,7 +126,7 @@ export default function DoseEditor({ plan, onChange }: { plan: DosePlan; onChang
         <p className="field-label">ÜRÜN İÇERİĞİ</p>
         <div className="rounded-2xl p-3" style={{ border: '1px solid var(--line)' }}>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-white font-medium">💊 1 {word} <span className="text-[var(--text-3)] font-normal">(tek ürün)</span></span>
+            <span className="text-sm text-white font-medium">1 {word} <span className="text-[var(--text-3)] font-normal">(tek ürün)</span></span>
             <span className="text-[11px] text-[var(--text-3)]">{plan.parts.length} etken madde</span>
           </div>
           <p className="text-xs text-[var(--text-2)] mt-1 mb-3">

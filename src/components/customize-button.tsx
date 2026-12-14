@@ -16,6 +16,7 @@
  */
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
+import Icon from './icon'
 import SettingsPanel, {
   SECTION_TITLES,
   SECTION_HREFS,
@@ -115,7 +116,7 @@ export default function CustomizeButton({
     <>
       <button type="button" className="cz-trigger" onClick={open} aria-haspopup="dialog">
         <span className="cz-trigger-icon" aria-hidden="true">
-          ⚙
+          <Icon name="settings" size={16} />
         </span>
         {label}
       </button>
@@ -148,7 +149,7 @@ export default function CustomizeButton({
             onClick={requestClose}
             aria-label="Özelleştirme penceresini kapat"
           >
-            ✕
+            <Icon name="close" size={20} />
           </button>
         </div>
 

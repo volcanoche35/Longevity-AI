@@ -49,7 +49,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
-        <p className="text-[var(--primary)] text-2xl animate-pulse">🧬</p>
+        <p className="text-sm text-[var(--text-2)]" role="status">Yükleniyor…</p>
       </div>
     )
   }

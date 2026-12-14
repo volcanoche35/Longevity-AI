@@ -21,6 +21,7 @@ import CustomizeButton from '@/components/customize-button'
 import { DAY_MARKS_KEY as MARKS_KEY, localDayKey, readMarks, readMarksAsync, toggleDayMark, toggleDayMarkAsync } from '@/lib/daymarks'
 import { isRemoteMode } from '@/lib/supabase'
 import { storageNotice } from '@/lib/storage-notice'
+import Icon from '@/components/icon'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import SupplementSheet from '@/components/supplement-sheet'
 import ReportDownload from '@/components/report-download'
@@ -112,11 +113,11 @@ function notifyMarks(): void {
 }
 
 const MOODS = [
-  { value: 1, emoji: '😫', label: 'Çok yorgun' },
-  { value: 2, emoji: '😔', label: 'Düşük' },
-  { value: 3, emoji: '😐', label: 'Orta' },
-  { value: 4, emoji: '🙂', label: 'İyi' },
-  { value: 5, emoji: '😄', label: 'Harika' },
+  { value: 1, label: 'Çok yorgun' },
+  { value: 2, label: 'Düşük' },
+  { value: 3, label: 'Orta' },
+  { value: 4, label: 'İyi' },
+  { value: 5, label: 'Harika' },
 ] as const
 
 const subscribeDay = (callback: () => void) => {
@@ -345,12 +346,12 @@ export default function DashboardPage() {
   const renderGroup = (g: (typeof groups)[number], focus: boolean) => {
     const open = isOpen(g.name)
     const done = g.rows.filter(r => taken.includes(r.id)).length
-    const label = g.done ? 'tamam ✓' : `${done}/${g.rows.length}`
+    const label = g.done ? 'tamam' : `${done}/${g.rows.length}`
     const listId = `grp-${g.name}`
     return (
       <div key={g.name} className={`dv-group ${focus ? 'dv-group--focus' : 'dv-group--compact'} ${g.done ? 'is-done' : ''}`} aria-label={`${g.name} dilimi`}>
         <button type="button" className="grp-head" aria-expanded={open} aria-controls={listId} onClick={() => toggleGroup(g.name)}>
-          <span aria-hidden="true">🕒</span>
+          <Icon name="clock" size={16} />
           <b>{g.name}</b>
           {focus && <em>{g.name === SLICES[sliceOfHour(hour)] ? 'şimdi' : 'sıradaki'}</em>}
           <span className="grp-sum">{label}</span>
@@ -416,7 +417,7 @@ export default function DashboardPage() {
               disabled={moodBusy || !todayKey}
               onClick={() => pickMood(m.value)}
             >
-              <span aria-hidden="true">{m.emoji}</span>
+              <span aria-hidden="true" className="mood-num">{m.value}</span>
             </button>
           ))}
         </div>
@@ -463,7 +464,7 @@ export default function DashboardPage() {
           )}
 
           {focusGroup && renderGroup(focusGroup, true)}
-          {allDone && <p className="dv-card-sub dv-allDone" role="status">Bugünkü tüm kayıtlar işaretlendi ✓</p>}
+          {allDone && <p className="dv-card-sub dv-allDone" role="status"><Icon name="check" size={16} /> Bugünkü tüm kayıtlar işaretlendi</p>}
           {otherGroups.map(g => renderGroup(g, false))}
 
           {storageError && (

@@ -12,20 +12,15 @@ import { usePreferences, type Preferences } from '@/lib/preferences'
 import { interactionsFor, type InteractionKind } from '@/lib/supplement-interactions'
 import { unitsForForm, validateDose, dailyIntakeSummary, emptyPart, type DosePlan } from '@/lib/dosage'
 import { loadProfile, onProfileChange } from '@/lib/profile'
+import Icon, { CategoryMark, type IconName } from '@/components/icon'
 
 interface Supplement { id: string; name: string; dosage: string; frequency: string; time_of_day: string; notes: string; schedule: string[] }
 
-const CATEGORY_ICON: Record<string, string> = {
-  vitamin: '🍊', mineral: '⚡', 'yağ asidi': '🐟', yağ: '🫒', aminoasit: '🧬', protein: '🥩',
-  bitkisel: '🌿', adaptogen: '🌱', mantar: '🍄', nootropik: '🧠', performans: '💪', eklem: '🦴',
-  mikrobiyota: '🦠', lif: '🌾', prebiyotik: '🌾', uyku: '🌙', hormon: '🧪', kombinasyon: '🧩',
-  'vitamin-benzeri': '🍊', etiket: '💊',
-}
 const GRADE_CLASS = { A: 'chip-a', B: 'chip-b', C: 'chip-c' } as const
 const TIMES = ['Sabah', 'Öğle', 'Akşam', 'Gece']
 const FORMS = ['Hap', 'Kapsül', 'Damla', 'Toz', 'Sıvı', 'Diğer']
 
-const KIND_ICON: Record<InteractionKind, string> = { conflict: '⚠️', timing: '⏰', food: '🍽️', avoid: '🚫' }
+const KIND_ICON: Record<InteractionKind, IconName> = { conflict: 'alert', timing: 'clock', food: 'utensils', avoid: 'ban' }
 const KIND_COLOR: Record<InteractionKind, string> = { conflict: '#eb7a54', timing: '#8fb0d0', food: '#ebd3a2', avoid: '#eb5324' }
 const NOTE_DISCLAIMER = 'Bilgi amaçlı, tıbbi tavsiye değil.'
 
@@ -36,7 +31,7 @@ function InteractionNotes({ name }: { name: string }) {
     <div className="mt-2 space-y-1" aria-label={`${name} etkileşim notları`}>
       {notes.map((n, i) => (
         <p key={i} className="text-[11px] leading-snug flex gap-1.5" style={{ color: KIND_COLOR[n.kind] }}>
-          <span aria-hidden="true">{KIND_ICON[n.kind]}</span><span className="text-[var(--text-2)]">{n.text} <span className="text-[var(--text-3)]">· {n.source}</span></span>
+          <Icon name={KIND_ICON[n.kind]} size={16} /><span className="text-[var(--text-2)]">{n.text} <span className="text-[var(--text-3)]">· {n.source}</span></span>
         </p>
       ))}
       <p className="text-[10px] text-[var(--text-3)]">{NOTE_DISCLAIMER}</p>
@@ -144,7 +139,6 @@ export default function SupplementsPage() {
     await fetchSupplements()
   }
 
-  const getIcon = (n: string) => CATEGORY_ICON[findEntry(n)?.category ?? ''] ?? '💊'
 
   const groupedByTime = supplements.reduce((acc, s) => {
     const t = s.time_of_day || 'Diğer'
@@ -207,7 +201,7 @@ export default function SupplementsPage() {
                       onClick={() => applySuggestion(s)}
                       className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/6 transition-colors"
                     >
-                      <span className="text-lg shrink-0">{CATEGORY_ICON[s.category] ?? '💊'}</span>
+                      <CategoryMark category={s.category} />
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm text-white truncate">{s.name}</span>
                         <span className="block text-[10px] text-[var(--text-3)] truncate">
@@ -304,19 +298,19 @@ export default function SupplementsPage() {
               <div key={s.id}
                 className="border rounded-2xl p-4 flex items-center gap-3 animate-fade-in"
                 style={{ background: 'var(--surface)', borderColor: 'var(--line)' }}>
-                <span className="text-2xl shrink-0">{getIcon(s.name)}</span>
+                <CategoryMark category={findEntry(s.name)?.category} />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm text-white truncate">{s.name}</p>
                   <div className="flex gap-2 mt-0.5 flex-wrap">
                     {s.dosage && <span className="text-[11px] text-[var(--text-2)]">{s.dosage}</span>}
                     <span className="text-[11px] text-[var(--text-3)]">· {s.frequency}</span>
-                    {s.schedule.length > 0 && <span className="text-[11px] text-[var(--text-2)]">· 🕒 {s.schedule.join(', ')}</span>}
+                    {s.schedule.length > 0 && <span className="text-[11px] text-[var(--text-2)] inline-flex items-center gap-1">· <Icon name="clock" size={16} /> {s.schedule.join(', ')}</span>}
 
                   </div>
                   <InteractionNotes name={s.name} />
                 </div>
                 <button onClick={() => deleteSupplement(s.id)} aria-label={`${s.name} çıkar`}
-                  className="text-[var(--text-3)] hover:text-[var(--primary)] text-lg transition-colors px-2">✕</button>
+                  className="text-[var(--text-3)] hover:text-[var(--primary)] transition-colors px-2"><Icon name="close" size={20} /></button>
               </div>
             ))}
           </div>
@@ -325,7 +319,7 @@ export default function SupplementsPage() {
 
       {supplements.length === 0 && !showForm && (
         <div className="text-center py-20">
-          <p className="text-5xl mb-4">💊</p>
+          <p className="mb-4 text-[var(--text-3)]"><Icon name="pill" size={24} /></p>
           <p className="text-[var(--text-2)] text-lg mb-2">Envanter boş</p>
           <p className="text-[var(--text-3)] text-sm">+ ile ekle — isim yazınca katalogdan öneri gelir</p>
         </div>

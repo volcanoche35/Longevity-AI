@@ -4,7 +4,7 @@
  * Uygulama navigasyonu: üst bar + yan menü (AppBar) ve alt sekmeler (TabBar).
  *
  * Menü native <dialog> ile açılır (customize-button ile aynı kalıp): odak tuzağı,
- * Escape, inert arka plan ve kapanışta odağın ☰ düğmesine dönmesi tarayıcıdan gelir.
+ * Escape, inert arka plan ve kapanışta odağın menü düğmesine dönmesi tarayıcıdan gelir.
  */
 import Link from 'next/link'
 import { useEffect, useId, useRef, useState } from 'react'

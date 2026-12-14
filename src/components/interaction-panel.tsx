@@ -11,6 +11,7 @@ import {
   type InteractionInput,
 } from '@/lib/interaction-review'
 import { reviewMedications, MEDICATION_NOTICE } from '@/lib/medication-interactions'
+import Icon from './icon'
 import './interaction-panel.css'
 
 interface InteractionPanelProps {
@@ -76,7 +77,7 @@ export default function InteractionPanel({ supplements, medications }: Interacti
                   <span className="ixp-label">{pair.label}</span>
                   <p className="ixp-pair">
                     <span>{pair.products[0]}</span>
-                    <span className="ixp-x" aria-hidden="true">{pair.kind === 'synergy' ? '✦' : '+'}</span>
+                    <span className="ixp-x" aria-hidden="true">+</span>
                     <span>{pair.products[1]}</span>
                   </p>
                   {(pair.dosages[0] || pair.dosages[1]) && (
@@ -96,7 +97,7 @@ export default function InteractionPanel({ supplements, medications }: Interacti
                         rel="noreferrer noopener"
                       >
                         Kaynak{si === 0 ? '' : ` ${si + 1}`}: {source.label}
-                        <span aria-hidden="true"> ↗</span>
+                         <Icon name="external-link" size={16} />
                       </a>
                     ))}
                   </p>

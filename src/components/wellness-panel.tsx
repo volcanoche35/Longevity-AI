@@ -527,7 +527,7 @@ export default function WellnessPanel() {
             </button>
           </div>
           {aiError ? (
-            <p className="wl-muted" role="alert">⚠️ {aiError}</p>
+            <p className="wl-muted" role="alert">{aiError}</p>
           ) : aiResult ? (
             <div className="wl-ai-result">{aiResult}</div>
           ) : (

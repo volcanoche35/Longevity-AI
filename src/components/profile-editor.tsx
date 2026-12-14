@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ThemeSelect from './theme-select'
+import Icon, { type IconName } from './icon'
 import './mobile-app.css'
 import { EMPTY_PROFILE, clearProfile, loadProfile, loadProfileAsync, onProfileChange, profileStorageInfo, saveProfile, saveProfileAsync, type LocalProfile } from '@/lib/profile'
 import { isDemoMode, isRemoteMode, supabase } from '@/lib/supabase'
@@ -14,13 +15,13 @@ import { DAY_MARKS_KEY } from '@/lib/daymarks'
 import { clearWellness } from '@/lib/wellness'
 import { REMINDERS_KEY } from '@/lib/reminders'
 
-const GOALS = [
-  { icon: '⚡', label: 'Enerji' },
-  { icon: '😴', label: 'Uyku' },
-  { icon: '💪', label: 'Kas/güç' },
-  { icon: '⚖️', label: 'Kilo yönetimi' },
-  { icon: '🧠', label: 'Odak/zihin' },
-  { icon: '🌿', label: 'Genel sağlık' },
+const GOALS: ReadonlyArray<{ icon: IconName; label: string }> = [
+  { icon: 'zap', label: 'Enerji' },
+  { icon: 'moon', label: 'Uyku' },
+  { icon: 'dumbbell', label: 'Kas/güç' },
+  { icon: 'scale', label: 'Kilo yönetimi' },
+  { icon: 'brain', label: 'Odak/zihin' },
+  { icon: 'leaf', label: 'Genel sağlık' },
 ]
 
 export default function ProfileEditor({ welcome = false }: { welcome?: boolean }) {
@@ -127,7 +128,7 @@ export default function ProfileEditor({ welcome = false }: { welcome?: boolean }
         {welcome && <div role="group" aria-label="Takip hedefleri">
           <span className="field-label">Hedeflerin (isteğe bağlı · birden fazla seçebilirsin)</span>
           <div className="goal-grid">
-            {GOALS.map(g => { const on = draft.goal.includes(g.label); return <button key={g.label} type="button" className={`goal-card ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => update('goal', on ? draft.goal.filter(x => x !== g.label) : [...draft.goal, g.label])}><span aria-hidden="true">{g.icon}</span><span>{g.label}</span></button> })}
+            {GOALS.map(g => { const on = draft.goal.includes(g.label); return <button key={g.label} type="button" className={`goal-card ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => update('goal', on ? draft.goal.filter(x => x !== g.label) : [...draft.goal, g.label])}><Icon name={g.icon} size={24} /><span>{g.label}</span></button> })}
           </div>
         </div>}
       </section>

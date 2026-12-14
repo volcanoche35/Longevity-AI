@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import CustomizeButton from '@/components/customize-button'
+import Icon from '@/components/icon'
 import { SYSTEMS } from '@/lib/anatomy-regions'
 import { loadProfile, onProfileChange } from '@/lib/profile'
 import { useSearchParams } from 'next/navigation'
@@ -72,7 +73,7 @@ function ChatContent() {
       setMessages(prev => [...prev, { role: 'assistant', content: reply.content, model: reply.model }])
     } catch (err) {
       const text = err instanceof Error ? err.message : 'bilinmeyen hata'
-      setMessages(prev => [...prev, { role: 'assistant', content: `⚠️ AI yanıtı alınamadı: ${text}` }])
+      setMessages(prev => [...prev, { role: 'assistant', content: `AI yanıtı alınamadı: ${text}` }])
     }
     setLoading(false)
   }
@@ -100,7 +101,7 @@ function ChatContent() {
         {messages.length === 0 && (
           <div className="text-center py-12">
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#eb5324]/5 border border-[#eb5324]/10 flex items-center justify-center text-3xl animate-[breathe_3s_ease-in-out_infinite]">
-              🧬
+              <Icon name="dna" size={24} />
             </div>
             <p className="text-[#8fb0d0]/40 mb-4">Takviyelerin hakkında soru sor</p>
             <div className="flex flex-wrap gap-2 justify-center">
@@ -154,10 +155,10 @@ function ChatContent() {
           <button onClick={() => send()} disabled={loading}
             className="px-5 py-3 bg-[#eb5324] text-[#000000] rounded-2xl font-semibold text-sm 
                        disabled:opacity-30 hover:bg-[#eb7a54] transition-all flex-shrink-0">
-            ➤
+            <Icon name="send" size={20} label="Gönder" />
           </button>
         </div>
-        <p className="text-[#8fb0d0]/50 text-[10px] mt-1.5 text-center">⚠️ Bu asistan tıbbi tavsiye veya teşhis vermez; sağlık kararlarını doktorunla birlikte al.</p>
+        <p className="text-[#8fb0d0]/50 text-[10px] mt-1.5 text-center">Bu asistan tıbbi tavsiye veya teşhis vermez; sağlık kararlarını doktorunla birlikte al.</p>
       </div>
     </div>
   )

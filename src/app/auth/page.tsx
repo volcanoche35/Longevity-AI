@@ -51,7 +51,7 @@ export default function AuthPage() {
     <main className="min-h-screen bg-[#000000] flex items-center justify-center p-6">
       <div className="glass-card w-full max-w-md p-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-[#2fc1b4] mb-2">🧬 LongevityAI</h1>
+          <h1 className="text-3xl font-bold text-[#2fc1b4] mb-2">LongevityAI</h1>
           <p className="text-[#8a96af] text-sm">Longevity AI Asistanın</p>
         </div>
 

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import ThemeSelect from './theme-select'
 import { listSupplements } from '@/lib/data'
 import { isRemoteMode } from '@/lib/supabase'
+import Icon from './icon'
 import { onStorageKey, storageState } from '@/lib/local-store'
 import {
   KIND_LABELS,
@@ -475,7 +476,7 @@ export default function RemindersPanel() {
           belirli bir saat herkes için zorunlu değildir. Ürün etiketi/hekim planını esas al.”
         </p>
         <a href={VITAMIN_D_SOURCE} target="_blank" rel="noopener noreferrer">
-          Kaynak: NIH ODS · Vitamin D fact sheet ↗
+          Kaynak: NIH ODS · Vitamin D fact sheet <Icon name="external-link" size={16} />
         </a>
         <p className="rem-edu-muted">
           Magnezyum veya başka bir takviye için “en iyi saat” iddiası bu modülde yoktur; zamanı siz

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import Icon from './icon'
 
 /** Custom listbox avoids native white/blue OS select menus. */
 export default function ThemeSelect({ label, value, options, onChange }: {
@@ -29,7 +30,7 @@ export default function ThemeSelect({ label, value, options, onChange }: {
     </button>
     {open && <div role="listbox" aria-label={label} className="theme-options">
       {options.map(option => <button type="button" key={option} role="option" aria-selected={option === value} className="theme-option" onClick={() => { onChange(option); setOpen(false); trigger.current?.focus() }}>
-        <span>{option}</span>{option === value && <span aria-hidden="true">✓</span>}
+        <span>{option}</span>{option === value && <Icon name="check" size={16} />}
       </button>)}
     </div>}
   </div>

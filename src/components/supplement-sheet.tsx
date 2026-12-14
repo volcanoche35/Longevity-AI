@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import DoseEditor from '@/components/dose-editor'
+import Icon from '@/components/icon'
 import { dailyIntakeSummary, normalizeDosePlan, validateDose, type DosePlan } from '@/lib/dosage'
 import { removeSupplement, updateSupplement, type ClientSupplement } from '@/lib/data'
 import { lockBodyScroll } from '@/lib/modal'
@@ -113,12 +114,12 @@ export default function SupplementSheet({ row, onClose, onChanged }: {
 
         {view === 'menu' && (
           <div role="menu" aria-label={`${row.name} işlemleri`}>
-            <button type="button" role="menuitem" className="sheet-row" onClick={() => go('edit')}><span aria-hidden="true">✏️</span>Düzenle</button>
+            <button type="button" role="menuitem" className="sheet-row" onClick={() => go('edit')}><Icon name="edit" size={20} />Düzenle</button>
             <button type="button" role="menuitem" className="sheet-row" onClick={() => go('remind')}>
-              <span aria-hidden="true">⏰</span>Hatırlatma
+              <Icon name="clock" size={20} />Hatırlatma
               <small>{row.schedule.length ? row.schedule.join(' · ') : 'saat yok'}</small>
             </button>
-            <button type="button" role="menuitem" className="sheet-row sheet-row--danger" onClick={() => go('delete')}><span aria-hidden="true">🗑</span>Sil</button>
+            <button type="button" role="menuitem" className="sheet-row sheet-row--danger" onClick={() => go('delete')}><Icon name="trash" size={20} />Sil</button>
           </div>
         )}
 
