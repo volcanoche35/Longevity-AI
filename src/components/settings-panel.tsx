@@ -35,7 +35,7 @@ export const SECTION_TITLES: Record<SettingsSection, string> = {
 }
 
 export const SECTION_SUBTITLES: Record<SettingsSection, string> = {
-  dashboard: 'Anatomi görseli ve bilgi kartlarının görünürlüğü.',
+  dashboard: 'Bugün ekranındaki kartların görünürlüğü.',
   supplements: 'Yeni takviye eklerken ön seçili form ve saat.',
   tracking: 'Günlük kayıtlar ve ölçümler.',
   reminders: 'Hatırlatıcı saatleri ve bildirimler.',

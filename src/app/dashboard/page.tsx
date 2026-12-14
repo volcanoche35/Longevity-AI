@@ -387,10 +387,6 @@ export default function DashboardPage() {
 
         <div className="dv-meta" aria-label="Profil özeti">
           <span className="dv-measure">Yaş <b>{profile.age || '—'}</b></span>
-          <span className="dv-model">
-            <span className="dv-model-dot" aria-hidden="true" />
-            Vücudum
-          </span>
           <span className="dv-measure">
             Boy <b>{profile.heightCm ? `${profile.heightCm} cm` : '—'}</b>
           </span>
