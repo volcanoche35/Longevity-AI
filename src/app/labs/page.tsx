@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import LabsPanel from '@/components/labs-panel'
-import CustomizeButton from '@/components/customize-button'
 
 export const metadata: Metadata = {
   title: 'Tahlillerim · LongevityAI',
@@ -8,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function LabsPage() {
-  return <><div className="px-4 pt-4 flex justify-end"><CustomizeButton section="tracking" /></div><LabsPanel /></>
+  return <LabsPanel />
 }

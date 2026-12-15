@@ -2,7 +2,6 @@
 
 import { Suspense, useState, useEffect, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
-import CustomizeButton from '@/components/customize-button'
 import Icon from '@/components/icon'
 import '@/components/chat.css'
 import { SYSTEMS } from '@/lib/anatomy-regions'
@@ -95,7 +94,6 @@ function ChatContent() {
                 <p>Yanıtı üreten model: <b>{lastModel ? lastModel.split('/').pop() : 'henüz yanıt yok'}</b></p>
               </div>
             </details>
-            <CustomizeButton section="assistant" />
           </div>
         </div>
         <Link href="/profile" className="chat-meta">{profileEnabled ? 'Profil bilgilerin yanıtı kişiselleştirmek için paylaşılacak · Yönet →' : 'Profil paylaşımı kapalı · Açmak için profil →'}</Link>

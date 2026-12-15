@@ -5,7 +5,6 @@ import { listSupplements, addSupplement as createSupplement, removeSupplement as
 import { suggest, findEntry, catalogSize, type CatalogEntry } from '@/lib/catalog'
 import ThemeSelect from '@/components/theme-select'
 import DoseEditor, { ScheduleEditor } from '@/components/dose-editor'
-import CustomizeButton from '@/components/customize-button'
 import InteractionPanel from '@/components/interaction-panel'
 import UsageDisclosure from '@/components/usage-disclosure'
 import { usePreferences, type Preferences } from '@/lib/preferences'
@@ -154,10 +153,7 @@ export default function SupplementsPage() {
     <div className="p-4 pb-28 min-h-screen">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-semibold text-[var(--text)]">Takviyelerim</h2>
-            <CustomizeButton section="supplements" />
-          </div>
+          <h2 className="text-xl font-semibold text-[var(--text)]">Takviyelerim</h2>
           <p className="text-[var(--text-3)] text-xs mt-0.5">
             {supplements.length} envanter · {catalogSize()} katalog kaydı
           </p>

@@ -7,7 +7,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { libPath } = require('./ts-harness.cjs')
 
-const { NAV_TABS, NAV_ALL, isActiveRoute, routeLabel } = require(libPath('nav.ts'))
+const { NAV_TABS, NAV_ALL, NAV_GROUPS, NAV_ACCOUNT, NAV_MENU, isActiveRoute, routeLabel, BRAND_NAME } = require(libPath('nav.ts'))
 const { summarizeLatestReport } = require(libPath('labs/summary.ts'))
 
 // ── Rotalar ──────────────────────────────────────────────────────────────
@@ -19,16 +19,34 @@ const routes = fs.readdirSync(appDir, { withFileTypes: true })
 assert.deepEqual(NAV_ALL.map(item => item.href).sort(), routes.sort())
 console.log('PASS: Menü her uygulama rotasını tam bir kez içeriyor.')
 
-assert.ok(NAV_TABS.length >= 4 && NAV_TABS.length <= 5)
+// Alt bar tam olarak 4 sekme: Bugün · Takviyeler · Tahlillerim · Asistan
+assert.deepEqual(NAV_TABS.map(tab => tab.href), ['/dashboard', '/supplements', '/labs', '/chat'])
+assert.deepEqual(NAV_TABS.map(tab => tab.label), ['Bugün', 'Takviyeler', 'Tahlillerim', 'Asistan'])
 assert.ok(NAV_TABS.every(tab => NAV_ALL.includes(tab)))
-assert.ok(NAV_TABS.some(tab => tab.href === '/labs'))
-console.log('PASS: Alt bar 4–5 sekme ve hepsi menüde de var.')
+assert.ok(!NAV_TABS.some(tab => tab.href === '/tracking' || tab.href === '/reminders'))
+console.log('PASS: Alt bar tam 4 sekme; Günlüğüm ve Hatırlatmalar sekme değil, hepsi menüde de var.')
+
+// Masaüstü yan menü grupları + hesap bölümü
+assert.deepEqual(NAV_GROUPS.map(group => group.title), ['Günlük', 'Sağlık verisi', 'Destek'])
+assert.deepEqual(NAV_GROUPS[0].items.map(item => item.label), ['Bugün', 'Takviyeler', 'Günlüğüm', 'Hatırlatmalar'])
+assert.deepEqual(NAV_GROUPS[1].items.map(item => item.label), ['Tahlillerim', 'Etkileşim'])
+assert.deepEqual(NAV_GROUPS[2].items.map(item => item.label), ['Asistan', 'Kullanım bilgisi'])
+assert.deepEqual(NAV_ACCOUNT.map(item => item.label), ['Profil', 'Ayarlar'])
+console.log('PASS: Yan menü grupları ve hesap bölümü sözleşmeye uygun.')
+
+// Mobil avatar menüsü: sekme olmayan her rota burada → mobilde de her rota erişilebilir
+const menuHrefs = NAV_MENU.map(item => item.href)
+assert.deepEqual(menuHrefs, ['/profile', '/settings', '/tracking', '/reminders', '/interactions', '/information'])
+assert.ok(!NAV_MENU.some(item => NAV_TABS.includes(item)))
+assert.deepEqual([...NAV_TABS, ...NAV_MENU].map(item => item.href).sort(), routes.sort())
+console.log('PASS: Alt bar + avatar menüsü birlikte her rotayı tam bir kez kapsıyor.')
 
 assert.equal(isActiveRoute('/labs', '/labs'), true)
 assert.equal(isActiveRoute('/labs/1', '/labs'), true)
 assert.equal(isActiveRoute('/labs-eski', '/labs'), false)
 assert.equal(routeLabel('/settings'), 'Ayarlar')
-assert.equal(routeLabel('/bilinmeyen'), 'LongevityAI')
+assert.equal(BRAND_NAME, 'Longevity')
+assert.equal(routeLabel('/bilinmeyen'), BRAND_NAME)
 for (const route of routes) assert.equal(NAV_ALL.filter(item => isActiveRoute(route, item.href)).length, 1)
 console.log('PASS: Her rotada tek öğe etkin; benzer önek yanlış eşleşmiyor.')
 
