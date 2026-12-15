@@ -24,7 +24,18 @@ import { isRemoteMode } from '@/lib/supabase'
 import { storageNotice } from '@/lib/storage-notice'
 import Icon from '@/components/icon'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { formatToday, rowTime, summarizeToday, todaySummaryLine } from '@/lib/today'
+import {
+  COLLAPSED_STORAGE_KEY,
+  formatToday,
+  isCollapsed,
+  readCollapsed,
+  rowTime,
+  summarizeToday,
+  todaySummaryLine,
+  toggleCollapsed,
+  type CollapsedMap,
+} from '@/lib/today'
+import { ChevronDown, Clock3, Moon, Sun, SunMedium, Sunset, type LucideIcon } from 'lucide-react'
 import SupplementSheet from '@/components/supplement-sheet'
 import ReportDownload from '@/components/report-download'
 import LabsHomeCard from '@/components/labs-home-card'
@@ -33,7 +44,7 @@ import { usePreferences } from '@/lib/preferences'
 import '@/components/mobile-app.css'
 import '@/components/dashboard-v3.css'
 import { listSupplements, onDemoChange, type ClientSupplement } from '@/lib/data'
-import { onStorageKey, readRaw } from '@/lib/local-store'
+import { onStorageKey, readRaw, writeRaw } from '@/lib/local-store'
 import { deleteWellnessDayAsync, loadWellnessAsync, saveWellnessAsync, subscribeWellness, type WellnessEntry } from '@/lib/wellness'
 import {
   EMPTY_PROFILE,
@@ -99,6 +110,49 @@ function notifyMarks(): void {
   marksListeners.forEach(listener => listener())
 }
 
+/* ── katlanmış saat grupları: { Sabah: true } — SSR'de ve ilk açılışta hepsi açık ── */
+const collapsedListeners = new Set<() => void>()
+let collapsedRawCache: string | null | undefined
+let collapsedCache: CollapsedMap = readCollapsed(null)
+const SERVER_COLLAPSED: CollapsedMap = readCollapsed(null)
+
+function subscribeCollapsed(callback: () => void): () => void {
+  collapsedListeners.add(callback)
+  const offStorage = onStorageKey(COLLAPSED_STORAGE_KEY, callback)
+  return () => {
+    collapsedListeners.delete(callback)
+    offStorage()
+  }
+}
+
+function collapsedSnapshot(): CollapsedMap {
+  const raw = readRaw(COLLAPSED_STORAGE_KEY).raw
+  if (raw === collapsedRawCache) return collapsedCache
+  collapsedRawCache = raw
+  collapsedCache = readCollapsed(raw)
+  return collapsedCache
+}
+
+function toggleGroup(name: string): void {
+  try {
+    writeRaw(COLLAPSED_STORAGE_KEY, JSON.stringify(toggleCollapsed(collapsedSnapshot(), name)))
+  } catch {
+    // Depolama kapalıysa katlama yalnız bu oturumda geçerli olur (ham değer değişmedi →
+    // collapsedSnapshot bellekteki haritayı döndürmeye devam eder).
+    collapsedCache = toggleCollapsed(collapsedCache, name)
+  }
+  collapsedListeners.forEach(listener => listener())
+}
+
+/** Saat dilimi → ikon + renk ailesi (globals.css --t-*). */
+const SLICE_META: Record<string, { icon: LucideIcon; tone: string }> = {
+  Sabah: { icon: Sun, tone: 'morning' },
+  Öğle: { icon: SunMedium, tone: 'midday' },
+  Akşam: { icon: Sunset, tone: 'evening' },
+  Gece: { icon: Moon, tone: 'night' },
+  Diğer: { icon: Clock3, tone: 'other' },
+}
+
 const MOODS = [
   { value: 1, label: 'Çok yorgun' },
   { value: 2, label: 'Düşük' },
@@ -142,6 +196,7 @@ export default function DashboardPage() {
   const todayKey = useSyncExternalStore(subscribeDay, localDayKey, () => '')
   const minutes = useSyncExternalStore(subscribeDay, nowMinutes, () => 0)
   const dashboardPrefs = usePreferences().dashboard
+  const collapsed = useSyncExternalStore(subscribeCollapsed, collapsedSnapshot, () => SERVER_COLLAPSED)
 
   const [rows, setRows] = useState<ClientSupplement[]>([])
   const [reloadTick, setReloadTick] = useState(0)
@@ -348,15 +403,32 @@ export default function DashboardPage() {
           </p>
         )}
 
-        {groups.map(g => (
-          <section key={g.name} className="tl-group" aria-labelledby={`tl-${g.name}`}>
-            <h2 id={`tl-${g.name}`} className="tl-head">
-              <span>{g.name}</span>
-              <span className="tl-count num">{g.taken}/{g.rows.length}</span>
-            </h2>
-            <ul className="tl-list">{g.rows.map(renderRow)}</ul>
-          </section>
-        ))}
+        {groups.map(g => {
+          const meta = SLICE_META[g.name] ?? SLICE_META.Diğer
+          const SliceIcon = meta.icon
+          const open = !isCollapsed(collapsed, g.name)
+          const listId = `tl-list-${meta.tone}`
+          return (
+            <section key={g.name} className="tl-group" data-tone={meta.tone} aria-labelledby={`tl-${meta.tone}`}>
+              <h2 className="tl-head">
+                <button
+                  type="button"
+                  id={`tl-${meta.tone}`}
+                  className="tl-toggle"
+                  aria-expanded={open}
+                  aria-controls={listId}
+                  onClick={() => toggleGroup(g.name)}
+                >
+                  <span className="tl-badge" aria-hidden="true"><SliceIcon size={18} strokeWidth={1.75} /></span>
+                  <span className="tl-label">{g.name}</span>
+                  <span className="tl-count num" aria-label={`${g.taken} / ${g.rows.length} alındı`}>{g.taken}/{g.rows.length}</span>
+                  <ChevronDown className="tl-chev" size={18} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </h2>
+              <ul id={listId} className="tl-list" hidden={!open}>{g.rows.map(renderRow)}</ul>
+            </section>
+          )
+        })}
 
         {storageError && <p className="dv-alert" role="alert">{storageError}</p>}
       </section>

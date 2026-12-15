@@ -75,20 +75,31 @@
   background: var(--surface);
 }
 
-.tl-head {
+.tl-head { margin: 0; font: inherit; }
+.tl-toggle {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
   margin: 0;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--line);
+  border: 0;
   background: var(--surface-2);
-  font-size: 12px;
+  color: var(--text);
+  font-size: 14px;
   font-weight: 600;
-  color: var(--text-2);
+  text-align: left;
+  cursor: pointer;
 }
-.tl-count { font-weight: 500; }
+.tl-toggle[aria-expanded='true'] { border-bottom: 1px solid var(--line); }
+.tl-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.tl-badge { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 999px; color: var(--text-2); }
+.tl-label { flex: 1 1 auto; min-width: 0; }
+.tl-count { font-weight: 500; color: var(--text-2); }
+.tl-chev { flex: none; color: var(--text-3); transition: transform 180ms ease; }
+.tl-toggle[aria-expanded='false'] .tl-chev { transform: rotate(-90deg); }
+.tl-list[hidden] { display: none; }
 
 .tl-list { margin: 0; padding: 0; list-style: none; }
 
