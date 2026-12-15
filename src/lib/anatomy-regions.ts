@@ -61,30 +61,31 @@ export interface Region {
   transform?: string
 }
 
+// Tema token'larından (globals.css); sabit renk yok.
 const TONES: Record<SystemId, SystemTone> = {
   nervous: {
-    solid: '#e6ebf2',
-    fill: 'rgba(230, 237, 248, 0.10)',
-    fillStrong: 'rgba(230, 237, 248, 0.16)',
-    line: 'rgba(230, 237, 248, 0.72)',
+    solid: 'var(--text-2)',
+    fill: 'color-mix(in srgb, var(--text-2) 10%, transparent)',
+    fillStrong: 'color-mix(in srgb, var(--text-2) 16%, transparent)',
+    line: 'color-mix(in srgb, var(--text-2) 75%, transparent)',
   },
   respiratory: {
-    solid: '#8fb0d0',
-    fill: 'rgba(34, 225, 255, 0.10)',
-    fillStrong: 'rgba(34, 225, 255, 0.16)',
-    line: 'rgba(120, 240, 255, 0.78)',
+    solid: 'var(--electric)',
+    fill: 'color-mix(in srgb, var(--electric) 10%, transparent)',
+    fillStrong: 'color-mix(in srgb, var(--electric) 16%, transparent)',
+    line: 'color-mix(in srgb, var(--electric) 75%, transparent)',
   },
   cardiovascular: {
-    solid: '#eb5324',
-    fill: 'rgba(255, 77, 94, 0.12)',
-    fillStrong: 'rgba(255, 77, 94, 0.18)',
-    line: 'rgba(255, 140, 148, 0.82)',
+    solid: 'var(--alert)',
+    fill: 'color-mix(in srgb, var(--alert) 10%, transparent)',
+    fillStrong: 'color-mix(in srgb, var(--alert) 16%, transparent)',
+    line: 'color-mix(in srgb, var(--alert) 75%, transparent)',
   },
   digestive: {
-    solid: '#f3a257',
-    fill: 'rgba(255, 176, 32, 0.11)',
-    fillStrong: 'rgba(255, 176, 32, 0.17)',
-    line: 'rgba(255, 200, 120, 0.78)',
+    solid: 'var(--amber)',
+    fill: 'color-mix(in srgb, var(--amber) 10%, transparent)',
+    fillStrong: 'color-mix(in srgb, var(--amber) 16%, transparent)',
+    line: 'color-mix(in srgb, var(--amber) 75%, transparent)',
   },
 }
 

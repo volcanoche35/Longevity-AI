@@ -3,7 +3,7 @@
 /**
  * /settings — tek merkezli ayarlar sayfası.
  *
- * Aynı SettingsPanel bileşeni dialog ile paylaşılır; burada da yalnız gerçek
+ * Tercihler yalnız burada düzenlenir (ekran başı "Özelleştir" düğmeleri kalktı); yalnız gerçek
  * tercihler (dashboard, supplements) düzenlenebilir. Diğer bölümler gerçek
  * hedeflerine bağlantı verir. Klinik profil / AI izni için ikinci depo yoktur.
  *
@@ -83,8 +83,7 @@ export default function SettingsPage() {
         <p className="settings-page-eyebrow">LongevityAI · AYARLAR</p>
         <h1 className="settings-page-title">Ayarlar</h1>
         <p className="settings-page-sub">
-          Kişiselleştirme tek yerde toplanır. Her ekranın kendi “Özelleştir” menüsü de buradaki aynı
-          değerleri kullanır.
+          Kişiselleştirme tek yerde toplanır; ekranlar buradaki değerleri kullanır.
         </p>
       </header>
 

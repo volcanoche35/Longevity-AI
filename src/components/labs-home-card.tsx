@@ -3,6 +3,7 @@
 /**
  * Ana sayfa "Tahlillerim" kartı — salt okunur. Son raporun kayıtlı değerlerini ve
  * işaretlerini gösterir; yorum üretmez. Ekleme, trend ve notlar /labs'tadır.
+ * Veri yokken büyük boş kart yerine tek satırlık bağlantı; yüklenirken hiçbir şey.
  */
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -47,8 +48,18 @@ export default function LabsHomeCard() {
 
   const summary = reports ? summarizeLatestReport(reports) : null
 
+  if (!failed && reports === null) return null
+  if (!failed && !summary) {
+    return (
+      <p className="lh-line">
+        <Link href="/labs" className="lh-line-link">Tahlil ekle <span aria-hidden="true">→</span></Link>
+        <span>Kan tahlili sonuçların burada özetlenir.</span>
+      </p>
+    )
+  }
+
   return (
-    <section className="dv-card lh-card" aria-labelledby="lh-title" aria-busy={reports === null && !failed}>
+    <section className="dv-card lh-card" aria-labelledby="lh-title">
       <div>
         <h2 id="lh-title" className="dv-card-title">Tahlillerim</h2>
         {summary && (
@@ -68,9 +79,7 @@ export default function LabsHomeCard() {
             <Link href="/labs" className="lh-cta lh-cta--quiet">Tahlillerim’e git</Link>
           </div>
         </>
-      ) : reports === null ? (
-        <p className="lh-text">Tahliller yükleniyor…</p>
-      ) : summary ? (
+      ) : summary && (
         <>
           <ul className="lh-list">
             {summary.shown.map((result, index) => (
@@ -84,14 +93,6 @@ export default function LabsHomeCard() {
           <Link href="/labs" className="lh-cta">
             Tahlillerim’e git <span aria-hidden="true">→</span>
           </Link>
-        </>
-      ) : (
-        <>
-          <p className="lh-text">
-            Kan tahlili sonuçlarını bir arada tut, zaman içindeki değişimi gör. Değerleri elle girebilir ya da
-            laboratuvarın verdiği PDF’ten aktarabilirsin.
-          </p>
-          <Link href="/labs" className="lh-cta lh-cta--primary">Tahlil ekle</Link>
         </>
       )}
     </section>

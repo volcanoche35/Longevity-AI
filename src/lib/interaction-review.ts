@@ -98,7 +98,7 @@ export const PAIR_LABEL = 'Kaynaklı olası etkileşim' as const
 export const SYNERGY_LABEL = 'Önerilen birlikte kullanım' as const
 
 export const DRUG_NOTICE =
-  'İlaç listesi incelenmiyor. Düzenli ilaç (ör. kan sulandırıcı, tansiyon, tiroid) kullanıyorsanız bu panel yeterli değildir; hekim veya eczacıya danışın.'
+  'İlaç listesi incelenmiyor. Düzenli ilaç (ör. kan sulandırıcı, tansiyon, tiroid) kullanıyorsan bu panel yeterli değildir; hekim veya eczacıya danış.'
 
 export const SCOPE_NOTICE =
   'Bu panel sınırlı sayıda kaynaklı kuralı denetler; birlikte kullanım için güvenlik onayı değildir.'
@@ -218,7 +218,7 @@ export const RULES: InteractionRule[] = [
     pair: ['cinko', 'bakir'],
     kind: 'conflict',
     condition:
-      'Koşullu bağlam: yüksek dozda ve uzun süreli çinko alımı bakır emilimini etkileyebilir; kaynak, orta-yüksek çinko alımında (~60 mg/gün, 10 haftaya kadar) bakır durumu belirteçlerinde düşüş bildirildiğini ve yetişkin üst sınırının 40 mg/gün olduğunu yazıyor. Bu, sizin mevcut kullanımınızın riskli olduğu veya bakır eksikliğiniz olduğu anlamına gelmez; doz ve süre etiketiyle birlikte hekim/eczacı değerlendirmesi gerekir.',
+      'Koşullu bağlam: yüksek dozda ve uzun süreli çinko alımı bakır emilimini etkileyebilir; kaynak, orta-yüksek çinko alımında (~60 mg/gün, 10 haftaya kadar) bakır durumu belirteçlerinde düşüş bildirildiğini ve yetişkin üst sınırının 40 mg/gün olduğunu yazıyor. Bu, senin mevcut kullanımının riskli olduğu veya bakır eksikliğin olduğu anlamına gelmez; doz ve süre etiketiyle birlikte hekim/eczacı değerlendirmesi gerekir.',
     sourceIds: ['ods-copper'],
   },
   {
@@ -397,4 +397,33 @@ export function reviewSupplements(
 /** UI'ın kaynak bağlantısı üretirken kullandığı yardımcı. */
 export function sourceHref(source: InteractionSource): string {
   return source.url
+}
+
+export interface InteractionSummary {
+  conflicts: number
+  synergies: number
+}
+
+/**
+ * Çift listesinden tek sayım. Panel ve Etkileşimler sayfası aynı sayıyı
+ * göstersin diye sayım yalnız burada yapılır (sinerji ≠ olası etkileşim).
+ */
+export function summarizeInteractions(pairs: ReadonlyArray<Pick<InteractionPair, 'kind'>>): InteractionSummary {
+  let conflicts = 0
+  let synergies = 0
+  for (const pair of pairs) {
+    if (pair.kind === 'synergy') synergies++
+    else conflicts++
+  }
+  return { conflicts, synergies }
+}
+
+/** Envanterin tamamı için özet; ekranda gösterilen kart sınırından (maxPairs) bağımsız. */
+export function interactionSummary(supplements: InteractionInput[]): InteractionSummary {
+  return summarizeInteractions(reviewSupplements(supplements, { maxPairs: Number.MAX_SAFE_INTEGER }).pairs)
+}
+
+/** "0 olası etkileşim · 1 sinerji" — panel ve sayfa aynı kelimeleri kullanır. */
+export function formatInteractionSummary(summary: InteractionSummary): string {
+  return `${summary.conflicts} olası etkileşim · ${summary.synergies} sinerji`
 }

@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
 import { ANALYTES, getAnalyte, normalizeUnit, type AnalyteCode } from '@/lib/labs/catalog'
 import {
   INTERPRETATION_LABEL,
@@ -33,6 +32,7 @@ import { listSupplements, onDemoChange, type ClientSupplement } from '@/lib/data
 import { onStorageKey } from '@/lib/local-store'
 import { isRemoteMode } from '@/lib/supabase'
 import { todayKey } from '@/lib/wellness'
+import Icon from './icon'
 import './labs.css'
 
 /* ── biçim yardımcıları ─────────────────────────────────────────── */
@@ -90,12 +90,12 @@ const focusSoon = (id: string) => {
 
 /* ── küçük parçalar ─────────────────────────────────────────────── */
 
-const BADGE_ICON: Record<Interpretation, string> = { L: '↓', N: '✓', H: '↑', LL: '↓↓', HH: '↑↑', unknown: '–' }
+const BADGE_ICON: Record<Interpretation, string | null> = { L: '↓', N: null, H: '↑', LL: '↓↓', HH: '↑↑', unknown: '–' }
 
 function Badge({ value }: { value: Interpretation }) {
   return (
     <span className="labs-badge" data-flag={value}>
-      <span aria-hidden="true">{BADGE_ICON[value]}</span>
+      {BADGE_ICON[value] === null ? <Icon name="check" size={16} /> : <span aria-hidden="true">{BADGE_ICON[value]}</span>}
       {INTERPRETATION_LABEL[value]}
     </span>
   )
@@ -168,7 +168,7 @@ function NoteCard({ note }: { note: LabNote }) {
           <li key={source.url}>
             <a href={source.url} target="_blank" rel="noopener noreferrer">
               {source.label}
-              <span aria-hidden="true">{'\u00a0'}↗</span>
+              {'\u00a0'}<Icon name="external-link" size={16} />
               <span className="labs-sr"> (yeni sekmede açılır)</span>
             </a>
           </li>
@@ -993,7 +993,6 @@ export default function LabsPanel() {
   return (
     <div className="labs-shell">
       <header className="labs-head">
-        <Link href="/tracking" className="labs-back"><span aria-hidden="true">← </span>Günlüğüm</Link>
         <h1 className="labs-title">Tahlillerim</h1>
         <p className="labs-lede">
           Kan tahlili sonuçlarını bir arada tut, zaman içindeki değişimi gör. İşaretler laboratuvarın kendi aralığına ve

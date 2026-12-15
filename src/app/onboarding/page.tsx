@@ -3,35 +3,36 @@
 import { useCallback, useRef, useState } from 'react'
 import Link from 'next/link'
 import BrandMark from '@/components/brand-mark'
+import Icon, { type IconName } from '@/components/icon'
 import './onboarding.css'
 
 const SLIDES = [
   {
-    emoji: '💊',
+    icon: 'pill',
     title: 'Takviye takibi',
     desc: 'Vitamin, mineral ve aminoasitlerini planla; her gün al, tek dokunuşla işaretle, geçmişini takip et.',
   },
   {
-    emoji: '📊',
+    icon: 'chart',
     title: 'Günlük özbildirim',
     desc: 'Enerji, uyku ve sindirimini her gün işaretle; haftalar içindeki trendini net biçimde gör.',
   },
   {
-    emoji: '🧠',
+    icon: 'brain',
     title: 'Yapay zekâ analizi',
     desc: 'Profiline ve günlüğüne dayanan kısa, uygulanabilir tavsiyeler al. Teşhis değil, yönlendirme.',
   },
   {
-    emoji: '⚕️',
+    icon: 'stethoscope',
     title: 'İlaç × takviye güvenliği',
     desc: 'Düzenli kullandığın ilaçlarla olası etkileşimleri önceden gör; güvenli kombinasyonu seç.',
   },
   {
-    emoji: '📄',
+    icon: 'file-text',
     title: 'Sağlık özetin (PDF)',
     desc: 'Doktorunla ya da diyetisyeninle paylaşabileceğin tek sayfalık raporu istediğin an indir.',
   },
-] as const
+] as const satisfies ReadonlyArray<{ icon: IconName; title: string; desc: string }>
 
 export default function OnboardingPage() {
   const [slide, setSlide] = useState(0)
@@ -57,13 +58,13 @@ export default function OnboardingPage() {
   return (
     <div className="ob" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <header className="ob-head">
-        <span className="ob-brand"><BrandMark size={22} label="LongevityAI" /> LongevityAI</span>
+        <span className="ob-brand"><BrandMark size={20} /> LongevityAI</span>
         <Link href="/auth" className="ob-link">Giriş yap</Link>
       </header>
 
       <main className="ob-main">
         <div className="ob-slide" key={slide}>
-          <div className="ob-icon" aria-hidden="true">{s.emoji}</div>
+          <div className="ob-icon" aria-hidden="true"><Icon name={s.icon} size={24} /></div>
           <h1 className="ob-title">{s.title}</h1>
           <p className="ob-desc">{s.desc}</p>
         </div>

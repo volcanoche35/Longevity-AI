@@ -5,9 +5,7 @@
   max-width: 640px;
   margin: 0 auto;
   padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 60%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
 }
 
@@ -21,10 +19,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--serif);
   font-weight: 600;
-  font-size: 18px;
-  letter-spacing: -0.01em;
+  font-size: 17px;
+  letter-spacing: 0;
   color: var(--text);
 }
 .ob-link {
@@ -52,31 +49,28 @@
 }
 
 .ob-icon {
-  font-size: 64px;
-  line-height: 1;
-  width: 132px;
-  height: 132px;
-  margin: 0 auto 28px;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 36px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 26%, transparent), color-mix(in srgb, var(--magenta) 16%, transparent));
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
-  box-shadow: 0 18px 48px -18px color-mix(in srgb, var(--primary) 55%, transparent);
+  border-radius: 14px;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .ob-title {
-  font-family: var(--serif);
   font-weight: 600;
-  font-size: 28px;
+  font-size: 24px;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   margin: 0 0 12px;
   color: var(--text);
 }
 .ob-desc {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
   color: var(--text-2);
   margin: 0;
@@ -98,8 +92,8 @@
   border-radius: 14px;
   border: none;
   background: var(--primary);
-  color: #06211f;
-  font-weight: 700;
+  color: var(--on-primary);
+  font-weight: 600;
   font-size: 16px;
   cursor: pointer;
   width: 100%;
@@ -118,8 +112,8 @@
   padding: 15px;
   border-radius: 14px;
   background: var(--primary);
-  color: #06211f;
-  font-weight: 700;
+  color: var(--on-primary);
+  font-weight: 600;
   font-size: 16px;
   text-decoration: none;
 }
@@ -136,7 +130,7 @@
   background: var(--surface);
   color: var(--text-2);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
   cursor: not-allowed;
   opacity: 0.72;
 }
@@ -146,8 +140,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 600;
+  font-size: 16px;
 }
 .ob-g { color: var(--text); }
 .ob-social-logo { font-size: 16px; }

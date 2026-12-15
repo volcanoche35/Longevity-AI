@@ -25,14 +25,14 @@ export default function InformationPage() {
       <section className="info-section" aria-labelledby="info-miktar">
         <h2 id="info-miktar">1. Miktar kaydı</h2>
         <p>
-          Girdiğiniz miktar, kullandığınız ürünün etiketinde yazan miktarı not etmeniz
-          içindir. Uygulama bu miktarı sizin için hesaplamaz, önermez veya yaşınıza,
-          kilonuza göre uyarlamaz.
+          Girdiğin miktar, kullandığın ürünün etiketinde yazan miktarı not etmen
+          içindir. Uygulama bu miktarı senin için hesaplamaz, önermez veya yaşına,
+          kilona göre uyarlamaz.
         </p>
         <p>
           Etiket; ürünün kullanıcı grubunu ve günlük tüketilmesi gereken miktarı belirtir.
-          Kaydı etiketle ve hekiminizin ya da eczacınızın planıyla karşılaştırmak sizin
-          elinizdedir.
+          Kaydı etiketle ve hekiminin ya da eczacının planıyla karşılaştırmak senin
+          elindedir.
         </p>
         <p>
           Takviye edici gıdalar ilaç değildir; hastalık önleme veya tedavi amacıyla
@@ -44,38 +44,38 @@ export default function InformationPage() {
       <section className="info-section" aria-labelledby="info-sinir">
         <h2 id="info-sinir">2. Bilginin sınırı</h2>
         <p>
-          Günlük enerji, uyku ve sindirim notları kendi bildirdiğiniz gözlemlerdir;
-          ölçüm değildir. Grafikler yalnızca kaydettiğiniz günleri gösterir, eksik günler
+          Günlük enerji, uyku ve sindirim notları kendi bildirdiğin gözlemlerdir;
+          ölçüm değildir. Grafikler yalnızca kaydettiğin günleri gösterir, eksik günler
           tahminle doldurulmaz.
         </p>
         <p>
           Hamilelik, emzirme, çocukluk çağı, kronik hastalık ve düzenli ilaç kullanımı
-          gibi durumlarda ürünü kullanmadan önce hekiminize veya eczacınıza danışın.
+          gibi durumlarda ürünü kullanmadan önce hekimine veya eczacına danış.
           Buradaki metinler genel bilgilendirmedir; kişiye özel tıbbi tavsiye değildir.
         </p>
         <p>
           Yapay zekâ yanıtları da genel bilgi amaçlıdır. Yanıtlar hatalı veya eksik
-          olabilir; kararlarınızı tek başına bu yanıtlara dayandırmayın.
+          olabilir; kararlarını tek başına bu yanıtlara dayandırma.
         </p>
       </section>
 
       <section className="info-section" aria-labelledby="info-gizlilik">
         <h2 id="info-gizlilik">3. Gizlilik ve paylaşım</h2>
         <p>
-          Profil, ürün ve kullanım kayıtlarınız, uygulamaya giriş yaptığınızda
-          hesabınıza bağlı olarak güvenli bulut sunucularında (Supabase) saklanır.
-          Hesabınızı silerseniz bu kayıtlar da silinir. Tam Aydınlatma Metni, kayıt
-          sırasında size gösterilir.
+          Profil, ürün ve kullanım kayıtların, uygulamaya giriş yaptığında
+          hesabına bağlı olarak güvenli bulut sunucularında (Supabase) saklanır.
+          Hesabını silersen bu kayıtlar da silinir. Tam Aydınlatma Metni, kayıt
+          sırasında sana gösterilir.
         </p>
         <p>
           Sağlıkla ilgili bilgiler, KVKK kapsamında özel nitelikli kişisel veri olarak
           değerlendirilir. Yapay zekâ ile paylaşım isteğe bağlıdır: Profil ekranındaki
-          izin kapalıyken profil bilgileri analiz için gönderilmez. İzni istediğiniz
-          zaman kapatabilirsiniz.
+          izin kapalıyken profil bilgileri analiz için gönderilmez. İzni istediğin
+          zaman kapatabilirsin.
         </p>
         <p>
-          Sohbet mesajınız ve yazdığınız takviye adları, yanıt üretilebilmesi için
-          yapay zekâ sağlayıcısına iletilir. Adınız ve e-posta adresiniz bu paylaşıma
+          Sohbet mesajın ve yazdığın takviye adları, yanıt üretilebilmesi için
+          yapay zekâ sağlayıcısına iletilir. Adın ve e-posta adresin bu paylaşıma
           dahil edilmez.
         </p>
         <p>

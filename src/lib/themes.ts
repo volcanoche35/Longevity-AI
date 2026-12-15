@@ -1,15 +1,23 @@
-// Temalar — tek kaynak. UI bu listeyi kullanır; renkler globals.css'te [data-theme] bloklarında.
-export interface ThemeDef { id: string; name: string; mode: 'dark' | 'light'; preview: string[] }
+// Temalar — tek kaynak. "Eczacı defteri": açık (varsayılan) + koyu.
+// Renkler globals.css'te: :root = açık, [data-theme="dark"] = koyu.
+// Önizleme sırası: zemin, kart, ana renk, metin (test-themes.cjs token'larla eşitliğini denetler).
+export type ThemeId = 'light' | 'dark'
+export interface ThemeDef { id: ThemeId; name: string; mode: 'dark' | 'light'; preview: string[] }
 export const THEMES: ThemeDef[] = [
-  { id: "indigo", name: "İndigo", mode: "dark", preview: ["#051230", "#0d1f45", "#2fc1b4", "#ebd3a2"] },
-  { id: "zeytin", name: "Zeytin", mode: "dark", preview: ["#141b12", "#1e271c", "#fdbf68", "#f8b6ba"] },
-  { id: "venedik", name: "Venedik", mode: "dark", preview: ["#0f1a17", "#182720", "#62c6bf", "#f8b6ba"] },
-  { id: "okyanus", name: "Okyanus", mode: "dark", preview: ["#10161f", "#18202c", "#0093a5", "#d1b0a7"] },
-  { id: "erik", name: "Erik", mode: "dark", preview: ["#160d12", "#20121b", "#f9c1ce", "#f3a257"] },
-  { id: "narenciye", name: "Narenciye", mode: "dark", preview: ["#1a130c", "#251c12", "#f3a257", "#f8b6ba"] },
-  { id: "kagit", name: "Kâğıt", mode: "light", preview: ["#f3efe3", "#fbf8f0", "#0f6f66", "#c4772a"] },
-  { id: "kum", name: "Kum", mode: "light", preview: ["#f2ead8", "#fbf6ec", "#9a5c2c", "#c4772a"] },
-  { id: "nane", name: "Nane", mode: "light", preview: ["#eaf3ec", "#f7fbf8", "#187a5c", "#c4772a"] },
-  { id: "lavanta", name: "Lavanta", mode: "light", preview: ["#efeaf4", "#f8f5fb", "#6a4a9c", "#c4772a"] },
+  { id: 'light', name: 'Açık', mode: 'light', preview: ['#FBFAF7', '#FFFFFF', '#2E7D71', '#1C211F'] },
+  { id: 'dark', name: 'Koyu', mode: 'dark', preview: ['#121614', '#1A1F1D', '#6FC2B3', '#ECEFEC'] },
 ]
-export const DEFAULT_THEME = "indigo"
+export const DEFAULT_THEME: ThemeId = 'light'
+
+/** Eski 10 temalık sürümden kalan id'ler → yeni 2 tema. layout.tsx erken betiği de LEGACY_DARK'ı bilir. */
+export const LEGACY_LIGHT = ['kagit', 'kum', 'nane', 'lavanta'] as const
+export const LEGACY_DARK = ['indigo', 'zeytin', 'venedik', 'okyanus', 'erik', 'narenciye'] as const
+
+/** localStorage'dan gelen herhangi bir değeri geçerli tema id'sine çevirir. */
+export function normalizeThemeId(id: string | null | undefined): ThemeId {
+  if (id === 'light' || id === 'dark') return id
+  if (!id) return DEFAULT_THEME
+  if ((LEGACY_DARK as readonly string[]).includes(id)) return 'dark'
+  if ((LEGACY_LIGHT as readonly string[]).includes(id)) return 'light'
+  return DEFAULT_THEME
+}

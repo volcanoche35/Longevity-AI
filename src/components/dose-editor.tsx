@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import ThemeSelect from '@/components/theme-select'
+import { CategoryMark } from '@/components/icon'
 import { suggest } from '@/lib/catalog'
 import {
   dailyIntakeSummary, emptyPart, formWord, labelContentLines, unitsForForm,
@@ -39,7 +40,7 @@ function IngredientNameInput({ value, onChange, placeholder }: {
         <ul
           id="ingredient-suggest"
           className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden rounded-2xl"
-          style={{ background: 'var(--surface)', border: '1px solid var(--line)', boxShadow: '0 16px 40px rgba(0,0,0,.45)' }}
+          style={{ background: 'var(--surface)', border: '1px solid var(--line)', boxShadow: 'var(--shadow-pop)' }}
         >
           {suggestions.map(s => (
             <li key={s.name}>
@@ -47,14 +48,14 @@ function IngredientNameInput({ value, onChange, placeholder }: {
                 type="button"
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => { onChange(s.name); setOpen(false) }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/6 transition-colors"
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-[var(--overlay)] transition-colors"
               >
-                <span className="text-lg shrink-0">💊</span>
+                <CategoryMark category={s.category} />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-sm text-white truncate">{s.name}</span>
-                  <span className="block text-[10px] text-[var(--text-3)] truncate">{s.category}</span>
+                  <span className="block text-sm text-[var(--text)] truncate">{s.name}</span>
+                  <span className="block text-xs text-[var(--text-3)] truncate">{s.category}</span>
                 </span>
-                <span className="text-[10px] text-[var(--text-3)] shrink-0">Katalog</span>
+                <span className="text-xs text-[var(--text-3)] shrink-0">Katalog</span>
               </button>
             </li>
           ))}
@@ -125,8 +126,8 @@ export default function DoseEditor({ plan, onChange }: { plan: DosePlan; onChang
         <p className="field-label">ÜRÜN İÇERİĞİ</p>
         <div className="rounded-2xl p-3" style={{ border: '1px solid var(--line)' }}>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-white font-medium">💊 1 {word} <span className="text-[var(--text-3)] font-normal">(tek ürün)</span></span>
-            <span className="text-[11px] text-[var(--text-3)]">{plan.parts.length} etken madde</span>
+            <span className="text-sm text-[var(--text)] font-medium">1 {word} <span className="text-[var(--text-3)] font-normal">(tek ürün)</span></span>
+            <span className="text-xs text-[var(--text-3)]">{plan.parts.length} etken madde</span>
           </div>
           <p className="text-xs text-[var(--text-2)] mt-1 mb-3">
             Tek {word} içinde birden çok etken madde olabilir; her biri bu ürünün içeriği olarak aşağıda listelenir. Örn. 1 {word}: 200 mg Magnezyum sitrat + 100 mg Magnezyum bisglisinat.
@@ -135,7 +136,7 @@ export default function DoseEditor({ plan, onChange }: { plan: DosePlan; onChang
             {plan.parts.map((part, index) => (
               <div key={index}>
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-[11px] text-[var(--text-3)]">↳ içerik {index + 1}</span>
+                  <span className="text-xs text-[var(--text-3)]">↳ içerik {index + 1}</span>
                   <button type="button" aria-label={`${index + 1}. içeriği kaldır`} className="text-xs text-[var(--primary)]"
                     onClick={() => removePart(index)}>Kaldır</button>
                 </div>

@@ -81,10 +81,10 @@ export default function ReportDownload() {
               style={{
                 padding: '6px 12px',
                 borderRadius: 10,
-                border: '1px solid var(--line, #e7e9df)',
-                background: days === d ? 'var(--primary, #2e8a74)' : 'transparent',
-                color: days === d ? '#0d1f45' : 'var(--text-2, #8a96af)',
-                fontSize: 13,
+                border: `1px solid ${days === d ? 'var(--primary)' : 'var(--line)'}`,
+                background: days === d ? 'var(--primary)' : 'transparent',
+                color: days === d ? 'var(--on-primary)' : 'var(--text-2)',
+                fontSize: 14,
                 fontWeight: 600,
               }}
             >

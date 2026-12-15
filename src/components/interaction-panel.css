@@ -3,8 +3,8 @@
 .ixp {
   margin-bottom: 20px;
   background: var(--surface);
-  border: 1px solid var(--line, var(--surface-2));
-  border-radius: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
   overflow: hidden;
 }
 
@@ -49,14 +49,14 @@
 
 .ixp-body {
   padding: 2px 14px 14px;
-  border-top: 1px solid var(--line, var(--surface-2));
+  border-top: 1px solid var(--line);
 }
 
 .ixp-body[hidden] { display: none; }
 
 .ixp-kicker {
   margin: 12px 0 8px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -83,38 +83,38 @@
 }
 
 .ixp-card {
-  background: var(--surface-2, var(--surface-2));
+  background: var(--surface-2);
   border: 1px solid var(--surface-2);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 12px;
   min-width: 0;
 }
 
 .ixp-med { margin-top: 14px; }
-.ixp-card--med { border-left: 3px solid var(--magenta, var(--magenta)); }
+.ixp-card--med { border-left: 3px solid var(--magenta); }
 
 /* Çatışma (varsayılan) vs sinerji kartları */
-.ixp-card { border-left: 3px solid var(--warn, #f3a257); }
+.ixp-card { border-left: 3px solid var(--warn); }
 .ixp-card--synergy {
-  border-left: 3px solid var(--primary, var(--primary));
+  border-left: 3px solid var(--primary);
 }
 .ixp-card--synergy .ixp-label {
   color: var(--primary);
   border-color: color-mix(in srgb, var(--primary) 30%, transparent);
-  background: color-mix(in srgb, var(--primary) 6%, transparent);
+  background: transparent;
 }
 .ixp-card--synergy .ixp-x { color: var(--primary); }
 
 .ixp-label {
   display: inline-block;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--primary);
   border: 1px solid color-mix(in srgb, var(--input-border) 36%, transparent);
   border-radius: 999px;
   padding: 3px 8px;
-  background: color-mix(in srgb, var(--primary) 4%, transparent);
+  background: transparent;
 }
 
 .ixp-pair {
@@ -123,7 +123,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
   overflow-wrap: anywhere;
@@ -140,7 +140,7 @@
 }
 
 .ixp-dosage-tag {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -151,7 +151,7 @@
 
 .ixp-condition {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-2);
 }
@@ -209,7 +209,7 @@
 
 .ixp-scope {
   margin: 6px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-3);
 }
@@ -219,6 +219,6 @@
   .ixp-toggle { padding: 12px; }
   .ixp-body { padding: 2px 12px 12px; }
   .ixp-card { padding: 10px; }
-  .ixp-pair { font-size: 12.5px; }
+  .ixp-pair { font-size: 12px; }
   .ixp-condition { font-size: 12px; }
 }

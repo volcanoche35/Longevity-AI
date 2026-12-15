@@ -5,28 +5,21 @@ import { listSupplements, addSupplement as createSupplement, removeSupplement as
 import { suggest, findEntry, catalogSize, type CatalogEntry } from '@/lib/catalog'
 import ThemeSelect from '@/components/theme-select'
 import DoseEditor, { ScheduleEditor } from '@/components/dose-editor'
-import CustomizeButton from '@/components/customize-button'
 import InteractionPanel from '@/components/interaction-panel'
 import UsageDisclosure from '@/components/usage-disclosure'
 import { usePreferences, type Preferences } from '@/lib/preferences'
 import { interactionsFor, type InteractionKind } from '@/lib/supplement-interactions'
 import { unitsForForm, validateDose, dailyIntakeSummary, emptyPart, type DosePlan } from '@/lib/dosage'
 import { loadProfile, onProfileChange } from '@/lib/profile'
+import Icon, { CategoryMark, type IconName } from '@/components/icon'
 
 interface Supplement { id: string; name: string; dosage: string; frequency: string; time_of_day: string; notes: string; schedule: string[] }
 
-const CATEGORY_ICON: Record<string, string> = {
-  vitamin: '🍊', mineral: '⚡', 'yağ asidi': '🐟', yağ: '🫒', aminoasit: '🧬', protein: '🥩',
-  bitkisel: '🌿', adaptogen: '🌱', mantar: '🍄', nootropik: '🧠', performans: '💪', eklem: '🦴',
-  mikrobiyota: '🦠', lif: '🌾', prebiyotik: '🌾', uyku: '🌙', hormon: '🧪', kombinasyon: '🧩',
-  'vitamin-benzeri': '🍊', etiket: '💊',
-}
-const GRADE_CLASS = { A: 'chip-a', B: 'chip-b', C: 'chip-c' } as const
 const TIMES = ['Sabah', 'Öğle', 'Akşam', 'Gece']
 const FORMS = ['Hap', 'Kapsül', 'Damla', 'Toz', 'Sıvı', 'Diğer']
 
-const KIND_ICON: Record<InteractionKind, string> = { conflict: '⚠️', timing: '⏰', food: '🍽️', avoid: '🚫' }
-const KIND_COLOR: Record<InteractionKind, string> = { conflict: '#eb7a54', timing: '#8fb0d0', food: '#ebd3a2', avoid: '#eb5324' }
+const KIND_ICON: Record<InteractionKind, IconName> = { conflict: 'alert', timing: 'clock', food: 'utensils', avoid: 'ban' }
+const KIND_COLOR: Record<InteractionKind, string> = { conflict: 'var(--magenta)', timing: 'var(--electric)', food: 'var(--amber)', avoid: 'var(--alert)' }
 const NOTE_DISCLAIMER = 'Bilgi amaçlı, tıbbi tavsiye değil.'
 
 function InteractionNotes({ name }: { name: string }) {
@@ -35,11 +28,11 @@ function InteractionNotes({ name }: { name: string }) {
   return (
     <div className="mt-2 space-y-1" aria-label={`${name} etkileşim notları`}>
       {notes.map((n, i) => (
-        <p key={i} className="text-[11px] leading-snug flex gap-1.5" style={{ color: KIND_COLOR[n.kind] }}>
-          <span aria-hidden="true">{KIND_ICON[n.kind]}</span><span className="text-[var(--text-2)]">{n.text} <span className="text-[var(--text-3)]">· {n.source}</span></span>
+        <p key={i} className="text-xs leading-snug flex gap-1.5" style={{ color: KIND_COLOR[n.kind] }}>
+          <Icon name={KIND_ICON[n.kind]} size={16} /><span className="text-[var(--text-2)]">{n.text} <span className="text-[var(--text-3)]">· {n.source}</span></span>
         </p>
       ))}
-      <p className="text-[10px] text-[var(--text-3)]">{NOTE_DISCLAIMER}</p>
+      <p className="text-xs text-[var(--text-3)]">{NOTE_DISCLAIMER}</p>
     </div>
   )
 }
@@ -128,7 +121,7 @@ export default function SupplementsPage() {
     e.preventDefault()
     const cleanPlan: DosePlan = { ...plan, parts: plan.parts.filter(p => p.amount.trim() !== '' || p.label.trim() !== '') }
     const validation = validateDose(cleanPlan)
-    if (!name.trim() || validation) { setError(validation || 'Ürün adını girin.'); return }
+    if (!name.trim() || validation) { setError(validation || 'Ürün adını gir.'); return }
     setError(''); setLoading(true)
     try {
       const ok = await createSupplement({ name, dosage: dailyIntakeSummary(cleanPlan), frequency: 'Günlük toplam', time_of_day: time, notes, schedule, dose_plan: cleanPlan })
@@ -144,13 +137,15 @@ export default function SupplementsPage() {
     await fetchSupplements()
   }
 
-  const getIcon = (n: string) => CATEGORY_ICON[findEntry(n)?.category ?? ''] ?? '💊'
 
   const groupedByTime = supplements.reduce((acc, s) => {
     const t = s.time_of_day || 'Diğer'
     ;(acc[t] ??= []).push(s)
     return acc
   }, {} as Record<string, Supplement[]>)
+  // Gün sırası Bugün ekranıyla aynı: Sabah → Öğle → Akşam → Gece; diğerleri sonda.
+  const timeRank = (t: string) => { const i = TIMES.indexOf(t); return i === -1 ? TIMES.length : i }
+  const orderedGroups = Object.entries(groupedByTime).sort(([a], [b]) => timeRank(a) - timeRank(b))
 
   const inputCls = 'dose-input'
 
@@ -158,10 +153,7 @@ export default function SupplementsPage() {
     <div className="p-4 pb-28 min-h-screen">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-white">Takviyelerim</h2>
-            <CustomizeButton section="supplements" />
-          </div>
+          <h2 className="text-xl font-semibold text-[var(--text)]">Takviyelerim</h2>
           <p className="text-[var(--text-3)] text-xs mt-0.5">
             {supplements.length} envanter · {catalogSize()} katalog kaydı
           </p>
@@ -198,19 +190,19 @@ export default function SupplementsPage() {
               autoFocus
             />
             {open && suggestions.length > 0 && (
-              <ul id="catalog-suggest" className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden rounded-2xl" style={{ background: 'var(--surface)', border: '1px solid var(--line)', boxShadow: '0 16px 40px rgba(0,0,0,.45)' }}>
+              <ul id="catalog-suggest" className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden rounded-2xl" style={{ background: 'var(--surface)', border: '1px solid var(--line)', boxShadow: 'var(--shadow-pop)' }}>
                 {suggestions.map(s => (
                   <li key={s.name}>
                     <button
                       type="button"
                       onMouseDown={e => e.preventDefault()}
                       onClick={() => applySuggestion(s)}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/6 transition-colors"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-[var(--overlay)] transition-colors"
                     >
-                      <span className="text-lg shrink-0">{CATEGORY_ICON[s.category] ?? '💊'}</span>
+                      <CategoryMark category={s.category} />
                       <span className="flex-1 min-w-0">
-                        <span className="block text-sm text-white truncate">{s.name}</span>
-                        <span className="block text-[10px] text-[var(--text-3)] truncate">
+                        <span className="block text-sm text-[var(--text)] truncate">{s.name}</span>
+                        <span className="block text-xs text-[var(--text-3)] truncate">
                           {s.category}{s.dailyRef ? ` · DSÖ ${s.dailyRef}` : ''}
                         </span>
                       </span>
@@ -225,7 +217,7 @@ export default function SupplementsPage() {
           {/* seçilen kaydın kanıt notu — kullanıcı ne yazdığını bilsin */}
           {picked && (
             <p className="text-xs text-[var(--text-2)]">
-              Katalogdan seçildi.{picked.dailyRef ? <span> DSÖ günlük referans: <span className="text-[var(--amber)]">{picked.dailyRef}</span>.</span> : null} Dozu kendi ürün etiketinizden girin.
+              Katalogdan seçildi.{picked.dailyRef ? <span> DSÖ günlük referans: <span className="text-[var(--amber)]">{picked.dailyRef}</span>.</span> : null} Dozu kendi ürün etiketinden gir.
             </p>
           )}
           {name.trim() && <InteractionNotes name={name} />}
@@ -241,10 +233,10 @@ export default function SupplementsPage() {
           {error && <p role="alert" className="text-sm text-[var(--primary)]">{error}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={() => setShowForm(false)}
-              className="flex-1 py-3 text-sm text-[var(--text-3)] hover:text-white transition-colors">İptal</button>
+              className="flex-1 py-3 text-sm text-[var(--text-3)] hover:text-[var(--text)] transition-colors">İptal</button>
             <button type="submit" disabled={loading || !name.trim()}
               className="flex-1 py-3 rounded-xl font-semibold text-sm disabled:opacity-40"
-              style={{ background: 'var(--primary)', color: 'var(--surface)' }}>
+              style={{ background: 'var(--primary)', color: 'var(--on-primary)' }}>
               {loading ? '…' : 'Envantere ekle'}
             </button>
           </div>
@@ -266,9 +258,9 @@ export default function SupplementsPage() {
               <p className="text-xs text-[var(--text-3)] mb-2">Yapay zekâ doğrulaması:</p>
               {extResult.map((r, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-sm text-white font-medium">{r.name}</span>
-                  <span className="text-[10px] text-[var(--text-3)]">{r.category} · {r.grade}</span>
-                  {r.dailyRef ? <span className="text-[10px] text-[var(--amber)]">DSÖ {r.dailyRef}</span> : null}
+                  <span className="text-sm text-[var(--text)] font-medium">{r.name}</span>
+                  <span className="text-xs text-[var(--text-3)]">{r.category} · {r.grade}</span>
+                  {r.dailyRef ? <span className="text-xs text-[var(--amber)]">DSÖ {r.dailyRef}</span> : null}
                 </div>
               ))}
               <label className="block mt-3"><span className="field-label">Günlük miktar (mg)</span>
@@ -284,9 +276,9 @@ export default function SupplementsPage() {
           )}
           {extError && <p role="alert" className="text-sm text-[var(--primary)]">{extError}</p>}
           <div className="flex gap-2">
-            <button type="button" onClick={() => setShowExternal(false)} className="flex-1 py-3 text-sm text-[var(--text-3)] hover:text-white transition-colors">İptal</button>
+            <button type="button" onClick={() => setShowExternal(false)} className="flex-1 py-3 text-sm text-[var(--text-3)] hover:text-[var(--text)] transition-colors">İptal</button>
             {extResult && (
-              <button type="submit" disabled={extLoading} className="flex-1 py-3 rounded-xl font-semibold text-sm" style={{ background: 'var(--primary)', color: 'var(--surface)' }}>
+              <button type="submit" disabled={extLoading} className="flex-1 py-3 rounded-xl font-semibold text-sm" style={{ background: 'var(--primary)', color: 'var(--on-primary)' }}>
                 {extLoading ? '…' : 'Envantere ekle'}
               </button>
             )}
@@ -296,7 +288,7 @@ export default function SupplementsPage() {
 
       {/* ── Zaman grupları ── */}
       {supplements.length > 0 && <InteractionPanel supplements={supplements.map(s => ({ name: s.name, dosage: s.dosage }))} medications={medications} />}
-      {Object.entries(groupedByTime).map(([timeGroup, items]) => (
+      {orderedGroups.map(([timeGroup, items]) => (
         <div key={timeGroup} className="mb-6">
           <h3 className="text-[var(--text-2)] text-xs font-semibold uppercase tracking-wider mb-3 ml-1">{timeGroup}</h3>
           <div className="space-y-2">
@@ -304,19 +296,19 @@ export default function SupplementsPage() {
               <div key={s.id}
                 className="border rounded-2xl p-4 flex items-center gap-3 animate-fade-in"
                 style={{ background: 'var(--surface)', borderColor: 'var(--line)' }}>
-                <span className="text-2xl shrink-0">{getIcon(s.name)}</span>
+                <CategoryMark category={findEntry(s.name)?.category} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm text-white truncate">{s.name}</p>
+                  <p className="font-medium text-sm text-[var(--text)] truncate">{s.name}</p>
                   <div className="flex gap-2 mt-0.5 flex-wrap">
-                    {s.dosage && <span className="text-[11px] text-[var(--text-2)]">{s.dosage}</span>}
-                    <span className="text-[11px] text-[var(--text-3)]">· {s.frequency}</span>
-                    {s.schedule.length > 0 && <span className="text-[11px] text-[var(--text-2)]">· 🕒 {s.schedule.join(', ')}</span>}
+                    {s.dosage && <span className="text-xs text-[var(--text-2)]">{s.dosage}</span>}
+                    <span className="text-xs text-[var(--text-3)]">· {s.frequency}</span>
+                    {s.schedule.length > 0 && <span className="text-xs text-[var(--text-2)] inline-flex items-center gap-1">· <Icon name="clock" size={16} /> {s.schedule.join(', ')}</span>}
 
                   </div>
                   <InteractionNotes name={s.name} />
                 </div>
                 <button onClick={() => deleteSupplement(s.id)} aria-label={`${s.name} çıkar`}
-                  className="text-[var(--text-3)] hover:text-[var(--primary)] text-lg transition-colors px-2">✕</button>
+                  className="text-[var(--text-3)] hover:text-[var(--primary)] transition-colors px-2"><Icon name="close" size={20} /></button>
               </div>
             ))}
           </div>
@@ -325,7 +317,7 @@ export default function SupplementsPage() {
 
       {supplements.length === 0 && !showForm && (
         <div className="text-center py-20">
-          <p className="text-5xl mb-4">💊</p>
+          <p className="mb-4 text-[var(--text-3)]"><Icon name="pill" size={24} /></p>
           <p className="text-[var(--text-2)] text-lg mb-2">Envanter boş</p>
           <p className="text-[var(--text-3)] text-sm">+ ile ekle — isim yazınca katalogdan öneri gelir</p>
         </div>

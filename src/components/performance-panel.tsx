@@ -74,7 +74,7 @@ function TrendChart({ metric, entries, marks, today }: {
       {[1, 2, 3, 4, 5].map(score => (
         <g key={score} aria-hidden="true">
           <line x1={left} x2={width - right} y1={y(score)} y2={y(score)} stroke={grid} strokeWidth={score === 1 ? 1 : 0.5} />
-          <text x={left - 6} y={y(score) + 3.5} textAnchor="end" fontSize={9} fill={muted}>{score}</text>
+          <text x={left - 6} y={y(score) + 3.5} textAnchor="end" fontSize={12} fill={muted}>{score}</text>
         </g>
       ))}
 
@@ -105,7 +105,7 @@ function TrendChart({ metric, entries, marks, today }: {
       ))}
 
       {model.labels.map(entry => (
-        <text key={`x-${entry.index}`} x={x(entry.index)} y={plotBottom + 24} textAnchor="middle" fontSize={9} fill={muted} aria-hidden="true">
+        <text key={`x-${entry.index}`} x={x(entry.index)} y={plotBottom + 24} textAnchor="middle" fontSize={12} fill={muted} aria-hidden="true">
           {entry.text}
         </text>
       ))}
@@ -151,7 +151,7 @@ function AdherenceGrid() {
           const taken = days.filter(d => (state.marks[d.key] ?? []).includes(s.id)).length
           return (
             <div key={s.id}>
-              <div className="flex justify-between text-[11px] text-[var(--text-2)] mb-1">
+              <div className="flex justify-between text-xs text-[var(--text-2)] mb-1">
                 <span className="truncate pr-2">{s.name}</span><span className="shrink-0">{taken}/{RANGE}</span>
               </div>
               <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${RANGE}, minmax(0, 1fr))` }}>
@@ -166,7 +166,7 @@ function AdherenceGrid() {
           )
         })}
       </div>
-      <p className="text-[10px] text-[var(--text-3)] mt-2">Dolu kutu = o gün alındı olarak işaretlendi; boş = işaret yok.</p>
+      <p className="text-xs text-[var(--text-3)] mt-2">Dolu kutu = o gün alındı olarak işaretlendi; boş = işaret yok.</p>
     </div>
   )
 }

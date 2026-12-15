@@ -154,12 +154,12 @@ export function dailyIntakeSummary(plan: DosePlan): string {
 export function validateDose(plan: DosePlan): string | null {
   const p = normalizeDosePlan(plan)
   const hasDaily = p.dailyAmount.trim() !== ''
-  if (!hasDaily && !p.parts.length) return 'Her satıra sıfırdan büyük bir miktar girin.'
+  if (!hasDaily && !p.parts.length) return 'Her satıra sıfırdan büyük bir miktar gir.'
   if (hasDaily && positiveAmount(p.dailyAmount) === null) return 'Günlük miktar sıfırdan büyük bir sayı olmalı.'
-  if (hasDaily && !unitsForForm(p.form).includes(p.dailyUnit)) return 'Bu kullanım şekli için geçerli bir birim seçin.'
-  if (p.parts.some(p => positiveAmount(p.amount) === null)) return 'Her satıra sıfırdan büyük bir miktar girin.'
-  if (p.parts.some(p => !DOSE_UNITS.includes(p.unit))) return 'Geçerli bir birim seçin.'
-  if (p.parts.length > 1 && p.parts.some(p => !p.label.trim())) return 'Birden fazla içerik için her satıra form/ad yazın (ör. sitrat, klorür).'
+  if (hasDaily && !unitsForForm(p.form).includes(p.dailyUnit)) return 'Bu kullanım şekli için geçerli bir birim seç.'
+  if (p.parts.some(p => positiveAmount(p.amount) === null)) return 'Her satıra sıfırdan büyük bir miktar gir.'
+  if (p.parts.some(p => !DOSE_UNITS.includes(p.unit))) return 'Geçerli bir birim seç.'
+  if (p.parts.length > 1 && p.parts.some(p => !p.label.trim())) return 'Birden fazla içerik için her satıra form/ad yaz (ör. sitrat, klorür).'
   if (p.dailyCount && positiveAmount(p.dailyCount) === null) return 'Günlük kullanım adedi sıfırdan büyük olmalı.'
   return null
 }

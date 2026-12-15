@@ -1,14 +1,17 @@
 'use client'
 
 /**
- * Günlük panel — bugün odaklı: mood check-in, metrik şeridi, bugünkü kayıtlar, performans.
+ * Bugün ekranı — tarih + "Bugün" başlığı, tek satır özet ("2/4 alındı · sıradaki:
+ * 21:30") + ilerleme çubuğu, saat gruplu zaman çizelgesi, kompakt his kartı; tahlil
+ * ve performans yalnız veri varsa kart, yoksa tek satır bağlantı.
  *
  * Veri dürüstlüğü kuralları:
  *  - Uydurma laboratuvar sonucu, sağlık skoru, "kanıt derecesi" YOK.
- *  - Kartlardaki sayılar gerçek envanterden türetilir: kayıt sayısı, bugün
- *    işaretlenen kullanım, farklı zaman dilimi sayısı, profil doluluğu.
+ *  - Özet sayıları gerçek envanterden ve kullanıcının bugünkü işaretlerinden
+ *    türetilir (src/lib/today.ts, scripts/test-today.cjs).
  *  - "Alındı" işaretleri kullanıcının kendi tıklamasıdır, sağlık önerisi değil;
- *    yalnız bu cihazda ve yerel gün bazında saklanır. Senkronizasyon iddiası yok.
+ *    yerel gün bazında saklanır. Canlı modda (isRemoteMode) Supabase'e, demo/yerel
+ *    modda bu cihaza yazılır; kullanıcıya gösterilen cümle storageNotice()'tan gelir.
  *
  * Yerel veri, React'in kendi abonelik API'siyle (useSyncExternalStore) okunur:
  * sunucu render'ı boş profil döner, istemci cihazdaki gerçek kaydı gösterir.
@@ -16,16 +19,17 @@
 
 import Link from 'next/link'
 import ProfileEditor from '@/components/profile-editor'
-import CustomizeButton from '@/components/customize-button'
 import { DAY_MARKS_KEY as MARKS_KEY, localDayKey, readMarks, readMarksAsync, toggleDayMark, toggleDayMarkAsync } from '@/lib/daymarks'
 import { isRemoteMode } from '@/lib/supabase'
+import { storageNotice } from '@/lib/storage-notice'
+import Icon from '@/components/icon'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { formatToday, rowTime, summarizeToday, todaySummaryLine } from '@/lib/today'
 import SupplementSheet from '@/components/supplement-sheet'
 import ReportDownload from '@/components/report-download'
 import LabsHomeCard from '@/components/labs-home-card'
 import PerformancePanel from '@/components/performance-panel'
 import { usePreferences } from '@/lib/preferences'
-import MoodGlow from '@/components/mood-glow'
 import '@/components/mobile-app.css'
 import '@/components/dashboard-v3.css'
 import { listSupplements, onDemoChange, type ClientSupplement } from '@/lib/data'
@@ -44,28 +48,14 @@ const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
 
 /** Kullanıcının kendi "aldım" işaretleri — cihazda, gün bazında. */
 
-const TIME_TONE: Record<string, string> = {
-  Sabah: '#2fc1b4',
-  Öğle: '#a7d4e4',
-  Akşam: '#ebd3a2',
-  Gece: '#9a72aa',
-}
-
 const TIME_ORDER: Record<string, number> = { Sabah: 0, Öğle: 1, Akşam: 2, Gece: 3 }
 
 const EMPTY_IDS: string[] = []
 const SLICES = ['Sabah', 'Öğle', 'Akşam', 'Gece'] as const
 
-/** Yerel saate göre dilim: 05–11 Sabah, 11–16 Öğle, 16–21 Akşam, kalanı Gece. */
-function sliceOfHour(hour: number): number {
-  if (hour >= 5 && hour < 11) return 0
-  if (hour >= 11 && hour < 16) return 1
-  if (hour >= 16 && hour < 21) return 2
-  return 3
-}
-
-function formatToday(date = new Date()): string {
-  return date.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })
+const nowMinutes = () => {
+  const now = new Date()
+  return now.getHours() * 60 + now.getMinutes()
 }
 
 /* ── cihaz durumu: React dışı store'lar için kararlı anlık görüntüler ── */
@@ -110,11 +100,11 @@ function notifyMarks(): void {
 }
 
 const MOODS = [
-  { value: 1, emoji: '😫', label: 'Çok yorgun' },
-  { value: 2, emoji: '😔', label: 'Düşük' },
-  { value: 3, emoji: '😐', label: 'Orta' },
-  { value: 4, emoji: '🙂', label: 'İyi' },
-  { value: 5, emoji: '😄', label: 'Harika' },
+  { value: 1, label: 'Çok yorgun' },
+  { value: 2, label: 'Düşük' },
+  { value: 3, label: 'Orta' },
+  { value: 4, label: 'İyi' },
+  { value: 5, label: 'Harika' },
 ] as const
 
 const subscribeDay = (callback: () => void) => {
@@ -150,14 +140,12 @@ export default function DashboardPage() {
     return () => { alive = false; off() }
   }, [remote, reloadRemoteMarks])
   const todayKey = useSyncExternalStore(subscribeDay, localDayKey, () => '')
-  const hour = useSyncExternalStore(subscribeDay, () => new Date().getHours(), () => 8)
+  const minutes = useSyncExternalStore(subscribeDay, nowMinutes, () => 0)
   const dashboardPrefs = usePreferences().dashboard
 
   const [rows, setRows] = useState<ClientSupplement[]>([])
   const [reloadTick, setReloadTick] = useState(0)
   const [sheetRow, setSheetRow] = useState<ClientSupplement | null>(null)
-  /** Kullanıcının elle açıp kapattığı gruplar; yoksa varsayılan = yalnız focusGroup açık. Oturum boyunca state'te kalır. */
-  const [openOverride, setOpenOverride] = useState<Record<string, boolean>>({})
   const [listError, setListError] = useState<string | null>(null)
   const [listReady, setListReady] = useState(false)
   const [storageError, setStorageError] = useState<string | null>(null)
@@ -267,60 +255,39 @@ export default function DashboardPage() {
     })
   }, [rows])
 
-  const takenCount = useMemo(
-    () => sortedRows.filter(row => taken.includes(row.id)).length,
-    [sortedRows, taken],
-  )
+  const summary = useMemo(() => summarizeToday(sortedRows, taken, minutes), [sortedRows, taken, minutes])
+  const summaryLine = todaySummaryLine(summary)
 
-  const differentTimes = useMemo(
-    () => new Set(sortedRows.map(row => row.time_of_day).filter(Boolean)).size,
-    [sortedRows],
-  )
-
-  const profileFilled = useMemo(
-    () => [profile.age, profile.heightCm, profile.weightKg, profile.sex ?? ''].filter(value => value.trim().length > 0).length,
-    [profile],
-  )
-
-  /* dilim grupları + şimdi/sonraki dilim (tüm dilim işaretlenince vurgu ilerler) */
+  /* saat grupları: Sabah → Öğle → Akşam → Gece → Diğer; başlık her grupta bir kez */
   const groups = useMemo(() => {
     const list = [...SLICES, 'Diğer'].map(name => ({
       name,
       rows: sortedRows.filter(r => (SLICES as readonly string[]).includes(r.time_of_day) ? r.time_of_day === name : name === 'Diğer'),
     })).filter(g => g.rows.length > 0)
-    return list.map(g => ({ ...g, done: g.rows.every(r => taken.includes(r.id)) }))
+    return list.map(g => ({ ...g, taken: g.rows.filter(r => taken.includes(r.id)).length }))
   }, [sortedRows, taken])
-  const focusName = useMemo(() => {
-    const start = sliceOfHour(hour)
-    const pending = groups.filter(g => !g.done)
-    const ahead = pending.find(g => (TIME_ORDER[g.name] ?? 9) >= start)
-    return (ahead ?? pending[0])?.name ?? null
-  }, [groups, hour])
-  const focusGroup = groups.find(g => g.name === focusName) ?? null
-  const otherGroups = groups.filter(g => g.name !== focusName)
-  const allDone = groups.length > 0 && groups.every(g => g.done)
+
   const renderRow = (row: ClientSupplement) => {
     const isTaken = taken.includes(row.id)
-    const tone = TIME_TONE[row.time_of_day] ?? '#8a96af'
+    const time = rowTime(row)
+    const sub = [row.dosage, row.frequency].filter(Boolean).join(' · ')
     return (
-      <li key={row.id} className="dv-li">
+      <li key={row.id} className={`tl-row${isTaken ? ' is-taken' : ''}`}>
+        {time
+          ? <time className="tl-time num" dateTime={time}>{time}</time>
+          : <span className="tl-time num" aria-hidden="true">—</span>}
+        <span className="tl-main">
+          <span className="tl-name">{row.name}</span>
+          {sub && <span className="tl-sub">{sub}</span>}
+        </span>
         <button
           type="button"
-          className="dv-row"
+          className="tl-check"
           aria-pressed={isTaken}
+          aria-label={`${isTaken ? 'Geri al' : 'Aldım'}: ${row.name}`}
           onClick={() => toggleTaken(row.id)}
-          aria-label={`${row.name}: ${isTaken ? 'işareti kaldır' : 'alındı olarak işaretle'}`}
         >
-          <span className="dv-time" style={{ color: tone, borderColor: `${tone}55`, background: `${tone}14` }}>
-            {row.time_of_day || '—'}
-          </span>
-          <span className="dv-row-main">
-            <span className="dv-row-name">{row.name}</span>
-            <span className="dv-row-sub">
-              {[row.dosage, row.frequency].filter(Boolean).join(' · ') || 'Doz belirtilmemiş'}
-            </span>
-          </span>
-          <span className={`dv-check ${isTaken ? 'is-on' : ''}`} aria-hidden="true">
+          <span className="tl-dot" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 6 9 17l-5-5" />
             </svg>
@@ -331,83 +298,83 @@ export default function DashboardPage() {
           className="row-more"
           aria-haspopup="menu"
           aria-label={`${row.name} için işlemler`}
-          onClick={e => { e.stopPropagation(); setSheetRow(row) }}
+          onClick={() => setSheetRow(row)}
         >
           <span aria-hidden="true">⋯</span>
         </button>
       </li>
     )
   }
-  const isOpen = (name: string) => openOverride[name] ?? name === focusName
-  const toggleGroup = (name: string) => setOpenOverride(prev => ({ ...prev, [name]: !isOpen(name) }))
-  const renderGroup = (g: (typeof groups)[number], focus: boolean) => {
-    const open = isOpen(g.name)
-    const done = g.rows.filter(r => taken.includes(r.id)).length
-    const label = g.done ? 'tamam ✓' : `${done}/${g.rows.length}`
-    const listId = `grp-${g.name}`
-    return (
-      <div key={g.name} className={`dv-group ${focus ? 'dv-group--focus' : 'dv-group--compact'} ${g.done ? 'is-done' : ''}`} aria-label={`${g.name} dilimi`}>
-        <button type="button" className="grp-head" aria-expanded={open} aria-controls={listId} onClick={() => toggleGroup(g.name)}>
-          <span aria-hidden="true">🕒</span>
-          <b>{g.name}</b>
-          {focus && <em>{g.name === SLICES[sliceOfHour(hour)] ? 'şimdi' : 'sıradaki'}</em>}
-          <span className="grp-sum">{label}</span>
-          <span className={`grp-chev ${open ? 'is-open' : ''}`} aria-hidden="true" />
-        </button>
-        {open && <ul id={listId} className="dv-list">{g.rows.map(renderRow)}</ul>}
-      </div>
-    )
-  }
+
   const emptyInventory = listReady && sortedRows.length === 0
   const today = todayKey ? formatToday(new Date(`${todayKey}T12:00:00`)) : ''
+  const showPerformance = dashboardPrefs.showPerformance !== false
 
-  if (!mounted) return <div className="p-4" aria-busy="true">Panel yükleniyor…</div>
-  if (remote && remoteProfile === null) return <div className="p-4" aria-busy="true">Panel yükleniyor…</div>
+  if (!mounted) return <div className="p-4" aria-busy="true">Bugün yükleniyor…</div>
+  if (remote && remoteProfile === null) return <div className="p-4" aria-busy="true">Bugün yükleniyor…</div>
   if (!profile.onboardingComplete) return <ProfileEditor welcome />
 
   return (
     <div className="dv-shell">
       <header className="dv-head">
-        <div className="dv-head-top">
-          <p className="dv-eyebrow">GÜNLÜK PANEL</p>
-          <CustomizeButton section="dashboard" />
-        </div>
-        <h1 className="dv-title font-display">
-          {profile.displayName ? (
-            <>
-              Merhaba, <span className="dv-title-name">{profile.displayName}</span>
-            </>
-          ) : (
-            'Günlük panel'
-          )}
-        </h1>
-        <p className="dv-date">{today || 'Bugün'}</p>
-
-        <div className="dv-meta" aria-label="Profil özeti">
-          <span className="dv-measure">Yaş <b>{profile.age || '—'}</b></span>
-          <span className="dv-model">
-            <span className="dv-model-dot" aria-hidden="true" />
-            Vücudum
-          </span>
-          <span className="dv-measure">
-            Boy <b>{profile.heightCm ? `${profile.heightCm} cm` : '—'}</b>
-          </span>
-          <span className="dv-measure">
-            Kilo <b>{profile.weightKg ? `${profile.weightKg} kg` : '—'}</b>
-          </span>
-          <Link href="/profile" className="dv-link">
-            Profili düzenle <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-
-        {DEMO_MODE && <span className="dv-demo">DEMO · cihaz verisi</span>}
+        <p className="dv-date">{today}</p>
+        <h1 className="dv-title">Bugün</h1>
+        {summary.total > 0 && (
+          <>
+            <p className="dv-summary num">{summaryLine}</p>
+            <div
+              className="dv-progress"
+              role="progressbar"
+              aria-label="Bugün alınanlar"
+              aria-valuemin={0}
+              aria-valuemax={summary.total}
+              aria-valuenow={summary.taken}
+              aria-valuetext={summaryLine}
+            >
+              <span className="dv-progress-fill" style={{ width: `${summary.percent}%` }} />
+            </div>
+          </>
+        )}
+        {DEMO_MODE && <span className="dv-demo">{storageNotice('demo')}</span>}
       </header>
 
-      <section className="mood-card" aria-labelledby="mood-title">
-        <MoodGlow value={mood} />
-        <h2 id="mood-title" className="dv-card-title">Nasıl hissediyorum</h2>
-        <p className="dv-card-sub">Bugünkü halini tek dokunuşla kaydet · tekrar dokunursan kalkar</p>
-        <div className="mood-chips" role="group" aria-label="Bugünkü his">
+      <section className="dv-today" aria-label="Bugünkü plan">
+        {listError && <p className="dv-alert" role="alert">{listError}</p>}
+
+        {emptyInventory && !listError && (
+          <p className="dv-line">
+            <Link href="/supplements" className="dv-link">Takviye ekle <span aria-hidden="true">→</span></Link>
+            <span>Bugünkü planın burada saat sırasıyla görünür.</span>
+          </p>
+        )}
+
+        {groups.map(g => (
+          <section key={g.name} className="tl-group" aria-labelledby={`tl-${g.name}`}>
+            <h2 id={`tl-${g.name}`} className="tl-head">
+              <span>{g.name}</span>
+              <span className="tl-count num">{g.taken}/{g.rows.length}</span>
+            </h2>
+            <ul className="tl-list">{g.rows.map(renderRow)}</ul>
+          </section>
+        ))}
+
+        {storageError && <p className="dv-alert" role="alert">{storageError}</p>}
+      </section>
+
+      {sheetRow && (
+        <SupplementSheet
+          key={sheetRow.id}
+          row={sheetRow}
+          onClose={() => setSheetRow(null)}
+          onChanged={() => { setReloadTick(t => t + 1); reloadRemoteMarks() }}
+        />
+      )}
+
+      <section className="dv-card mood-card" aria-labelledby="mood-title">
+        <h2 id="mood-title" className="dv-card-title mood-title">
+          <Icon name="zap" size={16} /> Bugün nasıl hissediyorsun?
+        </h2>
+        <div className="mood-chips" role="group" aria-labelledby="mood-title">
           {MOODS.map(m => (
             <button
               key={m.value}
@@ -418,90 +385,29 @@ export default function DashboardPage() {
               disabled={moodBusy || !todayKey}
               onClick={() => pickMood(m.value)}
             >
-              <span aria-hidden="true">{m.emoji}</span>
+              <span aria-hidden="true">{m.value}</span>
             </button>
           ))}
         </div>
-        <p className="dv-card-sub" aria-live="polite">
-          {mood ? `Bugün: ${MOODS[mood - 1].label}` : 'Bugün için henüz seçmedin.'}
-        </p>
+        <p className="mood-status" aria-live="polite">{mood ? `Bugün: ${MOODS[mood - 1].label}` : ''}</p>
         {moodError && <p className="dv-alert" role="alert">{moodError}</p>}
       </section>
 
-      <div className="metric-strip" aria-label="Özet">
-        <div className="m-item"><b>{listReady ? rows.length : '—'}</b><span>Envanter</span></div>
-        <div className="m-item"><b>{takenCount}/{rows.length}</b><span>Bugün</span></div>
-        <div className="m-item"><b>{listReady ? differentTimes : '—'}</b><span>Farklı saat</span></div>
-        <div className="m-item"><b>{profileFilled}/4</b><span>Profil</span></div>
-      </div>
+      <LabsHomeCard />
 
-      <section className="dv-side" aria-label="Günlük veriler">
-        <section className="dv-card dv-today dv-today--hero" aria-labelledby="dv-today-title">
-          <div className="dv-today-head">
-            <div>
-              <h2 id="dv-today-title" className="dv-card-title">
-                Bugünkü kayıtlarım
-              </h2>
-              <p className="dv-card-sub">Kendi işaretlerin · sağlık önerisi değildir</p>
-            </div>
-            <span className="dv-count">
-              {takenCount}/{sortedRows.length}
-            </span>
-          </div>
-
-          {listError && (
-            <p className="dv-alert" role="alert">
-              {listError}
-            </p>
-          )}
-
-          {emptyInventory && !listError && (
-            <div className="dv-empty">
-              <p>Envanter boş. Bugünü işaretlemek için önce bir kayıt ekle.</p>
-              <Link href="/supplements" className="dv-link">
-                Envanteri aç <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          )}
-
-          {focusGroup && renderGroup(focusGroup, true)}
-          {allDone && <p className="dv-card-sub dv-allDone" role="status">Bugünkü tüm kayıtlar işaretlendi ✓</p>}
-          {otherGroups.map(g => renderGroup(g, false))}
-
-          {storageError && (
-            <p className="dv-alert" role="alert">
-              {storageError}
-            </p>
-          )}
-        </section>
-
-        {sheetRow && (
-          <SupplementSheet
-            key={sheetRow.id}
-            row={sheetRow}
-            onClose={() => setSheetRow(null)}
-            onChanged={() => { setReloadTick(t => t + 1); reloadRemoteMarks() }}
-          />
-        )}
-
-        <LabsHomeCard />
-
-        {dashboardPrefs.showPerformance !== false && <PerformancePanel />}
-
-        <footer className="dv-foot">
-          <div className="flex gap-4 text-sm py-2"><Link href="/reminders" className="text-[var(--primary)]">Hatırlatmalarım →</Link><Link href="/tracking" className="text-[var(--primary)]">Etki günlüğüm →</Link></div>
-          <ReportDownload />
-          <Link href="/chat" className="dv-ai dv-ai--wide">
-            AI&apos;a sor <span aria-hidden="true">→</span>
-          </Link>
-          <p className="dv-privacy">
-            Profil ve günlük işaretler güvenli saklanır; depolama hataları ayrıca gösterilir. AI’a analiz gönderirsen yalnız izin verdiğin profil alanları da iletilir.
+      {showPerformance && (wellness.length > 0
+        ? <PerformancePanel />
+        : (
+          <p className="dv-line">
+            <Link href="/tracking" className="dv-link">Günlüğüm <span aria-hidden="true">→</span></Link>
+            <span>Performans grafiği birkaç günlük kayıttan sonra görünür.</span>
           </p>
-          <p className="dv-privacy dv-privacy--dim">
-            LongevityAI bilgi amaçlıdır; teşhis veya tedavi önerisi değildir.
-          </p>
-        </footer>
-      </section>
+        ))}
+
+      <footer className="dv-foot">
+        <ReportDownload />
+        <Link href="/information" className="dv-datalink">Verilerin nerede?</Link>
+      </footer>
     </div>
   )
 }

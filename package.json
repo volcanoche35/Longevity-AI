@@ -10,14 +10,12 @@
     "test": "for f in scripts/test-*.cjs; do echo \"--- $f ---\"; node \"$f\" || exit 1; done"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@supabase/supabase-js": "^2.110.8",
+    "lucide-react": "^1.91.0",
     "next": "^16.4.6",
     "openai": "^6.49.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "three": "^0.186.1",
     "unpdf": "^2.2.3"
   },
   "devDependencies": {

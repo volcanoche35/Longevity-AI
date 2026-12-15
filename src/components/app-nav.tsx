@@ -1,27 +1,32 @@
 'use client'
 
 /**
- * Uygulama navigasyonu: üst bar + yan menü (AppBar) ve alt sekmeler (TabBar).
+ * Uygulama navigasyonu.
+ *  - <1024px: üst bar (marka/bölüm adı + avatar menüsü) ve 4 sekmeli alt bar (TabBar).
+ *  - ≥1024px: solda 240px sabit yan menü (SideNav, tüm rotalar gruplu); üst bar ve
+ *    alt bar CSS ile gizlenir (app-nav.css).
  *
- * Menü native <dialog> ile açılır (customize-button ile aynı kalıp): odak tuzağı,
- * Escape, inert arka plan ve kapanışta odağın ☰ düğmesine dönmesi tarayıcıdan gelir.
+ * Avatar menüsü WAI-ARIA "menu button" kalıbı: aria-haspopup="menu" + aria-expanded,
+ * açılınca odak ilk öğeye gider; ok tuşları/Home/End gezinir; Esc, Tab, dışarı
+ * tıklama ve rota değişimi menüyü kapatır. Sekme olmayan her rota buradadır.
  */
 import Link from 'next/link'
 import { useEffect, useId, useRef, useState } from 'react'
-import { lockBodyScroll } from '@/lib/modal'
 import {
+  BRAND_NAME,
   NAV_ACCOUNT,
   NAV_GROUPS,
-  NAV_PROFILE,
+  NAV_MENU,
   NAV_TABS,
   isActiveRoute,
   routeLabel,
   type NavIconKind,
   type NavItem,
 } from '@/lib/nav'
+import BrandMark from './brand-mark'
 import './app-nav.css'
 
-const SHAPES: Record<NavIconKind | 'menu' | 'close', React.ReactNode> = {
+const SHAPES: Record<NavIconKind, React.ReactNode> = {
   today: <><path d="M4 10.5 12 4l8 6.5V20H4z" /><path d="M9.5 20v-6h5v6" /></>,
   pill: <><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" /><path d="m8.5 8.5 7 7" /></>,
   journal: <><path d="M4 4v16h16" /><path d="m7 14 4-4 4 2 5-7" /></>,
@@ -32,11 +37,9 @@ const SHAPES: Record<NavIconKind | 'menu' | 'close', React.ReactNode> = {
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></>,
   profile: <><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a8 8 0 0 1 16 0v1" /></>,
   sliders: <><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="3" /><circle cx="8" cy="17" r="3" /></>,
-  menu: <path d="M4 7h16M4 12h16M4 17h10" />,
-  close: <path d="m6 6 12 12M18 6 6 18" />,
 }
 
-function NavIcon({ kind }: { kind: keyof typeof SHAPES }) {
+function NavIcon({ kind }: { kind: NavIconKind }) {
   return (
     <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {SHAPES[kind]}
@@ -46,11 +49,107 @@ function NavIcon({ kind }: { kind: keyof typeof SHAPES }) {
 
 const current = (pathname: string, href: string) => (isActiveRoute(pathname, href) ? 'page' as const : undefined)
 
-export function AppBar({ pathname }: { pathname: string }) {
-  const drawerRef = useRef<HTMLDialogElement>(null)
-  const releaseScroll = useRef<(() => void) | null>(null)
+function Brand({ size = 20 }: { size?: number }) {
+  return <span className="nav-brand"><BrandMark size={size} /> {BRAND_NAME}</span>
+}
+
+/** Sağ üstteki avatar düğmesi + hesap menüsü (yalnız <1024px görünür). */
+function AvatarMenu({ pathname }: { pathname: string }) {
   const baseId = useId()
-  const [open, setOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  // Menü hangi rotada açıldıysa yalnız orada açık sayılır: rota değişince kendiliğinden kapanır.
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const open = openOn === pathname
+
+  const items = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+  const close = (restoreFocus: boolean) => {
+    setOpenOn(null)
+    if (restoreFocus) buttonRef.current?.focus()
+  }
+
+  useEffect(() => {
+    if (!open) return
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (menuRef.current?.contains(target) || buttonRef.current?.contains(target)) return
+      setOpenOn(null)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setOpenOn(null)
+        buttonRef.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  const onMenuKeyDown = (event: React.KeyboardEvent) => {
+    const list = items()
+    const index = list.indexOf(document.activeElement as HTMLElement)
+    const move = (next: number) => { event.preventDefault(); list[(next + list.length) % list.length]?.focus() }
+    if (event.key === 'ArrowDown') move(index + 1)
+    else if (event.key === 'ArrowUp') move(index - 1)
+    else if (event.key === 'Home') move(0)
+    else if (event.key === 'End') move(list.length - 1)
+    else if (event.key === 'Tab') close(false)
+  }
+
+  const accountCount = NAV_ACCOUNT.length
+  return (
+    <div className="avatar-wrap">
+      <button
+        ref={buttonRef}
+        type="button"
+        id={`${baseId}-button`}
+        className="avatar-btn"
+        aria-label="Hesap menüsü"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={`${baseId}-menu`}
+        onClick={() => setOpenOn(open ? null : pathname)}
+      >
+        <span className="avatar-circle"><NavIcon kind="profile" /></span>
+      </button>
+      <div
+        ref={menuRef}
+        id={`${baseId}-menu`}
+        className="avatar-menu"
+        role="menu"
+        aria-labelledby={`${baseId}-button`}
+        hidden={!open}
+        onKeyDown={onMenuKeyDown}
+      >
+        {NAV_MENU.map((item, index) => (
+          <div key={item.href} role="none">
+            {index === accountCount && <div className="avatar-sep" role="separator" />}
+            <Link
+              href={item.href}
+              role="menuitem"
+              tabIndex={-1}
+              className="avatar-item"
+              aria-current={current(pathname, item.href)}
+              onClick={() => close(false)}
+            >
+              <NavIcon kind={item.icon} />
+              <span>{item.label}</span>
+            </Link>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Mobil üst bar: marka (kayınca bölüm adı) + avatar menüsü. */
+export function AppBar({ pathname }: { pathname: string }) {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -60,90 +159,50 @@ export function AppBar({ pathname }: { pathname: string }) {
     return () => window.removeEventListener('scroll', update)
   }, [])
 
-  // Tarayıcının geri/ileri tuşuyla rota değişirse menü açık kalmasın.
-  useEffect(() => { drawerRef.current?.close() }, [pathname])
-  // Menü açıkken oturum düşerse kabuk kaldırılır; sayfa kilitli kalmasın.
-  useEffect(() => () => { releaseScroll.current?.(); releaseScroll.current = null }, [])
+  return (
+    <header className="appbar" data-scrolled={scrolled || undefined}>
+      <div className="appbar-inner">
+        {/* Sayfa başlığı kayınca marka yerini bölüm adına bırakır; asıl başlık sayfadaki h1'dir. */}
+        <p className="appbar-title" aria-hidden="true">
+          <span className="appbar-brand"><Brand /></span>
+          <span className="appbar-section">{routeLabel(pathname)}</span>
+        </p>
+        <AvatarMenu pathname={pathname} />
+      </div>
+    </header>
+  )
+}
 
-  const openDrawer = () => {
-    const drawer = drawerRef.current
-    if (!drawer || drawer.open) return
-    drawer.showModal()
-    releaseScroll.current = lockBodyScroll()
-    setOpen(true)
-  }
-  const closeDrawer = () => drawerRef.current?.close()
-  const onClosed = () => {
-    releaseScroll.current?.()
-    releaseScroll.current = null
-    setOpen(false)
-  }
-
+/** Masaüstü (≥1024px) yan menü: üstte marka, gruplu tüm rotalar, altta hesap. */
+export function SideNav({ pathname }: { pathname: string }) {
+  const baseId = useId()
   const renderItem = (item: NavItem) => (
     <li key={item.href}>
-      <Link href={item.href} className="drawer-link" aria-current={current(pathname, item.href)} onClick={closeDrawer}>
+      <Link href={item.href} className="side-link" aria-current={current(pathname, item.href)}>
         <NavIcon kind={item.icon} />
         <span>{item.label}</span>
       </Link>
     </li>
   )
-
   return (
-    <header className="appbar" data-scrolled={scrolled || undefined}>
-      <div className="appbar-inner">
-        <button
-          type="button"
-          className="appbar-btn"
-          aria-label="Menüyü aç"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls={`${baseId}-drawer`}
-          onClick={openDrawer}
-        >
-          <NavIcon kind="menu" />
-        </button>
-        {/* Sayfa başlığı kayınca marka yerini bölüm adına bırakır; asıl başlık sayfadaki h1'dir. */}
-        <p className="appbar-title" aria-hidden="true">
-          <span className="appbar-brand">Longevity<b>AI</b></span>
-          <span className="appbar-section">{routeLabel(pathname)}</span>
-        </p>
-        <Link href={NAV_PROFILE.href} className="appbar-btn" aria-label={NAV_PROFILE.label} aria-current={current(pathname, NAV_PROFILE.href)}>
-          <NavIcon kind={NAV_PROFILE.icon} />
-        </Link>
-      </div>
-
-      <dialog
-        ref={drawerRef}
-        id={`${baseId}-drawer`}
-        className="drawer"
-        aria-labelledby={`${baseId}-title`}
-        onClose={onClosed}
-        onClick={event => { if (event.target === event.currentTarget) closeDrawer() }}
-      >
-        <div className="drawer-panel">
-          <div className="drawer-head">
-            <h2 id={`${baseId}-title`} className="appbar-brand">Longevity<b>AI</b><span className="sr-only"> menüsü</span></h2>
-            <button type="button" className="appbar-btn" aria-label="Menüyü kapat" onClick={closeDrawer}>
-              <NavIcon kind="close" />
-            </button>
-          </div>
-          <nav className="drawer-nav" aria-label="Tüm bölümler">
-            <div className="drawer-scroll">
-              {NAV_GROUPS.map((group, index) => (
-                <section key={group.title} aria-labelledby={`${baseId}-group-${index}`}>
-                  <h3 id={`${baseId}-group-${index}`} className="drawer-group">{group.title}</h3>
-                  <ul>{group.items.map(renderItem)}</ul>
-                </section>
-              ))}
-            </div>
-            <ul className="drawer-account" aria-label="Hesap">{NAV_ACCOUNT.map(renderItem)}</ul>
-          </nav>
+    <aside className="sidenav">
+      <Link href="/dashboard" className="sidenav-brand" aria-label={`${BRAND_NAME} · Bugün`}><Brand size={22} /></Link>
+      <nav className="sidenav-nav" aria-label="Ana menü">
+        <div className="sidenav-scroll">
+          {NAV_GROUPS.map((group, index) => (
+            <section key={group.title} aria-labelledby={`${baseId}-group-${index}`}>
+              <h2 id={`${baseId}-group-${index}`} className="side-group">{group.title}</h2>
+              <ul>{group.items.map(renderItem)}</ul>
+            </section>
+          ))}
         </div>
-      </dialog>
-    </header>
+        <ul className="sidenav-account" aria-label="Hesap">{NAV_ACCOUNT.map(renderItem)}</ul>
+      </nav>
+    </aside>
   )
 }
 
+/** Mobil alt bar: 4 sekme (≥1024px gizli). */
 export function TabBar({ pathname }: { pathname: string }) {
   return (
     <nav className="app-nav tabbar" aria-label="Ana menü">

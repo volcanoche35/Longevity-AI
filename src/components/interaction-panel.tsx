@@ -3,12 +3,15 @@
 import { useMemo, useState } from 'react'
 import {
   reviewSupplements,
+  interactionSummary,
+  formatInteractionSummary,
   DRUG_NOTICE,
   DISCLOSURE_LABEL,
   SCOPE_NOTICE,
   type InteractionInput,
 } from '@/lib/interaction-review'
 import { reviewMedications, MEDICATION_NOTICE } from '@/lib/medication-interactions'
+import Icon from './icon'
 import './interaction-panel.css'
 
 interface InteractionPanelProps {
@@ -28,6 +31,7 @@ export default function InteractionPanel({ supplements, medications }: Interacti
     [supplements],
   )
   const review = useMemo(() => reviewSupplements(input), [input])
+  const summary = useMemo(() => interactionSummary(input), [input])
   const medConflicts = useMemo(
     () => reviewMedications(medications ?? '', (supplements ?? []).map(s => s.name)),
     [medications, supplements],
@@ -49,8 +53,8 @@ export default function InteractionPanel({ supplements, medications }: Interacti
           <span className="ixp-sub">
             {review.status === 'insufficient'
               ? 'Çift karşılaştırması için en az iki kayıt gerekir'
-              : review.pairs.length > 0
-                ? `${review.pairs.length} kaynaklı olası etkileşim`
+              : summary.conflicts + summary.synergies > 0
+                ? formatInteractionSummary(summary)
                 : 'Sınırlı kurallarda eşleşme yok'}
           </span>
         </span>
@@ -73,7 +77,7 @@ export default function InteractionPanel({ supplements, medications }: Interacti
                   <span className="ixp-label">{pair.label}</span>
                   <p className="ixp-pair">
                     <span>{pair.products[0]}</span>
-                    <span className="ixp-x" aria-hidden="true">{pair.kind === 'synergy' ? '✦' : '+'}</span>
+                    <span className="ixp-x" aria-hidden="true">+</span>
                     <span>{pair.products[1]}</span>
                   </p>
                   {(pair.dosages[0] || pair.dosages[1]) && (
@@ -93,7 +97,7 @@ export default function InteractionPanel({ supplements, medications }: Interacti
                         rel="noreferrer noopener"
                       >
                         Kaynak{si === 0 ? '' : ` ${si + 1}`}: {source.label}
-                        <span aria-hidden="true"> ↗</span>
+                         <Icon name="external-link" size={16} />
                       </a>
                     ))}
                   </p>

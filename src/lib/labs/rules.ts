@@ -41,7 +41,7 @@ export const LAB_SOURCES: Record<LabSourceId, LabSource> = {
 }
 
 export const URGENT_MESSAGE =
-  'Bu değer için vakit kaybetmeden hekiminize başvurun.'
+  'Bu değer için vakit kaybetmeden hekimine başvur.'
 
 export interface LabNote {
   ruleId: string
@@ -70,43 +70,43 @@ const anyMeasure = () => true
 export const LAB_RULES: LabRule[] = [
   {
     id: 'd3-vitd', need: 'd3', analyteCode: 'vitd', trigger: isL, sourceIds: ['ods-vitamin-d'],
-    text: 'D vitamini (D3) takviyesi kullanıyorsunuz; 25-OH D vitamini değeriniz laboratuvar aralığının altında görünüyor. D vitamini düzeyinizin değerlendirilmesi için hekiminize danışın.',
+    text: 'D vitamini (D3) takviyesi kullanıyorsun; 25-OH D vitamini değerin laboratuvar aralığının altında görünüyor. D vitamini düzeyinin değerlendirilmesi için hekimine danış.',
   },
   {
     id: 'demir-ferritin', need: 'demir', analyteCode: 'ferritin', trigger: isL, sourceIds: ['ods-iron', 'medlineplus-ferritin'],
-    text: 'Demir takviyesi kullanırken ferritin değeriniz laboratuvar aralığının altında görünüyor. Demir durumunuzun değerlendirilmesi için hekiminize danışın.',
+    text: 'Demir takviyesi kullanırken ferritin değerin laboratuvar aralığının altında görünüyor. Demir durumunun değerlendirilmesi için hekimine danış.',
   },
   {
     id: 'demir-hgb', need: 'demir', analyteCode: 'hgb', trigger: isL, sourceIds: ['ods-iron', 'medlineplus-hemoglobin'],
-    text: 'Demir takviyesi kullanırken hemoglobin değeriniz laboratuvar aralığının altında görünüyor. Bu durumun değerlendirilmesi için hekiminize danışın.',
+    text: 'Demir takviyesi kullanırken hemoglobin değerin laboratuvar aralığının altında görünüyor. Bu durumun değerlendirilmesi için hekimine danış.',
   },
   {
     id: 'b12-b12', need: 'b12', analyteCode: 'b12', trigger: isL, sourceIds: ['ods-b12'],
-    text: 'B12 takviyesi kullanırken B12 vitamin değeriniz laboratuvar aralığının altında görünüyor. B12 düzeyinizin değerlendirilmesi için hekiminize danışın.',
+    text: 'B12 takviyesi kullanırken B12 vitamin değerin laboratuvar aralığının altında görünüyor. B12 düzeyinin değerlendirilmesi için hekimine danış.',
   },
   {
     id: 'b12-mma', need: 'b12', analyteCode: 'mma', trigger: isH, sourceIds: ['ods-b12'],
-    text: 'B12 takviyesi kullanırken metilmalonik asit değeriniz laboratuvar aralığının üstünde görünüyor; bu, B12 durumunuz açısından değerlendirilmelidir. Hekiminize danışın.',
+    text: 'B12 takviyesi kullanırken metilmalonik asit değerin laboratuvar aralığının üstünde görünüyor; bu, B12 durumun açısından değerlendirilmelidir. Hekimine danış.',
   },
   {
     id: 'mg-mg', need: 'magnezyum', analyteCode: 'mg', trigger: anyMeasure, sourceIds: ['ods-magnesium'],
-    text: 'Magnezyum takviyesi kullanıyorsunuz ve bir serum magnezyum sonucunuz var. Magnezyum durumunuzun değerlendirilmesi için hekiminize danışın.',
+    text: 'Magnezyum takviyesi kullanıyorsun ve bir serum magnezyum sonucun var. Magnezyum durumunun değerlendirilmesi için hekimine danış.',
   },
   {
     id: 'omega3-tg', need: 'omega-3', analyteCode: 'tg', trigger: isH, sourceIds: ['ods-omega3'],
-    text: 'Omega-3 takviyesi kullanırken trigliserit değeriniz laboratuvar aralığının üstünde görünüyor. Bu değerin değerlendirilmesi için hekiminize danışın.',
+    text: 'Omega-3 takviyesi kullanırken trigliserit değerin laboratuvar aralığının üstünde görünüyor. Bu değerin değerlendirilmesi için hekimine danış.',
   },
   {
     id: 'cinko-copper', need: 'cinko', analyteCode: 'copper', trigger: isL, sourceIds: ['ods-copper', 'ods-zinc'],
-    text: 'Çinko takviyesi kullanırken bakır değeriniz laboratuvar aralığının altında görünüyor. Bakır durumunuzun değerlendirilmesi için hekiminize danışın.',
+    text: 'Çinko takviyesi kullanırken bakır değerin laboratuvar aralığının altında görünüyor. Bakır durumunun değerlendirilmesi için hekimine danış.',
   },
   {
     id: 'biotin-tsh', need: 'biotin', analyteCode: 'tsh', trigger: anyMeasure, sourceIds: ['fda-biotin'],
-    text: 'Biotin (B7) takviyesi kullanıyorsunuz; biotin bazı laboratuvar testlerinde (TSH dahil) ölçüm girişimine yol açabilir. TSH sonucunuzun güvenilirliği için hekiminize danışın.',
+    text: 'Biotin (B7) takviyesi kullanıyorsun; biotin bazı laboratuvar testlerinde (TSH dahil) ölçüm girişimine yol açabilir. TSH sonucunun güvenilirliği için hekimine danış.',
   },
   {
     id: 'kalsiyum-ca', need: 'kalsiyum', analyteCode: 'ca', trigger: isLowHigh, sourceIds: ['ods-calcium'],
-    text: 'Kalsiyum takviyesi kullanırken serum kalsiyum değeriniz laboratuvar aralığının dışında görünüyor. Kalsiyum durumunuzun değerlendirilmesi için hekiminize danışın.',
+    text: 'Kalsiyum takviyesi kullanırken serum kalsiyum değerin laboratuvar aralığının dışında görünüyor. Kalsiyum durumunun değerlendirilmesi için hekimine danış.',
   },
 ]
 

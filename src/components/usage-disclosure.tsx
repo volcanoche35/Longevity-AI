@@ -16,11 +16,11 @@ export default function UsageDisclosure() {
       </h2>
 
       <p className="usage-disclosure__lead">
-        Bu alan, kullandığınız ürünün etiketindeki miktarı kaydetmeniz içindir; kişisel
+        Bu alan, kullandığın ürünün etiketindeki miktarı kaydetmen içindir; kişisel
         kullanım veya doz önerisi değildir.
       </p>
       <p className="usage-disclosure__lead">
-        Ürün etiketi ile hekiminizin ve eczacınızın planını esas alın.
+        Ürün etiketi ile hekiminin ve eczacının planını esas al.
       </p>
 
       <details className="usage-disclosure__details">
@@ -34,7 +34,7 @@ export default function UsageDisclosure() {
           <p>
             Etiket, kullanıcı grubunu ve günlük tüketim miktarını belirtir. Hamilelik,
             emzirme, çocukluk çağı ve kronik hastalık gibi durumlarda ürünü kullanmadan
-            önce hekiminize veya eczacınıza danışın. Bu uygulama tanı koymaz, tedavi
+            önce hekimine veya eczacına danış. Bu uygulama tanı koymaz, tedavi
             önermez.
           </p>
           <p>

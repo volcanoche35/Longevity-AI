@@ -2,8 +2,8 @@
    Durum rengi yalnız işaret noktasında; metin daima okunur mürekkepte. */
 .lh-card { display: flex; flex-direction: column; gap: 12px; }
 .lh-meta { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-2); text-wrap: balance; }
-.lh-meta b { font-weight: 700; color: var(--text); }
-.lh-text { max-width: 58ch; margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-2); }
+.lh-meta b { font-weight: 600; color: var(--text); }
+.lh-text { max-width: 58ch; margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-2); }
 .lh-list { margin: 0; padding: 0; list-style: none; }
 .lh-row {
   display: grid;
@@ -14,13 +14,13 @@
   border-top: 1px solid var(--line);
 }
 .lh-name { font-size: 14px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.lh-value { grid-row: span 2; align-self: center; font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; color: var(--text); }
+.lh-value { grid-row: span 2; align-self: center; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; color: var(--text); }
 .lh-value small { font-size: 12px; font-weight: 400; color: var(--text-2); }
 .lh-flag { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
-.lh-flag::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+.lh-flag::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 999px; background: var(--primary); }
 .lh-flag[data-flag='unknown']::before { border: 1px solid var(--text-3); background: transparent; }
 .lh-flag:is([data-flag='L'], [data-flag='H'])::before { background: var(--amber); }
-.lh-flag:is([data-flag='LL'], [data-flag='HH']) { font-weight: 700; color: var(--text); }
+.lh-flag:is([data-flag='LL'], [data-flag='HH']) { font-weight: 600; color: var(--text); }
 .lh-flag:is([data-flag='LL'], [data-flag='HH'])::before { background: var(--magenta-deep); }
 .lh-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .lh-cta {
@@ -32,9 +32,9 @@
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--input-border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
   text-decoration: none;
@@ -43,4 +43,10 @@
 .lh-cta:hover { border-color: var(--primary); }
 .lh-cta:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .lh-cta--quiet { border-color: transparent; color: var(--text-2); }
-.lh-cta--primary { border-color: transparent; background: var(--primary); font-weight: 700; color: var(--bg); }
+.lh-cta--primary { border-color: transparent; background: var(--primary); font-weight: 600; color: var(--on-primary); }
+
+/* Veri yokken: tek satır bağlantı (büyük boş kart yok). */
+.lh-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; padding: 4px 2px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.lh-line-link { font-weight: 600; color: var(--primary); text-decoration: none; }
+.lh-line-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lh-line-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }

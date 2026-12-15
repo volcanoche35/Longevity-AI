@@ -59,18 +59,23 @@ export interface ReportData {
 const MARGIN = 40
 const CONTENT_W = PAGE_W - MARGIN * 2
 
+/**
+ * Baskı paleti — PDF'e basılan SVG'de CSS değişkeni çözülmez, bu yüzden renkler burada
+ * sabit. Değerler globals.css açık temasının (:root) token'larıyla aynıdır; test-contrast.cjs
+ * her değerin açık paletten geldiğini denetler (warnBg: tasarım raporu §3.2 --warn-bg).
+ */
 const C = {
-  ink: '#12243d',
-  muted: '#4a5a7a',
-  faint: '#8a96af',
-  accent: '#2e8a74',
-  accentSoft: '#e7e9df',
-  line: '#e7e9df',
-  headerBg: '#eef1f6',
-  planned: '#e0e4e8',
-  warn: '#f3a257',
-  warnBg: '#f8f4e8',
-  warnBorder: '#ebd3a2',
+  ink: '#1C211F', // --text
+  muted: '#3F4744', // --text-2
+  faint: '#646D69', // --text-3
+  accent: '#2E7D71', // --primary
+  accentSoft: '#EAF3F1', // --primary-soft
+  line: '#E4E0D6', // --line
+  headerBg: '#F3F1EB', // --bg-2
+  planned: '#CFC9BC', // --input-border
+  warn: '#8A5A00', // --warn
+  warnBg: '#FFF4DC', // rapor §3.2 --warn-bg
+  warnBorder: '#CFC9BC', // --input-border
 }
 
 const MONTHS_TR = [

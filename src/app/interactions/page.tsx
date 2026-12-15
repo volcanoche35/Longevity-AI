@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { listSupplements, type ClientSupplement } from '@/lib/data'
 import { loadProfile, onProfileChange } from '@/lib/profile'
-import { reviewSupplements } from '@/lib/interaction-review'
+import { formatInteractionSummary, interactionSummary, reviewSupplements } from '@/lib/interaction-review'
 import { reviewMedications } from '@/lib/medication-interactions'
 import { recommendationsFor } from '@/lib/usage-recommendations'
 import BrandMark from '@/components/brand-mark'
+import Icon from '@/components/icon'
 import './interactions.css'
 
 interface Supp { name: string; dosage?: string }
@@ -32,13 +33,15 @@ export default function InteractionsPage() {
     [medications, supplements],
   )
 
-  const conflicts = review.pairs.filter(p => p.kind === 'conflict')
-  const synergies = review.pairs.filter(p => p.kind === 'synergy')
+  // Sayılar panel ile aynı fonksiyondan; listeler yalnız gösterilen kartlar.
+  const summary = useMemo(() => interactionSummary(input), [input])
+  const conflicts = review.pairs.filter(pair => pair.kind === 'conflict')
+  const synergies = review.pairs.filter(pair => pair.kind === 'synergy')
 
   if (!loaded) {
     return (
       <div className="ixp-page">
-        <p className="ixp-page__loading">🧬 Yükleniyor…</p>
+        <p className="ixp-page__loading" role="status">Yükleniyor…</p>
       </div>
     )
   }
@@ -46,7 +49,7 @@ export default function InteractionsPage() {
   return (
     <div className="ixp-page">
       <header className="ixp-hero">
-        <BrandMark size={56} label="LongevityAI — etkileşim ve öneriler" />
+        <BrandMark size={32} />
         <div className="ixp-hero__text">
           <h1 className="ixp-hero__title">Etkileşimler &amp; Öneriler</h1>
           <p className="ixp-hero__sub">
@@ -61,13 +64,13 @@ export default function InteractionsPage() {
         </p>
       ) : (
         <>
-          <section className="ixp-stats" aria-label="Özet">
+          <section className="ixp-stats" aria-label={`Özet: ${formatInteractionSummary(summary)}`}>
             <div className="ixp-stat">
-              <span className="ixp-stat__num">{conflicts.length}</span>
+              <span className="ixp-stat__num">{summary.conflicts}</span>
               <span className="ixp-stat__label">Olası etkileşim</span>
             </div>
             <div className="ixp-stat ixp-stat--syn">
-              <span className="ixp-stat__num">{synergies.length}</span>
+              <span className="ixp-stat__num">{summary.synergies}</span>
               <span className="ixp-stat__label">Sinerji</span>
             </div>
             <div className="ixp-stat">
@@ -79,7 +82,7 @@ export default function InteractionsPage() {
           {conflicts.length > 0 && (
             <section className="ixp-section" aria-labelledby="ixp-conflict-title">
               <h2 id="ixp-conflict-title" className="ixp-section__title">
-                <span aria-hidden="true">⚠️</span> Ayrı alma önerileri
+                <Icon name="alert" size={20} /> Ayrı alma önerileri
               </h2>
               <ul className="ixp-section__list">
                 {conflicts.map((pair, i) => (
@@ -102,14 +105,14 @@ export default function InteractionsPage() {
           {synergies.length > 0 && (
             <section className="ixp-section" aria-labelledby="ixp-syn-title">
               <h2 id="ixp-syn-title" className="ixp-section__title">
-                <span aria-hidden="true">✦</span> Birlikte iyi gidenler
+                <Icon name="handshake" size={20} /> Birlikte iyi gidenler
               </h2>
               <ul className="ixp-section__list">
                 {synergies.map((pair, i) => (
                   <li key={`s-${i}`} className="ixp-item ixp-item--synergy">
                     <p className="ixp-item__pair">
                       <span>{pair.products[0]}</span>
-                      <span className="ixp-item__x" aria-hidden="true">✦</span>
+                      <span className="ixp-item__x" aria-hidden="true">+</span>
                       <span>{pair.products[1]}</span>
                     </p>
                     <p className="ixp-item__cond">{pair.condition}</p>
@@ -125,19 +128,19 @@ export default function InteractionsPage() {
           {recs.length > 0 && (
             <section className="ixp-section" aria-labelledby="ixp-rec-title">
               <h2 id="ixp-rec-title" className="ixp-section__title">
-                <span aria-hidden="true">💡</span> Kullanım önerileri
+                <Icon name="lightbulb" size={20} /> Kullanım önerileri
               </h2>
               <ul className="ixp-section__list">
                 {recs.map(({ rec }, i) => (
                   <li key={`r-${i}`} className="ixp-item ixp-item--rec">
                     <p className="ixp-item__label">{rec.label}</p>
                     <div className="ixp-item__recs">
-                      <p><span className="ixp-item__tag">⏰ Zaman</span>{rec.timing}</p>
-                      <p><span className="ixp-item__tag">🍽️ Yiyecek</span>{rec.food}</p>
+                      <p><span className="ixp-item__tag"><Icon name="clock" size={16} /> Zaman</span>{rec.timing}</p>
+                      <p><span className="ixp-item__tag"><Icon name="utensils" size={16} /> Yiyecek</span>{rec.food}</p>
                       {rec.synergy.length > 0 && (
-                        <p><span className="ixp-item__tag">🤝 Sinerji</span>{rec.synergy.join(', ')}</p>
+                        <p><span className="ixp-item__tag"><Icon name="handshake" size={16} /> Sinerji</span>{rec.synergy.join(', ')}</p>
                       )}
-                      <p><span className="ixp-item__tag">⚠️ Dikkat</span>{rec.caution}</p>
+                      <p><span className="ixp-item__tag"><Icon name="alert" size={16} /> Dikkat</span>{rec.caution}</p>
                     </div>
                     <p className="ixp-item__src">{rec.source}</p>
                   </li>
@@ -149,7 +152,7 @@ export default function InteractionsPage() {
           {medications && medications.trim() && (
             <section className="ixp-section" aria-labelledby="ixp-med-title">
               <h2 id="ixp-med-title" className="ixp-section__title">
-                <span aria-hidden="true">⚕️</span> İlaç × Takviye
+                <Icon name="stethoscope" size={20} /> İlaç × Takviye
               </h2>
               {medConflicts.length > 0 ? (
                 <ul className="ixp-section__list">
@@ -166,7 +169,7 @@ export default function InteractionsPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="ixp-page__note">Sınırlı ilaç taramasında eşleşme bulunmadı. Düzenli ilaç kullanıyorsanız hekim veya eczacıya danışın.</p>
+                <p className="ixp-page__note">Sınırlı ilaç taramasında eşleşme bulunmadı. Düzenli ilaç kullanıyorsan hekim veya eczacıya danış.</p>
               )}
             </section>
           )}

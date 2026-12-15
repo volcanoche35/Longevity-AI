@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { supabase, IS_DEMO } from '@/lib/data'
 import AuthPage from './auth/page'
 import ReminderBanner from '@/components/reminder-banner'
-import { AppBar, TabBar } from '@/components/app-nav'
+import { AppBar, SideNav, TabBar } from '@/components/app-nav'
 import { usePathname, useRouter } from 'next/navigation'
 
 type SessionState = { user: { email?: string | null; id: string } } | null
@@ -49,7 +49,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
-        <p className="text-[var(--primary)] text-2xl animate-pulse">🧬</p>
+        <p className="text-sm text-[var(--text-2)]" role="status">Yükleniyor…</p>
       </div>
     )
   }
@@ -58,7 +58,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // Girişsiz: onboarding, auth ve kök dışındaki rotalar login'e döner.
   if (!session && remoteAuth && pathname !== '/auth' && pathname !== '/onboarding' && pathname !== '/') return <AuthPage />
 
-  // Masaüstünde panel geniş alan kullanır; diğer sayfalar mobil kolonda kalır.
+  // Bugün ekranı masaüstünde iki sütuna (en çok 960px) açılır; diğer sayfalar mobil kolonda kalır.
   const wide = pathname.startsWith('/dashboard')
   const mainWidth = wide
     ? 'max-w-7xl w-full md:px-6 md:pt-2'
@@ -67,14 +67,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const hideChrome = pathname === '/onboarding' || pathname === '/auth' || pathname === '/'
 
   return (
-    <div className="min-h-screen">
+    <div className={`min-h-screen ${hideChrome ? '' : 'app-frame--nav'}`}>
+      {!hideChrome && <SideNav pathname={pathname} />}
       {!hideChrome && <AppBar pathname={pathname} />}
       <main className={`mx-auto ${hideChrome ? 'min-h-screen' : 'app-view'} ${mainWidth}`} data-route={pathname}>
         {!remoteAuth && !IS_DEMO && (
           <div className="px-4 pt-3">
             <p
-              className="text-[11px] leading-snug rounded-xl px-3 py-2"
-              style={{ background: 'rgba(255,176,32,.08)', border: '1px solid rgba(255,176,32,.28)', color: 'var(--amber)' }}
+              className="text-xs leading-snug rounded-xl px-3 py-2 border bg-[var(--surface)] border-[var(--line)] text-[var(--amber)]"
             >
               Yerel mod: Supabase yapılandırılmamış. Üyelik kapalı, veriler yalnızca bu cihazda tutulur.
             </p>
