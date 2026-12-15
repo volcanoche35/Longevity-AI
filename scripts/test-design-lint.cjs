@@ -181,6 +181,56 @@ const RADIUS_OK = new Set(['0', '6px', '10px', '14px', '999px', 'var(--r-md)', '
   if (/text-\[11px\]|text-\[10px\]/.test(dash + labs + supp)) failures.push('[ia] 12px altı yazı')
 }
 
+// ── Task 9: sabit renk yok, kart dili sade ──────────────────────────────
+// Renkler yalnız src/app/globals.css'teki token'lardan gelir. Kapsam:
+//   CSS: src/**/*.css (globals.css hariç)
+//   TS/TSX: src/**/*.{ts,tsx} — src/lib hariç (lib/report/build-svg.ts PDF'e basılan SVG
+//   üretir; orada CSS değişkeni çözülmez, renkler oradaki PRINT paletinde belgelenir).
+// dangerouslySetInnerHTML istisnası yok: tek kullanım layout.tsx erken tema betiği, renk içermez.
+{
+  const HEX = /(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/
+  const RGB = /\brgba?\(/i
+  const GLOBALS = path.join(SRC, 'app', 'globals.css')
+  const LIB = path.join(SRC, 'lib') + path.sep
+  const compCss = cssFiles.filter(f => f.file !== GLOBALS)
+  const code = walk(SRC, ['.tsx', '.ts'])
+    .filter(file => !file.startsWith(LIB) && !file.endsWith('.d.ts'))
+    .map(file => ({ file, text: fs.readFileSync(file, 'utf8') }))
+  forbid('color/css-hex', compCss, HEX)
+  forbid('color/css-rgb', compCss, RGB)
+  forbid('color/tsx-hex', code, HEX)
+  forbid('color/tsx-rgb', code, RGB)
+  // Tailwind'in sabit beyaz/siyahı da tema dışı (açık temada görünmez olur)
+  forbid('color/tsx-white-black', code, /\b(?:text|bg|border|ring|placeholder|divide|fill|stroke|accent|outline|from|via|to)-(?:white|black)\b/)
+  forbid('color/tsx-tw-palette', code, /\b(?:text|bg|border|ring|placeholder|accent|from|via|to|fill|stroke|outline|divide)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/)
+  forbid('color/tsx-tw-shadow', code, /(?<![-\w])shadow-(?:sm|md|lg|xl|2xl|inner)\b/)
+
+  // Gölge süs değildir: yalnız odak halkası (0 0 0 Npx), none, ya da --shadow-pop / --shadow-sheet
+  forbid('card/box-shadow', compCss, /box-shadow\s*:(?!\s*(?:none\b|var\(--shadow-(?:pop|sheet)\)|(?:inset\s+)?0\s+0\s+0\s))/i)
+  forbid('card/tsx-box-shadow', code, /boxShadow\s*:(?!\s*['"]var\(--shadow-(?:pop|sheet)\)['"])/)
+
+  // IBM Plex yalnız 400/500/600 yüklenir; 700+ sahte kalın üretir
+  forbid('font/weight', cssFiles, /font-weight\s*:\s*(?:[7-9]00|650|bold|bolder)\b/i)
+  forbid('font/tw-weight', code, /\bfont-(?:bold|extrabold|black)\b|fontWeight\s*:\s*['"]?[7-9]00/)
+  forbid('font/legacy', [...cssFiles, ...code], /Fraunces|DM Sans|var\(--serif/)
+
+  // Kart ve input dili (globals.css)
+  const g = stripCssComments(fs.readFileSync(GLOBALS, 'utf8'))
+  checks += 3
+  const card = g.match(/\.glass-card,\.glass-strong\s*\{([^}]*)\}/)
+  if (!card || !/background:var\(--surface\)/.test(card[1]) || !/border:1px solid var\(--line\)/.test(card[1]) ||
+      !/border-radius:14px/.test(card[1]) || !/box-shadow:none/.test(card[1])) failures.push('[card] .glass-card/.glass-strong = surface + 1px line + 14px + gölgesiz olmalı')
+  const input = g.match(/\.dose-input\s*\{([^}]*)\}/)
+  if (!input || !/background:var\(--input-bg\)/.test(input[1]) || !/border:1px solid var\(--input-border\)/.test(input[1]) ||
+      !/border-radius:10px/.test(input[1])) failures.push('[input] .dose-input = input-bg + 1px input-border + 10px olmalı')
+  if (!/@theme\s*\{[^}]*--radius-xl:\s*14px/.test(g)) failures.push('[radius] @theme ile Tailwind --radius-* 6/10/14 ölçeğine indirilmeli')
+
+  // dashboard-v3.css: "daha insani arayüz" override bloğu ve koyu tema kalıntısı yok
+  const dv = fs.readFileSync(path.join(SRC, 'components', 'dashboard-v3.css'), 'utf8')
+  checks++
+  if (/insani|!important/i.test(dv)) failures.push('[dashboard-v3] override bloğu (!important / "daha insani arayüz") temizlenmeli')
+}
+
 if (failures.length) {
   console.error(`Tasarım lint ihlali (${failures.length}):\n` + failures.join('\n'))
 }

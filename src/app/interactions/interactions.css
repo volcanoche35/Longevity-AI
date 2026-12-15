@@ -27,7 +27,7 @@
 
 .ixp-hero__title {
   margin: 0;
-  font-family: var(--serif, Georgia, serif);
+  font-family: inherit;
   font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -61,8 +61,8 @@
 
 .ixp-stat__num {
   font-size: 24px;
-  font-weight: 700;
-  color: var(--warn, #f3a257);
+  font-weight: 600;
+  color: var(--warn);
   font-variant-numeric: tabular-nums;
 }
 
@@ -104,7 +104,7 @@
   min-width: 0;
 }
 
-.ixp-item--conflict { border-left: 3px solid var(--warn, #f3a257); }
+.ixp-item--conflict { border-left: 3px solid var(--warn); }
 .ixp-item--synergy { border-left: 3px solid var(--primary); }
 .ixp-item--med { border-left: 3px solid var(--magenta); }
 .ixp-item--rec { border-left: 3px solid var(--electric); }

@@ -19,10 +19,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--serif);
   font-weight: 600;
   font-size: 17px;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   color: var(--text);
 }
 .ob-link {
@@ -63,11 +62,10 @@
 }
 
 .ob-title {
-  font-family: var(--serif);
   font-weight: 600;
   font-size: 24px;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   margin: 0 0 12px;
   color: var(--text);
 }
@@ -94,8 +92,8 @@
   border-radius: 14px;
   border: none;
   background: var(--primary);
-  color: #06211f;
-  font-weight: 700;
+  color: var(--on-primary);
+  font-weight: 600;
   font-size: 16px;
   cursor: pointer;
   width: 100%;
@@ -114,8 +112,8 @@
   padding: 15px;
   border-radius: 14px;
   background: var(--primary);
-  color: #06211f;
-  font-weight: 700;
+  color: var(--on-primary);
+  font-weight: 600;
   font-size: 16px;
   text-decoration: none;
 }
@@ -142,7 +140,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 16px;
 }
 .ob-g { color: var(--text); }

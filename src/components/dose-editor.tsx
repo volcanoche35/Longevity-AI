@@ -40,7 +40,7 @@ function IngredientNameInput({ value, onChange, placeholder }: {
         <ul
           id="ingredient-suggest"
           className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden rounded-2xl"
-          style={{ background: 'var(--surface)', border: '1px solid var(--line)', boxShadow: '0 16px 40px rgba(0,0,0,.45)' }}
+          style={{ background: 'var(--surface)', border: '1px solid var(--line)', boxShadow: 'var(--shadow-pop)' }}
         >
           {suggestions.map(s => (
             <li key={s.name}>
@@ -48,11 +48,11 @@ function IngredientNameInput({ value, onChange, placeholder }: {
                 type="button"
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => { onChange(s.name); setOpen(false) }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/6 transition-colors"
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-[var(--overlay)] transition-colors"
               >
                 <CategoryMark category={s.category} />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-sm text-white truncate">{s.name}</span>
+                  <span className="block text-sm text-[var(--text)] truncate">{s.name}</span>
                   <span className="block text-xs text-[var(--text-3)] truncate">{s.category}</span>
                 </span>
                 <span className="text-xs text-[var(--text-3)] shrink-0">Katalog</span>
@@ -126,7 +126,7 @@ export default function DoseEditor({ plan, onChange }: { plan: DosePlan; onChang
         <p className="field-label">ÜRÜN İÇERİĞİ</p>
         <div className="rounded-2xl p-3" style={{ border: '1px solid var(--line)' }}>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-white font-medium">1 {word} <span className="text-[var(--text-3)] font-normal">(tek ürün)</span></span>
+            <span className="text-sm text-[var(--text)] font-medium">1 {word} <span className="text-[var(--text-3)] font-normal">(tek ürün)</span></span>
             <span className="text-xs text-[var(--text-3)]">{plan.parts.length} etken madde</span>
           </div>
           <p className="text-xs text-[var(--text-2)] mt-1 mb-3">

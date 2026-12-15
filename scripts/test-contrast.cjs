@@ -97,6 +97,7 @@ for (const id of ids) {
   notes.push(`${id}: primary / primary-soft = ${c('primary', 'primary-soft').toFixed(2)}:1 — primary-soft üstünde primary metin kullanma`)
   need(id, 'text / primary-soft', c('text', 'primary-soft'), TEXT)
   need(id, 'on-primary / primary (buton yazısı)', c('on-primary', 'primary'), TEXT)
+  need(id, 'on-primary / magenta (silme butonu)', c('on-primary', 'magenta'), TEXT)
   for (const k of ['amber', 'warn', 'alert', 'magenta', 'electric', 'grade-a', 'grade-b', 'grade-c']) {
     need(id, `${k} / surface`, c(k, 'surface'), TEXT)
     need(id, `${k} / bg`, c(k, 'bg'), TEXT)
@@ -122,6 +123,24 @@ for (const id of ids) {
 }
 // Kullanıcının açıkça istediği çift: açık temada beyaz / primary
 need('light', 'beyaz / primary', contrast('#FFFFFF', themes.light.primary), TEXT)
+
+// PDF raporu (lib/report/build-svg.ts) CSS değişkeni çözemez; baskı paleti açık token'lardan gelmeli
+{
+  const svgSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', 'report', 'build-svg.ts'), 'utf8')
+  const palette = svgSrc.match(/const C = \{([^}]*)\}/)[1]
+  const lightValues = new Set(Object.values(themes.light).map(v => v.toUpperCase()))
+  const PRINT_ONLY = new Set(['#FFF4DC']) // rapor §3.2 --warn-bg (yalnız baskıda)
+  for (const m of palette.matchAll(/(\w+):\s*'(#[0-9a-fA-F]{6})'/g)) {
+    checks++
+    const v = m[2].toUpperCase()
+    if (!lightValues.has(v) && !PRINT_ONLY.has(v)) failures.push(`rapor paleti: C.${m[1]} = ${v} açık temada token değil`)
+  }
+  const C = Object.fromEntries([...palette.matchAll(/(\w+):\s*'(#[0-9a-fA-F]{6})'/g)].map(m => [m[1], m[2]]))
+  need('rapor', 'ink / beyaz', contrast(C.ink, '#FFFFFF'), TEXT)
+  need('rapor', 'faint / beyaz', contrast(C.faint, '#FFFFFF'), TEXT)
+  need('rapor', 'faint / warnBg', contrast(C.faint, C.warnBg), TEXT)
+  need('rapor', 'muted / headerBg', contrast(C.muted, C.headerBg), TEXT)
+}
 
 // chat.css gerçekten bu çiftleri kullanıyor mu? (test ile CSS ayrışmasın)
 const chatCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'chat.css'), 'utf8')

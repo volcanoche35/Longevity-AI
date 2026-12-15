@@ -12,7 +12,7 @@
 .rem-kicker {
   margin: 0;
   font-size: 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
   letter-spacing: 0.2em;
   color: var(--primary);
 }
@@ -20,7 +20,7 @@
   margin: 8px 0 0;
   font-size: 24px;
   line-height: 1.15;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .rem-intro {
@@ -57,28 +57,28 @@
 .rem-btn-primary {
   border-color: var(--primary);
   background: var(--primary);
-  color: var(--surface);
+  color: var(--on-primary);
 }
-.rem-btn-primary:hover { background: #a8d4c0; border-color: var(--primary); }
+.rem-btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, var(--text)); border-color: var(--primary); }
 .rem-btn-template {
   border-style: dashed;
   border-color: var(--popover-border);
   background: transparent;
   color: var(--text-2);
 }
-.rem-btn-template:hover { background: rgba(255, 176, 32, 0.1); border-color: var(--amber); }
+.rem-btn-template:hover { background: var(--overlay); border-color: var(--amber); }
 .rem-btn-quiet {
   border-color: transparent;
   background: transparent;
   color: var(--text-2);
 }
-.rem-btn-quiet:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); border-color: transparent; }
+.rem-btn-quiet:hover { color: var(--text); background: var(--overlay); border-color: transparent; }
 .rem-btn-danger {
   border-color: transparent;
   background: transparent;
   color: var(--magenta);
 }
-.rem-btn-danger:hover { color: var(--alert); background: rgba(255, 77, 94, 0.08); border-color: transparent; }
+.rem-btn-danger:hover { color: var(--alert); background: var(--overlay); border-color: transparent; }
 
 .rem-warn,
 .rem-error {
@@ -89,13 +89,13 @@
   line-height: 1.55;
 }
 .rem-warn {
-  border: 1px solid rgba(255, 176, 32, 0.28);
-  background: rgba(255, 176, 32, 0.07);
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
+  background: var(--surface);
   color: var(--amber);
 }
 .rem-error {
-  border: 1px solid rgba(255, 77, 94, 0.36);
-  background: rgba(255, 77, 94, 0.08);
+  border: 1px solid color-mix(in srgb, var(--alert) 40%, var(--line));
+  background: var(--surface);
   color: var(--alert);
 }
 
@@ -124,7 +124,7 @@
 .rem-form h2 {
   margin: 0;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .rem-field { display: block; min-width: 0; }
 .rem-grid {
@@ -161,8 +161,8 @@
 }
 .rem-chip:hover { border-color: var(--input-border); color: var(--text); }
 .rem-chip[aria-pressed='true'] {
-  border-color: rgba(255, 77, 94, 0.55);
-  background: rgba(255, 77, 94, 0.12);
+  border-color: var(--alert);
+  background: var(--input-bg);
   color: var(--alert);
 }
 .rem-chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -186,7 +186,7 @@
 .rem-section-head h2 {
   margin: 0;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--text-2);
 }
@@ -241,19 +241,19 @@
   grid-template-columns: 58px minmax(0, 1fr);
   gap: 8px 12px;
   padding: 13px;
-  border: 1px solid var(--input-border);
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--bg-2);
+  background: var(--surface);
 }
 .rem-card-due {
-  border-color: rgba(255, 77, 94, 0.42);
-  background: var(--bg-2);
-  box-shadow: inset 3px 0 0 var(--primary);
+  border-color: color-mix(in srgb, var(--alert) 40%, var(--line));
+  border-left: 3px solid var(--alert);
+  background: var(--surface);
 }
 .rem-time {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
   font-size: 17px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.25;
   color: var(--text);
   padding-top: 2px;
@@ -299,19 +299,19 @@
   line-height: 1.7;
 }
 .rem-badge-due {
-  border-color: rgba(255, 77, 94, 0.45);
-  background: rgba(255, 77, 94, 0.12);
+  border-color: color-mix(in srgb, var(--alert) 40%, var(--line));
+  background: transparent;
   color: var(--alert);
 }
 .rem-badge-snoozed {
-  border-color: rgba(255, 176, 32, 0.38);
-  background: rgba(255, 176, 32, 0.08);
+  border-color: color-mix(in srgb, var(--amber) 40%, var(--line));
+  background: transparent;
   color: var(--amber);
 }
 .rem-badge-done {
-  border-color: rgba(57, 224, 122, 0.32);
-  background: rgba(57, 224, 122, 0.07);
-  color: #96d1aa;
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--line));
+  background: transparent;
+  color: var(--primary);
 }
 .rem-badge-upcoming { color: var(--text-3); }
 
@@ -339,7 +339,7 @@
 .rem-edu {
   margin-top: 26px;
   padding: 14px;
-  border: 1px solid var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--bg-2);
   font-size: 12px;

@@ -33,12 +33,11 @@
   max-height: min(88dvh, 760px);
   padding: 0;
   margin: auto;
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
   color: var(--text);
-  color-scheme: dark;
-  box-shadow: 0 24px 64px #0009;
+  box-shadow: var(--shadow-sheet);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -46,7 +45,7 @@
 }
 .cz-dialog:not([open]) { display: none; }
 .cz-dialog::backdrop {
-  background: rgba(9, 13, 14, .74);
+  background: var(--scrim);
   animation: cz-fade .18s ease both;
 }
 @keyframes cz-in { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
@@ -81,7 +80,7 @@
   color: var(--primary);
   font-weight: 600;
 }
-.cz-title { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 700; color: var(--text); }
+.cz-title { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 600; color: var(--text); }
 .cz-close {
   flex: none;
   width: 44px;
@@ -116,7 +115,7 @@
   gap: 10px;
 }
 .cz-foot-note { margin: 0; font-size: 12px; line-height: 1.6; color: var(--text-3); }
-.cz-foot-note a { color: #a8d4c0; text-decoration: underline; text-underline-offset: 2px; }
+.cz-foot-note a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
 .cz-foot-sep { margin: 0 6px; color: var(--popover-border); }
 .cz-foot-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
@@ -125,14 +124,14 @@
   padding: 0 16px;
   border-radius: 10px;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   border: 1px solid var(--surface-2);
   background: var(--surface);
   color: var(--text);
 }
 .cz-btn:hover { background: var(--surface); }
 .cz-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.cz-btn-ghost { background: transparent; color: #c8d4cc; }
+.cz-btn-ghost { background: transparent; color: var(--text-2); }
 .cz-btn-primary {
   background: var(--surface);
   border-color: var(--placeholder);
@@ -142,7 +141,7 @@
 .cz-btn-primary:disabled { opacity: .55; cursor: default; }
 
 .cz-guard {
-  border: 1px solid #8a7a5a;
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
   background: var(--surface);
   border-radius: 14px;
   padding: 12px;
@@ -150,7 +149,7 @@
   flex-direction: column;
   gap: 10px;
 }
-.cz-guard p { margin: 0; font-size: 12px; line-height: 1.6; color: #a0907a; }
+.cz-guard p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--amber); }
 .cz-guard-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .cz-status, .cz-error {
@@ -160,8 +159,8 @@
   border-radius: 10px;
   padding: 10px 12px;
 }
-.cz-status { color: #a8d4c0; background: var(--surface); border: 1px solid var(--surface-2); }
-.cz-error { color: var(--magenta); background: var(--surface); border: 1px solid #3a2a24; }
+.cz-status { color: var(--primary); background: var(--surface); border: 1px solid var(--line); }
+.cz-error { color: var(--alert); background: var(--surface); border: 1px solid color-mix(in srgb, var(--alert) 40%, var(--line)); }
 
 /* --- Ortak ayar içeriği ---------------------------------------------- */
 .settings-block {
@@ -173,7 +172,7 @@
   flex-direction: column;
   gap: 12px;
 }
-.settings-block-title { margin: 0; font-size: 14px; font-weight: 650; color: var(--text); }
+.settings-block-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
 .settings-block-sub { margin: -6px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-2); }
 
 .settings-row {
@@ -270,13 +269,13 @@
   color: var(--primary);
   font-weight: 600;
 }
-.settings-page-title { margin: 0; font-size: 20px; font-weight: 700; color: var(--text); }
+.settings-page-title { margin: 0; font-size: 20px; font-weight: 600; color: var(--text); }
 .settings-page-sub { margin: 0; font-size: 14px; line-height: 1.65; color: var(--text-2); }
 .settings-page-card { display: flex; flex-direction: column; gap: 8px; }
 .settings-page-link {
   align-self: flex-start;
   font-size: 12px;
-  color: #a8d4c0;
+  color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
   padding: 8px 2px;

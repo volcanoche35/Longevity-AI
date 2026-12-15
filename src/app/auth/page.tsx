@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { supabase, IS_DEMO } from '@/lib/data'
 import { ensureProfile } from '@/lib/profile'
 import { KVKK_SECTIONS, KVKK_CONSENT_LABEL, KVKK_CONSENT_VERSION } from '@/lib/kvkk'
+import './auth.css'
 
 export default function AuthPage() {
   const [email, setEmail] = useState('')
@@ -48,61 +49,56 @@ export default function AuthPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#000000] flex items-center justify-center p-6">
-      <div className="glass-card w-full max-w-md p-8">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-[#2fc1b4] mb-2">LongevityAI</h1>
-          <p className="text-[#8a96af] text-sm">Longevity AI Asistanın</p>
+    <main className="auth-main">
+      <div className="glass-card auth-card">
+        <div className="auth-head">
+          <h1 className="auth-title">LongevityAI</h1>
+          <p className="auth-sub">Longevity AI Asistanın</p>
         </div>
 
-        <form onSubmit={handleAuth} className="space-y-4">
+        <form onSubmit={handleAuth} className="auth-form">
           <input
             type="email" value={email} onChange={e => setEmail(e.target.value)}
             placeholder="E-posta" required
-            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-[#e7e3d4]
-                       placeholder:text-[#8a96af]/50 focus:outline-none focus:border-[#2fc1b4]/50 transition-all"
+            className="auth-input"
           />
           <input
             type="password" value={password} onChange={e => setPassword(e.target.value)}
             placeholder="Şifre" required minLength={6}
-            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-[#e7e3d4]
-                       placeholder:text-[#8a96af]/50 focus:outline-none focus:border-[#2fc1b4]/50 transition-all"
+            className="auth-input"
           />
 
-          {error && <p className="text-red-400 text-sm">{error}</p>}
+          {error && <p className="auth-error" role="alert">{error}</p>}
 
           {!isLogin && (
             <>
-              <details className="text-xs text-[#8a96af]">
-                <summary className="cursor-pointer text-[#2fc1b4]/70 hover:text-[#2fc1b4] text-sm py-1">Aydınlatma Metni (KVKK)</summary>
-                <div className="mt-2 space-y-2 max-h-56 overflow-y-auto pr-1 leading-relaxed bg-white/[0.03] rounded-lg p-3 border border-white/5">
+              <details className="auth-kvkk">
+                <summary>Aydınlatma Metni (KVKK)</summary>
+                <div className="auth-kvkk-body">
                   {KVKK_SECTIONS.map(s => (
                     <div key={s.title}>
-                      <p className="font-semibold text-[#e7e3d4]">{s.title}</p>
+                      <p className="auth-kvkk-title">{s.title}</p>
                       <p className="whitespace-pre-line">{s.body}</p>
                     </div>
                   ))}
                 </div>
               </details>
-              <label className="flex items-start gap-2 text-xs text-[#8a96af] leading-relaxed cursor-pointer">
-                <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-1 shrink-0 accent-[#2fc1b4]" />
+              <label className="auth-consent">
+                <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
                 <span>{KVKK_CONSENT_LABEL}</span>
               </label>
             </>
           )}
 
-          <button type="submit" disabled={loading}
-            className="w-full py-3.5 bg-[#2fc1b4] text-[#000000] rounded-xl font-semibold
-                       hover:bg-[#2fc1b4] disabled:opacity-50 transition-all text-base">
+          <button type="submit" disabled={loading} className="auth-primary">
             {loading ? 'Bekle...' : isLogin ? 'Giriş Yap' : 'Kayıt Ol'}
           </button>
         </form>
 
-        <button onClick={() => { setIsLogin(!isLogin); setError('') }}
-          className="w-full mt-4 text-[#2fc1b4]/60 hover:text-[#2fc1b4] text-sm transition-colors">
+        <button type="button" onClick={() => { setIsLogin(!isLogin); setError('') }} className="auth-link">
           {isLogin ? 'Hesabın yok mu? Kayıt ol' : 'Hesabın var mı? Giriş yap'}
         </button>
-        {isLogin && <Link href="/auth/reset" className="block w-full mt-3 text-center text-[#8a96af]/60 hover:text-[#2fc1b4] text-sm transition-colors">Şifremi unuttum</Link>}
+        {isLogin && <Link href="/auth/reset" className="auth-link">Şifremi unuttum</Link>}
       </div>
     </main>
   )

@@ -3,7 +3,7 @@
 .ixp {
   margin-bottom: 20px;
   background: var(--surface);
-  border: 1px solid var(--line, var(--surface-2));
+  border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
 }
@@ -49,7 +49,7 @@
 
 .ixp-body {
   padding: 2px 14px 14px;
-  border-top: 1px solid var(--line, var(--surface-2));
+  border-top: 1px solid var(--line);
 }
 
 .ixp-body[hidden] { display: none; }
@@ -83,7 +83,7 @@
 }
 
 .ixp-card {
-  background: var(--surface-2, var(--surface-2));
+  background: var(--surface-2);
   border: 1px solid var(--surface-2);
   border-radius: 10px;
   padding: 12px;
@@ -91,17 +91,17 @@
 }
 
 .ixp-med { margin-top: 14px; }
-.ixp-card--med { border-left: 3px solid var(--magenta, var(--magenta)); }
+.ixp-card--med { border-left: 3px solid var(--magenta); }
 
 /* Çatışma (varsayılan) vs sinerji kartları */
-.ixp-card { border-left: 3px solid var(--warn, #f3a257); }
+.ixp-card { border-left: 3px solid var(--warn); }
 .ixp-card--synergy {
-  border-left: 3px solid var(--primary, var(--primary));
+  border-left: 3px solid var(--primary);
 }
 .ixp-card--synergy .ixp-label {
   color: var(--primary);
   border-color: color-mix(in srgb, var(--primary) 30%, transparent);
-  background: color-mix(in srgb, var(--primary) 6%, transparent);
+  background: transparent;
 }
 .ixp-card--synergy .ixp-x { color: var(--primary); }
 
@@ -114,7 +114,7 @@
   border: 1px solid color-mix(in srgb, var(--input-border) 36%, transparent);
   border-radius: 999px;
   padding: 3px 8px;
-  background: color-mix(in srgb, var(--primary) 4%, transparent);
+  background: transparent;
 }
 
 .ixp-pair {

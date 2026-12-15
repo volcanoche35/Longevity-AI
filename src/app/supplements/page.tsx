@@ -20,7 +20,7 @@ const TIMES = ['Sabah', 'Öğle', 'Akşam', 'Gece']
 const FORMS = ['Hap', 'Kapsül', 'Damla', 'Toz', 'Sıvı', 'Diğer']
 
 const KIND_ICON: Record<InteractionKind, IconName> = { conflict: 'alert', timing: 'clock', food: 'utensils', avoid: 'ban' }
-const KIND_COLOR: Record<InteractionKind, string> = { conflict: '#eb7a54', timing: '#8fb0d0', food: '#ebd3a2', avoid: '#eb5324' }
+const KIND_COLOR: Record<InteractionKind, string> = { conflict: 'var(--magenta)', timing: 'var(--electric)', food: 'var(--amber)', avoid: 'var(--alert)' }
 const NOTE_DISCLAIMER = 'Bilgi amaçlı, tıbbi tavsiye değil.'
 
 function InteractionNotes({ name }: { name: string }) {
@@ -155,7 +155,7 @@ export default function SupplementsPage() {
       <div className="flex items-center justify-between mb-5">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-white">Takviyelerim</h2>
+            <h2 className="text-xl font-semibold text-[var(--text)]">Takviyelerim</h2>
             <CustomizeButton section="supplements" />
           </div>
           <p className="text-[var(--text-3)] text-xs mt-0.5">
@@ -194,18 +194,18 @@ export default function SupplementsPage() {
               autoFocus
             />
             {open && suggestions.length > 0 && (
-              <ul id="catalog-suggest" className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden rounded-2xl" style={{ background: 'var(--surface)', border: '1px solid var(--line)', boxShadow: '0 16px 40px rgba(0,0,0,.45)' }}>
+              <ul id="catalog-suggest" className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden rounded-2xl" style={{ background: 'var(--surface)', border: '1px solid var(--line)', boxShadow: 'var(--shadow-pop)' }}>
                 {suggestions.map(s => (
                   <li key={s.name}>
                     <button
                       type="button"
                       onMouseDown={e => e.preventDefault()}
                       onClick={() => applySuggestion(s)}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/6 transition-colors"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-[var(--overlay)] transition-colors"
                     >
                       <CategoryMark category={s.category} />
                       <span className="flex-1 min-w-0">
-                        <span className="block text-sm text-white truncate">{s.name}</span>
+                        <span className="block text-sm text-[var(--text)] truncate">{s.name}</span>
                         <span className="block text-xs text-[var(--text-3)] truncate">
                           {s.category}{s.dailyRef ? ` · DSÖ ${s.dailyRef}` : ''}
                         </span>
@@ -237,10 +237,10 @@ export default function SupplementsPage() {
           {error && <p role="alert" className="text-sm text-[var(--primary)]">{error}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={() => setShowForm(false)}
-              className="flex-1 py-3 text-sm text-[var(--text-3)] hover:text-white transition-colors">İptal</button>
+              className="flex-1 py-3 text-sm text-[var(--text-3)] hover:text-[var(--text)] transition-colors">İptal</button>
             <button type="submit" disabled={loading || !name.trim()}
               className="flex-1 py-3 rounded-xl font-semibold text-sm disabled:opacity-40"
-              style={{ background: 'var(--primary)', color: 'var(--surface)' }}>
+              style={{ background: 'var(--primary)', color: 'var(--on-primary)' }}>
               {loading ? '…' : 'Envantere ekle'}
             </button>
           </div>
@@ -262,7 +262,7 @@ export default function SupplementsPage() {
               <p className="text-xs text-[var(--text-3)] mb-2">Yapay zekâ doğrulaması:</p>
               {extResult.map((r, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-sm text-white font-medium">{r.name}</span>
+                  <span className="text-sm text-[var(--text)] font-medium">{r.name}</span>
                   <span className="text-xs text-[var(--text-3)]">{r.category} · {r.grade}</span>
                   {r.dailyRef ? <span className="text-xs text-[var(--amber)]">DSÖ {r.dailyRef}</span> : null}
                 </div>
@@ -280,9 +280,9 @@ export default function SupplementsPage() {
           )}
           {extError && <p role="alert" className="text-sm text-[var(--primary)]">{extError}</p>}
           <div className="flex gap-2">
-            <button type="button" onClick={() => setShowExternal(false)} className="flex-1 py-3 text-sm text-[var(--text-3)] hover:text-white transition-colors">İptal</button>
+            <button type="button" onClick={() => setShowExternal(false)} className="flex-1 py-3 text-sm text-[var(--text-3)] hover:text-[var(--text)] transition-colors">İptal</button>
             {extResult && (
-              <button type="submit" disabled={extLoading} className="flex-1 py-3 rounded-xl font-semibold text-sm" style={{ background: 'var(--primary)', color: 'var(--surface)' }}>
+              <button type="submit" disabled={extLoading} className="flex-1 py-3 rounded-xl font-semibold text-sm" style={{ background: 'var(--primary)', color: 'var(--on-primary)' }}>
                 {extLoading ? '…' : 'Envantere ekle'}
               </button>
             )}
@@ -302,7 +302,7 @@ export default function SupplementsPage() {
                 style={{ background: 'var(--surface)', borderColor: 'var(--line)' }}>
                 <CategoryMark category={findEntry(s.name)?.category} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm text-white truncate">{s.name}</p>
+                  <p className="font-medium text-sm text-[var(--text)] truncate">{s.name}</p>
                   <div className="flex gap-2 mt-0.5 flex-wrap">
                     {s.dosage && <span className="text-xs text-[var(--text-2)]">{s.dosage}</span>}
                     <span className="text-xs text-[var(--text-3)]">· {s.frequency}</span>
