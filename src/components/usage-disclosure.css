@@ -83,7 +83,7 @@
   margin-top: 12px;
   padding: 0 16px;
   border: 1px solid color-mix(in srgb, var(--input-border) 36%, transparent);
-  border-radius: 10px;
+  border-radius: 12px;
   background: transparent;
   color: var(--primary-strong);
   font-size: 14px;
@@ -181,9 +181,7 @@
 .info-note,
 .info-section .info-note {
   padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
-  border-radius: 10px;
-  background: var(--surface);
+  border: 1px solid transparent; border-radius: 14px; background: var(--warn-soft);
   color: var(--amber);
 }
 
@@ -212,7 +210,7 @@
 .info-sources li {
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface-2);
 }
 .info-sources a {

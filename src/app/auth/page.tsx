@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import BrandMark from '@/components/brand-mark'
 import { supabase, IS_DEMO } from '@/lib/data'
 import { ensureProfile } from '@/lib/profile'
 import { KVKK_SECTIONS, KVKK_CONSENT_LABEL, KVKK_CONSENT_VERSION } from '@/lib/kvkk'
@@ -50,8 +51,9 @@ export default function AuthPage() {
 
   return (
     <main className="auth-main">
-      <div className="glass-card auth-card">
+      <div className="auth-card">
         <div className="auth-head">
+          <span className="auth-brand" aria-hidden="true"><BrandMark size={26} /></span>
           <h1 className="auth-title">LongevityAI</h1>
           <p className="auth-sub">Longevity AI Asistanın</p>
         </div>

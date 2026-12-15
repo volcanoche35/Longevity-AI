@@ -14,8 +14,9 @@
   line-height: 1.6;
   color: var(--text-2);
   background: var(--surface);
-  border: 1px solid var(--surface-2);
-  border-radius: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
 }
 
 .ixp-hero {
@@ -55,8 +56,9 @@
   gap: 2px;
   padding: 14px 8px;
   background: var(--surface);
-  border: 1px solid var(--surface-2);
-  border-radius: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
 }
 
 .ixp-stat__num {
@@ -99,8 +101,8 @@
 .ixp-item {
   padding: 12px 14px;
   background: var(--surface-2);
-  border: 1px solid var(--surface-2);
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   min-width: 0;
 }
 

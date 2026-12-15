@@ -8,10 +8,10 @@
 .cz-btn {
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
 }
@@ -30,7 +30,7 @@
   margin: 0;
   font-size: 12px;
   line-height: 1.6;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 10px 12px;
 }
 .cz-status { color: var(--primary-strong); background: var(--surface); border: 1px solid var(--line); }
@@ -39,12 +39,13 @@
 /* --- Ortak ayar içeriği ---------------------------------------------- */
 .settings-block {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: var(--surface);
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  box-shadow: var(--shadow-card);
 }
 .settings-block-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
 .settings-block-sub { margin: -6px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-2); }
@@ -69,10 +70,10 @@
   height: 30px;
   min-height: 30px;
   border-radius: 999px;
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--line);
   background: var(--surface);
   padding: 0;
-  transition: background .16s ease, border-color .16s ease;
+  transition: background .16s var(--ease), border-color .16s var(--ease);
 }
 .settings-switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 /* Dokunma alanı 44px: görsel iz 30px kalır, tıklama alanı büyür. */
@@ -85,7 +86,7 @@
   height: 22px;
   border-radius: 999px;
   background: var(--text-3);
-  transition: transform .16s ease, background .16s ease;
+  transition: transform .16s var(--ease), background .16s var(--ease);
 }
 .settings-switch[aria-checked='true'] { background: var(--surface-2); border-color: var(--placeholder); }
 .settings-switch[aria-checked='true'] .settings-switch-knob { transform: translateX(22px); background: var(--text); }
@@ -99,8 +100,8 @@
   line-height: 1.65;
   color: var(--text-2);
   background: var(--input-bg);
-  border: 1px solid var(--surface);
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   padding: 10px 12px;
 }
 
@@ -111,8 +112,8 @@
   gap: 12px;
   min-height: 48px;
   padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--surface-2);
+  border-radius: 12px;
+  border: 1px solid var(--line);
   background: var(--popover-bg);
   color: var(--text);
   text-decoration: none;
@@ -143,7 +144,7 @@
   color: var(--primary-strong);
   font-weight: 600;
 }
-.settings-page-title { margin: 0; font-size: 20px; font-weight: 600; color: var(--text); }
+.settings-page-title { margin: 0; font-size: 30px; letter-spacing: -0.02em; font-weight: 600; color: var(--text); }
 .settings-page-sub { margin: 0; font-size: 14px; line-height: 1.65; color: var(--text-2); }
 .settings-page-card { display: flex; flex-direction: column; gap: 8px; }
 .settings-page-link {
@@ -157,14 +158,15 @@
 }
 .settings-page-actions {
   position: sticky;
-  bottom: calc(78px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h, 0px) + 8px);
   display: flex;
   gap: 8px;
   justify-content: flex-end;
   padding: 10px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: var(--surface);
+  box-shadow: var(--shadow-float);
 }
 .settings-theme-note {
   margin: 0;

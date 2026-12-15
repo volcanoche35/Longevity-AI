@@ -5,7 +5,7 @@
   max-width: 640px;
   margin: 0 auto;
   padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
-  background: var(--bg);
+  background: linear-gradient(160deg, var(--primary-soft), var(--bg) 55%);
   color: var(--text);
 }
 
@@ -18,12 +18,23 @@
 .ob-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-weight: 600;
   font-size: 17px;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
   color: var(--text);
 }
+.ob-brand-tile {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+.ob-brand-tile .brand-mark { color: var(--primary-strong); }
 .ob-link {
   font-size: 14px;
   font-weight: 600;
@@ -40,8 +51,13 @@
 }
 
 .ob-slide {
-  animation: ob-in 0.28s ease;
-  max-width: 400px;
+  animation: ob-in 0.24s var(--ease);
+  max-width: 420px;
+  padding: 32px 24px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
 }
 @keyframes ob-in {
   from { opacity: 0; transform: translateY(12px); }
@@ -55,17 +71,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
+  border-radius: 18px;
   color: var(--primary-strong);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--primary-soft);
 }
 
 .ob-title {
   font-weight: 600;
-  font-size: 24px;
-  line-height: 1.2;
-  letter-spacing: 0;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   margin: 0 0 12px;
   color: var(--text);
 }
@@ -97,7 +112,11 @@
   font-size: 16px;
   cursor: pointer;
   width: 100%;
+  min-height: 52px;
+  box-shadow: var(--shadow-btn);
+  transition: background 0.16s var(--ease), transform 0.16s var(--ease);
 }
+.ob-next:hover { background: var(--primary-strong); }
 .ob-next:active { transform: scale(0.99); }
 
 .ob-cta {
@@ -116,7 +135,11 @@
   font-weight: 600;
   font-size: 16px;
   text-decoration: none;
+  min-height: 52px;
+  box-shadow: var(--shadow-btn);
+  transition: background 0.16s var(--ease), transform 0.16s var(--ease);
 }
+.ob-primary:hover { background: var(--primary-strong); }
 .ob-primary:active { transform: scale(0.99); }
 
 .ob-social {
@@ -126,7 +149,7 @@
   gap: 10px;
   padding: 13px;
   border-radius: 14px;
-  border: 1px solid var(--input-border);
+  border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--text-2);
   font-weight: 600;
@@ -159,18 +182,16 @@
   gap: 8px;
 }
 .ob-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   border: none;
   padding: 0;
-  background: var(--text-2);
-  opacity: 0.55;
+  background: var(--line-strong);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: width 0.22s var(--ease), background 0.22s var(--ease);
 }
 .ob-dot.is-on {
-  width: 24px;
-  opacity: 1;
+  width: 28px;
   background: var(--primary);
 }

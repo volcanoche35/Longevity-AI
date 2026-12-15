@@ -8,7 +8,7 @@
   --wl-line: var(--line);
   --wl-line-soft: var(--line);
   --wl-card: var(--surface);
-  --wl-card-2: var(--input-bg);
+  --wl-card-2: var(--surface-2);
   --wl-ink: var(--text);
   --wl-soft: var(--text-2);
   --wl-muted: var(--text-3);
@@ -20,7 +20,7 @@
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 18px 16px 120px;
+  padding: 20px 16px 32px;
   background: var(--bg);
   color: var(--wl-ink);
   min-width: 0;
@@ -54,8 +54,9 @@
 .wl-card {
   background: var(--wl-card);
   border: 1px solid var(--wl-line);
-  border-radius: 14px;
-  padding: 16px;
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  padding: 18px;
   min-width: 0;
 }
 .wl-card-head {
@@ -80,10 +81,10 @@
 .wl-muted { margin: 0; font-size: 14px; line-height: 1.6; color: var(--wl-soft); }
 .wl-review { display: flex; flex-direction: column; gap: 16px; }
 .wl-review-scores { display: flex; gap: 10px; flex-wrap: wrap; }
-.wl-review-scores > span { display: flex; flex-direction: column; gap: 3px; padding: 12px 16px; background: var(--wl-card-2); border: 1px solid var(--wl-line); border-radius: 10px; font-size: 12px; color: var(--wl-soft); min-width: 92px; }
+.wl-review-scores > span { display: flex; flex-direction: column; gap: 3px; padding: 12px 16px; background: var(--wl-card-2); border: 1px solid var(--wl-line); border-radius: 12px; font-size: 12px; color: var(--wl-soft); min-width: 92px; }
 .wl-review-scores b { font-size: 20px; font-weight: 600; color: var(--wl-ink); line-height: 1.1; }
 .wl-review-note { margin: 0; font-size: 14px; line-height: 1.55; color: var(--wl-soft); font-style: italic; }
-.wl-ai-btn { padding: 7px 14px; font-size: 14px; font-weight: 600; border-radius: 10px; background: var(--wl-card-2); border: 1px solid var(--wl-line); color: var(--wl-warm); cursor: pointer; white-space: nowrap; }
+.wl-ai-btn { padding: 7px 14px; font-size: 14px; font-weight: 600; border-radius: 12px; background: var(--wl-card-2); border: 1px solid var(--wl-line); color: var(--wl-warm); cursor: pointer; white-space: nowrap; }
 .wl-ai-btn:hover { border-color: var(--wl-warm); }
 .wl-ai-btn:disabled { opacity: 0.55; cursor: default; }
 .wl-ai-result { margin-top: 2px; font-size: 14px; line-height: 1.7; color: var(--wl-ink); white-space: pre-wrap; }
@@ -92,7 +93,7 @@
   margin: 0;
   padding: 18px 14px;
   border: 1px dashed var(--wl-line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--bg-3);
   font-size: 14px;
   line-height: 1.6;
@@ -152,17 +153,18 @@
   width: 100%;
   min-height: 48px;
   padding: 12px;
-  border-radius: 10px;
-  border: 1px solid var(--surface-2);
-  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
   color: var(--wl-ink);
   font-size: 16px;
   outline: none;
+  transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
 }
 .wl-input::placeholder { color: var(--text-3); }
 .wl-input:focus-visible {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
 }
 .wl-textarea { min-height: 92px; resize: vertical; line-height: 1.55; }
 .wl-counter { display: block; margin-top: 5px; text-align: right; font-size: 12px; color: var(--wl-muted); }
@@ -174,20 +176,22 @@
   flex: 1 1 0;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--surface-2);
-  background: var(--surface);
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
   color: var(--wl-soft);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
 }
 .wl-score:hover { border-color: var(--input-border); color: var(--wl-ink); }
 .wl-score.is-on {
   border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
-  color: var(--wl-ink);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  transform: scale(1.03);
 }
 .wl-score:focus-visible,
 .wl-primary:focus-visible,
@@ -203,19 +207,20 @@
   min-height: 48px;
   padding: 0 22px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--primary);
   color: var(--on-primary);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: var(--shadow-btn);
 }
 .wl-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 .wl-ghost {
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 12px;
   background: transparent;
   color: var(--wl-muted);
   font-size: 12px;
@@ -226,7 +231,7 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid color-mix(in srgb, var(--alert) 40%, var(--line));
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--alert);
   font-size: 12px;
@@ -246,7 +251,7 @@
   padding: 10px 12px;
   list-style: none;
   border: 1px solid color-mix(in srgb, var(--alert) 40%, var(--line));
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--alert);
   font-size: 12px;
@@ -259,7 +264,7 @@
 .wl-seg {
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--wl-line);
   background: var(--wl-card-2);
   color: var(--wl-soft);
@@ -314,7 +319,7 @@
 }
 .wl-stat {
   border: 1px solid var(--wl-line-soft);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--wl-card-2);
   padding: 10px 12px;
 }
@@ -359,7 +364,7 @@
 /* ── mobil: tablo kartlara dönüşür ─────────────────────────────── */
 @media (max-width: 560px) {
   .wl-shell { padding: 14px 12px 120px; }
-  .wl-card { padding: 14px; border-radius: 14px; }
+  .wl-card { padding: 16px; border-radius: 18px; }
   .wl-table thead {
     position: absolute;
     width: 1px;
@@ -375,7 +380,7 @@
   .wl-table td { display: block; width: 100%; }
   .wl-table tr {
     border: 1px solid var(--wl-line-soft);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--wl-card-2);
     padding: 6px 12px;
     margin-bottom: 8px;

@@ -39,15 +39,15 @@
 .rem-btn {
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 10px;
-  border: 1px solid var(--surface-2);
+  border-radius: 12px;
+  border: 1px solid var(--line);
   background: var(--input-bg);
   color: var(--text);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+  transition: border-color 160ms var(--ease), background 160ms var(--ease), color 160ms var(--ease);
 }
 .rem-btn:hover { border-color: var(--surface-2); background: var(--surface); }
 .rem-btn:focus-visible {
@@ -58,6 +58,7 @@
   border-color: var(--primary);
   background: var(--primary);
   color: var(--on-primary);
+  box-shadow: var(--shadow-btn);
 }
 .rem-btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, var(--text)); border-color: var(--primary); }
 .rem-btn-template {
@@ -84,7 +85,7 @@
 .rem-error {
   margin: 12px 0 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 12px;
   line-height: 1.55;
 }
@@ -115,9 +116,8 @@
 .rem-form {
   margin-top: 16px;
   padding: 15px;
-  border: 1px solid var(--popover-bg);
-  border-radius: 14px;
-  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card);
   display: grid;
   gap: 12px;
 }
@@ -142,9 +142,9 @@
 }
 
 .rem-picks {
-  border: 1px solid var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--bg-3);
+  background: var(--surface-2);
   padding: 12px;
 }
 .rem-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
@@ -152,12 +152,12 @@
   min-height: 34px;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--line);
   background: var(--input-bg);
   color: var(--text-2);
   font-size: 12px;
   cursor: pointer;
-  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+  transition: border-color 150ms var(--ease), color 150ms var(--ease), background 150ms var(--ease);
 }
 .rem-chip:hover { border-color: var(--input-border); color: var(--text); }
 .rem-chip[aria-pressed='true'] {
@@ -194,7 +194,7 @@
   min-width: 24px;
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--line);
   background: var(--input-bg);
   color: var(--text-3);
   font-size: 12px;
@@ -203,7 +203,7 @@
 .rem-empty-line {
   margin: 0;
   padding: 14px;
-  border: 1px dashed var(--popover-bg);
+  border: 1px dashed var(--line);
   border-radius: 14px;
   color: var(--text-3);
   font-size: 12px;
@@ -211,9 +211,7 @@
 }
 .rem-empty {
   padding: 22px 18px;
-  border: 1px dashed var(--surface-2);
-  border-radius: 14px;
-  background: var(--bg-3);
+  border: 1px dashed var(--line-strong); border-radius: var(--r-card); background: var(--surface);
   text-align: center;
 }
 .rem-empty-title {
@@ -242,8 +240,9 @@
   gap: 8px 12px;
   padding: 13px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .rem-card-due {
   border-color: color-mix(in srgb, var(--alert) 40%, var(--line));
@@ -291,7 +290,7 @@
   flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--line);
   background: var(--input-bg);
   color: var(--text-3);
   font-size: 12px;
@@ -320,7 +319,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  border-top: 1px solid var(--surface);
+  border-top: 1px solid var(--line);
   margin-top: 2px;
   padding-top: 8px;
 }
@@ -331,7 +330,7 @@
   display: grid;
   gap: 10px;
   padding: 12px;
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--input-bg);
 }
@@ -340,8 +339,7 @@
   margin-top: 26px;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--bg-2);
+  border-radius: 18px; background: var(--surface-2);
   font-size: 12px;
   line-height: 1.65;
   color: var(--text-2);
