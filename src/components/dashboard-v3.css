@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   LongevityAI · Bugün ekranı (dashboard)
+   Longevity · Bugün ekranı (dashboard)
    Düz yüzeyler, 1px çizgi, tek vurgu rengi (var(--primary)).
    Degrade, parıltı, bulanıklık ve sonsuz animasyon yok (scripts/test-design-lint.cjs).
    Renkler yalnız globals.css token'larından; ayrı override/tema bloğu yok.
@@ -10,68 +10,51 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
-  padding: 18px 16px 108px;
   min-width: 0;
+  padding: 16px 16px 24px;
 }
 
-/* ── Başlık ─────────────────────────────────────────────────────── */
-.dv-head { min-width: 0; }
+/* ── Başlık: tarih · "Bugün" · özet satırı · ilerleme ──────────── */
+.dv-head { display: flex; flex-direction: column; min-width: 0; }
 
-.dv-eyebrow {
+.dv-date {
   margin: 0;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-3);
+  font-size: 14px;
+  color: var(--text-2);
 }
 
 .dv-title {
-  margin: 7px 0 0;
-  font-size: clamp(24px, 7vw, 30px);
-  line-height: 1.05;
+  margin: 2px 0 0;
+  font-size: 30px;
+  line-height: 1.15;
   font-weight: 600;
   letter-spacing: 0;
   color: var(--text);
-  text-wrap: balance;
 }
 
-.dv-title-name { color: var(--text); }
-
-.dv-date {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--text-2);
-  text-transform: capitalize;
-}
-
-.dv-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  margin-top: 14px;
-  font-size: 12px;
-  color: var(--text-2);
-}
-
-.dv-measure b {
+.dv-summary {
+  margin: 12px 0 0;
+  font-size: 14px;
   color: var(--text);
-  font-weight: 600;
 }
 
-.dv-link {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--primary);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: border-color 160ms ease;
+.dv-progress {
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
 }
-.dv-link:hover { border-bottom-color: currentColor; }
+.dv-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 180ms cubic-bezier(.2, .8, .2, 1);
+}
 
 .dv-demo {
-  display: inline-flex;
+  align-self: flex-start;
   margin-top: 10px;
   padding: 4px 8px;
   border-radius: 6px;
@@ -80,32 +63,117 @@
   color: var(--text-2);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
 }
 
-/* ── Sağ kolon / kartlar ────────────────────────────────────────── */
-.dv-side {
+/* ── Zaman çizelgesi ────────────────────────────────────────────── */
+.dv-today { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.tl-group {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.tl-head {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.tl-count { font-weight: 500; }
+
+.tl-list { margin: 0; padding: 0; list-style: none; }
+
+.tl-row {
+  display: flex;
+  align-items: center;
   gap: 12px;
+  min-height: 56px;
+  padding: 4px 4px 4px 12px;
+  transition: background 180ms ease;
+}
+.tl-row + .tl-row { border-top: 1px solid var(--line); }
+.tl-row.is-taken { background: var(--overlay-2); }
+
+.tl-time {
+  flex: none;
+  width: 3.2em;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.tl-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
+.tl-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-sub {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-row.is-taken :is(.tl-name, .tl-sub, .tl-time) { color: var(--text-2); }
 
+.tl-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.tl-check:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.tl-dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--text-3);
+  border-radius: 999px;
+  color: transparent;
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+@media (hover: hover) { .tl-check:hover .tl-dot { border-color: var(--primary); } }
+.tl-check[aria-pressed='true'] .tl-dot {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* ── Kartlar ve tek satır bağlantılar ───────────────────────────── */
 .dv-card {
+  min-width: 0;
   padding: 14px;
-  border-radius: 14px;
   border: 1px solid var(--line);
+  border-radius: 14px;
   background: var(--surface);
   box-shadow: none;
-  min-width: 0;
-}
-
-.dv-today-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
 }
 
 .dv-card-title {
@@ -121,101 +189,36 @@
   color: var(--text-3);
 }
 
-.dv-count {
-  flex: 0 0 auto;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
-  background: transparent;
-  color: var(--amber);
-  font-size: 12px;
-  font-weight: 600;
-}
+.mood-title { display: flex; align-items: center; gap: 8px; }
+.mood-title svg { color: var(--primary); }
+.mood-card .mood-chips { margin-top: 10px; }
+.mood-status { min-height: 0; margin: 8px 0 0; font-size: 12px; color: var(--text-2); }
+.mood-status:empty { display: none; }
 
-.dv-list {
+.dv-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
   margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
+  padding: 4px 2px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
 }
 
-.dv-row {
-  width: 100%;
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 2px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 160ms ease;
-}
-.dv-list li + li .dv-row { border-top: 1px solid var(--line); }
-.dv-row:hover { background: var(--overlay); }
-.dv-row:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.dv-row[aria-pressed='true'] { background: var(--overlay-2); }
-
-.dv-row-main {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.dv-row-name {
+.dv-link {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--primary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 160ms ease;
 }
-.dv-row[aria-pressed='true'] .dv-row-name { color: var(--text-2); }
+.dv-link:hover { border-bottom-color: currentColor; }
+.dv-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
 
-.dv-row-sub {
-  font-size: 12px;
-  color: var(--text-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dv-check {
-  flex: 0 0 auto;
-  width: 25px;
-  height: 25px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  border: 1.5px solid var(--text-3);
-  color: transparent;
-  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
-}
-.dv-check.is-on {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-.dv-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 0 4px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-3);
-}
-.dv-empty p { margin: 0; }
-
-/* ── AI bağlantısı + gizlilik ───────────────────────────────────── */
+/* ReportDownload'ın birincil düğmesi */
 .dv-ai {
   display: inline-flex;
   align-items: center;
@@ -229,6 +232,7 @@
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .dv-ai:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .dv-ai--wide { width: 100%; }
@@ -237,13 +241,12 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 2px;
 }
 
 .dv-datalink {
   align-self: flex-start;
-  font-size: 12px;
-  line-height: 16px;
+  padding: 4px 2px;
+  font-size: 14px;
   color: var(--text-2);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -251,7 +254,7 @@
 .dv-datalink:hover { color: var(--primary); }
 
 .dv-alert {
-  margin: 8px 0 0;
+  margin: 0;
   padding: 8px 10px;
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, var(--alert) 40%, var(--line));
@@ -261,49 +264,7 @@
   line-height: 1.45;
 }
 
-/* ── Tablet / masaüstü ──────────────────────────────────────────── */
-
-@media (min-width: 1024px) {
-  /* Uygulama kabuğu mobil için max-w-lg; panel referans gibi genişler. */
-  .dv-shell {
-    width: min(1200px, calc(100vw - 56px));
-    margin-left: calc((100% - min(1200px, 100vw - 56px)) / 2);
-    display: grid;
-    grid-template-columns: minmax(0, 1.02fr) minmax(400px, 0.98fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 34px;
-    row-gap: 18px;
-    align-items: start;
-    padding: 28px 0 56px;
-  }
-
-  .dv-head { grid-column: 2; grid-row: 1; }
-  .dv-side { grid-column: 2; grid-row: 2; gap: 14px; }
-
-  .dv-title { font-size: 36px; }
-  .dv-date { font-size: 14px; }
-
-  .dv-card { padding: 16px 18px; border-radius: 14px; }
-}
-
-/* Hareket azaltma tercihi globals.css'te tüm uygulama için uygulanır. */
-.dv-row, .dv-ai { -webkit-tap-highlight-color: transparent; }
-
-/* Çok küçük ekran */
-@media (max-width: 374px) {
-  .dv-shell { padding-left: 12px; padding-right: 12px; }
-
-}
-
-/* Mobilde günlük plan önce gelir. */
-@media (max-width: 767px) {
-  .dv-today { order: -1; }
-
-  .dv-head { gap: 8px; }
-}
-
 /* ── Performans grafiği ─────────────────────────────────────────── */
-.pf-card { margin-top: 14px; }
 .pf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .pf-title { font-size: 14px; font-weight: 600; color: var(--text); }
 .pf-range { font-size: 12px; color: var(--text-3); letter-spacing: 0.04em; }
@@ -318,27 +279,29 @@
 .pf-empty { padding: 18px 4px; font-size: 12px; color: var(--text-3); line-height: 1.5; }
 .pf-note { margin-top: 8px; font-size: 12px; color: var(--text-3); line-height: 1.5; }
 
-/* Zaman dilimi grupları */
-.dv-group { margin-top: 10px; }
+/* ── Çok küçük ekran ────────────────────────────────────────────── */
+@media (max-width: 374px) {
+  .dv-shell { padding-left: 12px; padding-right: 12px; }
+  .tl-row { gap: 8px; padding-left: 10px; }
+}
 
-.dv-group--focus { border: 1px solid var(--primary); border-radius: 14px; padding: 10px 8px 4px; background: var(--surface); }
-
-.dv-group--compact { opacity: .85; }
-.dv-group--compact .dv-row-sub { display: none; }
-.dv-group--compact.is-done { opacity: .55; }
-.dv-allDone { color: var(--primary); margin: 8px 2px 0; }
-
-/* ── Başlık satırı ve masaüstü yerleşimi ────────────────────────── */
-.dv-head-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.dv-side > .pf-card { margin-top: 0; }
-
-/* Sol: his · özet · tahliller · performans — sağ: başlık · bugünkü kayıtlar · alt bilgi.
-   .dv-side kutusu kalkar, DOM (ve odak) sırası mobildekiyle aynı kalır. */
+/* ── Masaüstü: en çok 960px, iki sütun ──────────────────────────
+   Sol: başlık + zaman çizelgesi. Sağ: his · tahliller · performans · alt bilgi.
+   DOM (ve odak) sırası mobildekiyle aynı kalır. */
 @media (min-width: 1024px) {
-  .dv-shell { grid-template-rows: auto auto 1fr auto; padding-bottom: calc(var(--tabbar-h) + 32px); }
-  .dv-side { display: contents; }
-  .dv-side > .dv-today { grid-column: 2; grid-row: 2 / span 2; }
-  .dv-side > .lh-card { grid-column: 1; grid-row: 3; }
-  .dv-side > .pf-card { grid-column: 1; grid-row: 4; }
-  .dv-side > .dv-foot { grid-column: 2; grid-row: 4; }
+  .dv-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    grid-auto-rows: min-content;
+    align-items: start;
+    gap: 16px 32px;
+    width: min(960px, 100%);
+    margin: 0 auto;
+    padding: 32px 24px 24px;
+  }
+  .dv-head, .dv-today { grid-column: 1; }
+  .dv-head { grid-row: 1; }
+  .dv-today { grid-row: 2 / span 4; }
+  .dv-shell > :not(.dv-head):not(.dv-today) { grid-column: 2; }
+  .dv-shell > .mood-card { grid-row: 2; }
 }

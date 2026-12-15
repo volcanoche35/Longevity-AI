@@ -1,8 +1,8 @@
 /**
  * Kişiselleştirme tercihleri — TEK depo, tek doğruluk kaynağı.
  *
- * Neden ayrı modül: pano (dashboard), takviye formu, /settings sayfası ve
- * "Bu ekranı özelleştir" dialogu aynı değerleri okumalı. Ayrı bir klinik/AI
+ * Neden ayrı modül: Bugün ekranı (dashboard), takviye formu ve /settings sayfası
+ * aynı değerleri okumalı. Ayrı bir klinik/AI
  * deposu AÇILMAZ; yaş, cinsiyet, doz ve AI paylaşım izni profil modülünde kalır.
  *
  * Kurallar:

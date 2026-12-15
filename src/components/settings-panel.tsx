@@ -1,8 +1,7 @@
 'use client'
 
 /**
- * Ortak ayar içeriği — "Bu ekranı özelleştir" dialogu ve /settings sayfası
- * AYNI bileşeni kullanır, böylece iki yerde farklı değer gösterilmez.
+ * Ayar içeriği — /settings sayfasının gövdesi; tercihler tek yerde düzenlenir.
  *
  * Gerçek olmayan anahtar üretilmez: yalnız dashboard ve supplements bölümlerinde
  * kalıcı tercih var. Diğer bölümler gerçek hedeflerine bağlantı + açıklama verir

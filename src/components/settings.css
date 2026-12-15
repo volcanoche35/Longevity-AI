@@ -1,123 +1,9 @@
 /*
- * Ayarlar + "Bu ekranı özelleştir" stilleri.
+ * Ayarlar sayfası stilleri (/settings).
  * Kapsam: yalnız .cz-* / .settings-* sınıfları; globals.css'e dokunmaz.
  * Palet: mat koyu (bg var(--bg), surface var(--surface), primary var(--primary)). Neon yok,
  * gradient yok, native beyaz menü yok — seçim listesi ThemeSelect ile temalı.
  */
-
-/* --- Tetikleyici buton ------------------------------------------------ */
-.cz-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--surface-2);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
-  transition: border-color .16s ease, background .16s ease;
-}
-.cz-trigger:hover { border-color: var(--input-border); background: var(--surface); }
-.cz-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.cz-trigger-icon { color: var(--primary); font-size: 14px; line-height: 1; }
-
-/* --- Native dialog ---------------------------------------------------- */
-.cz-dialog {
-  /* showModal(): top-layer + inert arka plan + Escape/focus trap tarayıcıdan. */
-  width: min(560px, calc(100vw - 24px));
-  max-width: 560px;
-  max-height: min(88dvh, 760px);
-  padding: 0;
-  margin: auto;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow-sheet);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  animation: cz-in .18s ease both;
-}
-.cz-dialog:not([open]) { display: none; }
-.cz-dialog::backdrop {
-  background: var(--scrim);
-  animation: cz-fade .18s ease both;
-}
-@keyframes cz-in { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
-@keyframes cz-fade { from { opacity: 0 } to { opacity: 1 } }
-
-@media (max-width: 520px) {
-  .cz-dialog {
-    width: 100%;
-    max-width: 100%;
-    max-height: 92dvh;
-    margin: auto auto 0;
-    border-radius: 14px 14px 0 0;
-  }
-}
-
-/* --- Başlık ----------------------------------------------------------- */
-.cz-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 16px 12px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-}
-.cz-head-text { min-width: 0; }
-.cz-eyebrow {
-  margin: 0 0 6px;
-  font-size: 12px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--primary);
-  font-weight: 600;
-}
-.cz-title { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 600; color: var(--text); }
-.cz-close {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--surface-2);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 16px;
-  line-height: 1;
-}
-.cz-close:hover { background: var(--surface); border-color: var(--input-border); }
-.cz-close:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-
-/* --- Gövde / altlık --------------------------------------------------- */
-.cz-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.cz-foot {
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.cz-foot-note { margin: 0; font-size: 12px; line-height: 1.6; color: var(--text-3); }
-.cz-foot-note a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
-.cz-foot-sep { margin: 0 6px; color: var(--popover-border); }
-.cz-foot-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
 .cz-btn {
   min-height: 44px;
@@ -139,18 +25,6 @@
 }
 .cz-btn-primary:hover:not(:disabled) { background: var(--surface-2); }
 .cz-btn-primary:disabled { opacity: .55; cursor: default; }
-
-.cz-guard {
-  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
-  background: var(--surface);
-  border-radius: 14px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.cz-guard p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--amber); }
-.cz-guard-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .cz-status, .cz-error {
   margin: 0;
