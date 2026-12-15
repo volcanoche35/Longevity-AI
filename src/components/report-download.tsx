@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { FileDown } from 'lucide-react'
 import { supabase, isRemoteMode } from '@/lib/supabase'
 
 /**
@@ -56,37 +57,37 @@ export default function ReportDownload() {
     }
   }
 
+  const head = (
+    <div className="dv-card-head">
+      <span className="icon-badge" data-tone="night" aria-hidden="true"><FileDown size={20} strokeWidth={1.75} /></span>
+      <div className="dv-card-heading">
+        <h2 className="dv-card-title">Sağlık özetini indir (PDF)</h2>
+        <p className="dv-card-sub">{remote ? 'Profilin, takviyelerin ve uyum geçmişin tek PDF’te.' : 'Rapor için giriş yapman gerekiyor.'}</p>
+      </div>
+    </div>
+  )
+
   if (!remote) {
     return (
-      <div className="dv-card" style={{ padding: '14px 16px' }}>
-        <h2 className="dv-card-title" style={{ fontSize: 14 }}>Sağlık özetini indir (PDF)</h2>
-        <p className="dv-card-sub">Rapor için giriş yapman gerekiyor.</p>
-        <Link href="/auth" className="dv-link">Giriş yap →</Link>
+      <div className="dv-card">
+        {head}
+        <Link href="/auth" className="btn btn-secondary rd-login">Giriş yap <span aria-hidden="true">→</span></Link>
       </div>
     )
   }
 
   return (
-    <div className="dv-card" style={{ padding: '14px 16px' }}>
-      <h2 className="dv-card-title" style={{ fontSize: 14 }}>Sağlık özetini indir (PDF)</h2>
-      <p className="dv-card-sub">Profilin, takviyelerin ve uyum geçmişin tek PDF'te.</p>
-      <div style={{ display: 'flex', gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <div role="group" aria-label="Rapor kapsamı" style={{ display: 'flex', gap: 6 }}>
+    <div className="dv-card">
+      {head}
+      <div className="rd-actions">
+        <div role="group" aria-label="Rapor kapsamı" className="rd-scope">
           {([7, 30] as const).map(d => (
             <button
               key={d}
               type="button"
+              className="rd-seg"
               aria-pressed={days === d}
               onClick={() => setDays(d)}
-              style={{
-                padding: '6px 12px',
-                borderRadius: 10,
-                border: `1px solid ${days === d ? 'var(--primary)' : 'var(--line)'}`,
-                background: days === d ? 'var(--primary)' : 'transparent',
-                color: days === d ? 'var(--on-primary)' : 'var(--text-2)',
-                fontSize: 14,
-                fontWeight: 600,
-              }}
             >
               Son {d} gün
             </button>
@@ -96,14 +97,13 @@ export default function ReportDownload() {
           type="button"
           onClick={download}
           disabled={busy}
-          className="dv-ai dv-ai--wide"
-          style={{ flex: 1, minWidth: 180 }}
+          className="btn btn-secondary"
         >
           {busy ? 'Hazırlanıyor…' : 'Sağlık özetimi indir (PDF)'}
         </button>
       </div>
-      {error && <p className="dv-alert" role="alert" style={{ marginTop: 8 }}>{error}</p>}
-      <p className="dv-privacy dv-privacy--dim" style={{ marginTop: 8 }}>
+      {error && <p className="dv-alert rd-note" role="alert">{error}</p>}
+      <p className="rd-note">
         Rapor, verilerinden anlık üretilir; teşhis değildir.
       </p>
     </div>
