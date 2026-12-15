@@ -2,10 +2,9 @@
  * Kontrast testi — WCAG 2.x göreli parlaklık oranı, saf fonksiyonla.
  * Çalıştırma: node scripts/test-contrast.cjs
  *
- * Kapsam (Faz 1 / Task 5): sohbet ekranının kullandığı token çiftleri her temada
- * okunur olmalı. Tasarım denetimi sohbet uyarısını ≈2.9:1 (10px, %50 opak)
- * ölçmüştü; hedef 12px ve ≥ 4.5:1. Faz 2'de (Task 8) tüm token çiftlerine
- * genişletilecek.
+ * Kapsam: açık (:root) + koyu ([data-theme="dark"]) paletin ana çiftleri, değerler
+ * doğrudan src/app/globals.css'ten okunur. Metin ≥ 4.5:1, UI bileşeni ≥ 3:1.
+ * Faz 1 / Task 5: sohbet ekranının çiftleri; Faz 2 / Task 8: tüm token seti.
  */
 const fs = require('node:fs')
 const path = require('node:path')
@@ -45,36 +44,84 @@ assert.ok(Math.abs(contrast('#000000', '#ffffff') - 21) < 0.01)
 assert.ok(Math.abs(contrast('#777777', '#ffffff') - 4.48) < 0.01)
 assert.equal(contrast('#123456', '#123456'), 1)
 
-// ── Tema token'ları (globals.css) ───────────────────────────────────────
+// ── Tema token'ları (globals.css — elle kopya değil, gerçek CSS) ───────
 const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'globals.css'), 'utf8')
-const themes = {}
-for (const m of css.matchAll(/(:root|\[data-theme="([a-z]+)"\])\s*\{([^}]*)\}/g)) {
-  const id = m[2] ?? 'default'
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+function block(selectorRe, label) {
+  const m = css.match(new RegExp(selectorRe + '\\s*\\{([^}]*)\\}'))
+  assert.ok(m, `globals.css içinde ${label} bloğu yok`)
   const vars = {}
-  for (const v of m[3].matchAll(/--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\b/g)) vars[v[1]] = v[2]
-  themes[id] = vars
+  for (const v of m[1].matchAll(/--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\b/g)) vars[v[1]] = v[2]
+  return vars
 }
+const themes = {
+  light: block(':root,\\s*\\[data-theme="light"\\]', ':root (açık)'),
+  dark: block('\\[data-theme="dark"\\]', '[data-theme="dark"]'),
+}
+// Tasarım raporu §3.2 değerleri CSS'te mi? (yanlışlıkla eski palet kalmasın)
+assert.equal(themes.light.bg.toUpperCase(), '#FBFAF7')
+assert.equal(themes.dark.bg.toUpperCase(), '#121614')
 const ids = Object.keys(themes)
-assert.ok(ids.length >= 2, 'tema blokları bulunamadı')
 
 const failures = []
+const notes = []
 let checks = 0
 function need(id, label, ratio, min) {
   checks++
   if (ratio < min) failures.push(`${id}: ${label} = ${ratio.toFixed(2)}:1 (< ${min})`)
 }
 
-// Sohbet ekranının gerçekten kullandığı çiftler (src/components/chat.css)
-const USER_BUBBLE_MIX = 0.14 // color-mix(in srgb, var(--primary) 14%, var(--surface))
+const TEXT = 4.5
+const UI = 3
+const USER_BUBBLE_MIX = 0.14 // chat.css: color-mix(in srgb, var(--primary) 14%, var(--surface))
+const REQUIRED = ['bg', 'surface', 'surface-2', 'input-bg', 'line', 'input-border', 'primary', 'primary-soft', 'on-primary',
+  'text', 'text-2', 'text-3', 'placeholder', 'nav-text', 'amber', 'warn', 'alert', 'magenta', 'electric', 'grade-a', 'grade-b', 'grade-c']
 for (const id of ids) {
-  const t = { ...themes.default, ...themes[id] }
-  for (const key of ['text', 'text-2', 'bg', 'surface', 'primary']) assert.ok(t[key], `${id}: --${key} yok`)
-  need(id, 'kısa uyarı (--text-2 / --bg)', contrast(t['text-2'], t.bg), 4.5)
-  need(id, 'yardımcı metin (--text-2 / --surface)', contrast(t['text-2'], t.surface), 4.5)
-  need(id, 'asistan yanıtı (--text / --bg)', contrast(t.text, t.bg), 4.5)
-  need(id, 'kullanıcı balonu (--text / primary %14 + surface)', contrast(parseHex(t.text), mix(t.primary, t.surface, USER_BUBBLE_MIX)), 4.5)
-  need(id, 'gönder ikonu (--surface / --primary, UI)', contrast(t.surface, t.primary), 3)
+  const t = themes[id]
+  for (const key of REQUIRED) assert.ok(t[key], `${id}: --${key} yok`)
+  const c = (a, b) => contrast(t[a], t[b])
+
+  // Metin çiftleri (≥ 4.5)
+  need(id, 'text / bg', c('text', 'bg'), TEXT)
+  need(id, 'text / surface', c('text', 'surface'), TEXT)
+  need(id, 'text / surface-2', c('text', 'surface-2'), TEXT)
+  need(id, 'text-2 / surface', c('text-2', 'surface'), TEXT)
+  need(id, 'text-2 / bg', c('text-2', 'bg'), TEXT)
+  need(id, 'text-3 / surface', c('text-3', 'surface'), TEXT)
+  need(id, 'text-3 / bg', c('text-3', 'bg'), TEXT)
+  need(id, 'nav-text / surface', c('nav-text', 'surface'), TEXT)
+  need(id, 'primary / surface (bağlantı, çip)', c('primary', 'surface'), TEXT)
+  need(id, 'primary / bg', c('primary', 'bg'), TEXT)
+  // Seçili çip / doz toplamı / seçili seçenek: primary metin, tonsuz zemin (açıkta primary/bg zaten 4.69;
+  // %4 ton bile 4.5 altına iter). --primary-soft yalnız --text taşıyan yumuşak zemindir.
+  notes.push(`${id}: primary / primary-soft = ${c('primary', 'primary-soft').toFixed(2)}:1 — primary-soft üstünde primary metin kullanma`)
+  need(id, 'text / primary-soft', c('text', 'primary-soft'), TEXT)
+  need(id, 'on-primary / primary (buton yazısı)', c('on-primary', 'primary'), TEXT)
+  for (const k of ['amber', 'warn', 'alert', 'magenta', 'electric', 'grade-a', 'grade-b', 'grade-c']) {
+    need(id, `${k} / surface`, c(k, 'surface'), TEXT)
+    need(id, `${k} / bg`, c(k, 'bg'), TEXT)
+  }
+  need(id, 'asistan yanıtı (text / bg)', c('text', 'bg'), TEXT)
+  need(id, 'kullanıcı balonu (text / primary %14 + surface)', contrast(parseHex(t.text), mix(t.primary, t.surface, USER_BUBBLE_MIX)), TEXT)
+
+  // UI bileşenleri / anlamlı grafik (≥ 3)
+  need(id, 'odak halkası (primary / bg, UI)', c('primary', 'bg'), UI)
+  need(id, 'gönder ikonu (surface / primary, UI)', c('surface', 'primary'), UI)
+  need(id, 'ikon (text-3 / surface, UI)', c('text-3', 'surface'), UI)
+  need(id, 'placeholder / input-bg (ipucu, UI)', c('placeholder', 'input-bg'), UI)
+
+  // Bilinçli istisna: --line / --input-border raporda (§3.2) "ayraç" ve "input kenarı" olarak
+  // düşük kontrastlı seçildi; input'lar etiket + yer tutucu ile tanınır. Burada geriye gitmesin diye
+  // alt sınır 1.2, gerçek oran rapora yazılır (ekran görüntüsü kontrolü listesinde).
+  for (const [a, b] of [['line', 'surface'], ['input-border', 'input-bg']]) {
+    checks++
+    const r = c(a, b)
+    if (r < 1.2) failures.push(`${id}: ${a} / ${b} = ${r.toFixed(2)}:1 (< 1.2)`)
+    notes.push(`${id}: ${a} / ${b} = ${r.toFixed(2)}:1 (UI 3:1 altında — bilinçli istisna)`)
+  }
 }
+// Kullanıcının açıkça istediği çift: açık temada beyaz / primary
+need('light', 'beyaz / primary', contrast('#FFFFFF', themes.light.primary), TEXT)
 
 // chat.css gerçekten bu çiftleri kullanıyor mu? (test ile CSS ayrışmasın)
 const chatCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'chat.css'), 'utf8')
@@ -93,4 +140,5 @@ checks += 5
 
 if (failures.length) console.error('Kontrast yetersiz:\n' + failures.join('\n'))
 assert.equal(failures.length, 0, 'kontrast eşikleri sağlanmıyor')
+for (const n of notes) console.log('  not: ' + n)
 console.log(`contrast: ${ids.length} tema, ${checks} kontrol geçti`)

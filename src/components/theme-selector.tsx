@@ -1,24 +1,31 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { THEMES, DEFAULT_THEME } from '@/lib/themes'
+import { THEMES, DEFAULT_THEME, normalizeThemeId, type ThemeId } from '@/lib/themes'
 import './theme-selector.css'
 
 const KEY = 'biotrack.theme.v1'
 
-export function getStoredTheme(): string {
+/** Kayıtlı temayı okur; eski 10 temalık id'leri light/dark'a göçürüp geri yazar. */
+export function getStoredTheme(): ThemeId {
   if (typeof window === 'undefined') return DEFAULT_THEME
-  try { return localStorage.getItem(KEY) || DEFAULT_THEME } catch { return DEFAULT_THEME }
+  try {
+    const raw = localStorage.getItem(KEY)
+    const id = normalizeThemeId(raw)
+    if (raw !== null && raw !== id) localStorage.setItem(KEY, id)
+    return id
+  } catch { return DEFAULT_THEME }
 }
 
-export function applyTheme(id: string) {
+export function applyTheme(value: string) {
+  const id = normalizeThemeId(value)
   document.documentElement.setAttribute('data-theme', id)
   try { localStorage.setItem(KEY, id) } catch { /* yer yoksa sessiz geç */ }
 }
 
-/** Ayarlar sayfasında kullanılan tema seçici — renk önizlemeli kartlar. */
+/** Ayarlar sayfasında kullanılan tema seçici — renk önizlemeli iki kart. */
 export default function ThemeSelector() {
-  const [current, setCurrent] = useState<string>(DEFAULT_THEME)
+  const [current, setCurrent] = useState<ThemeId>(DEFAULT_THEME)
 
   useEffect(() => { setCurrent(getStoredTheme()) }, [])
 
@@ -33,10 +40,12 @@ export default function ThemeSelector() {
           className={`theme-card${t.id === current ? ' is-on' : ''}`}
           onClick={() => { applyTheme(t.id); setCurrent(t.id) }}
         >
-          <span className="theme-swatches" aria-hidden="true">
-            {t.preview.map((c, i) => (
-              <span key={i} className="theme-swatch" style={{ background: c }} />
-            ))}
+          {/* data-theme alt ağaçta o temanın token'larını açar; önizleme gerçek token'ları gösterir */}
+          <span className="theme-swatches" data-theme={t.id} aria-hidden="true">
+            <span className="theme-swatch theme-swatch--bg" />
+            <span className="theme-swatch theme-swatch--surface" />
+            <span className="theme-swatch theme-swatch--primary" />
+            <span className="theme-swatch theme-swatch--text" />
           </span>
           <span className="theme-name">{t.name}</span>
         </button>

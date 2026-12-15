@@ -4,6 +4,7 @@ import { loadWellnessAsync } from './wellness'
 import { readMarksAsync } from './daymarks'
 import { getPreferences } from './preferences'
 import { loadLabReportsAsync } from './labs/store'
+import { DEFAULT_THEME, normalizeThemeId } from './themes'
 
 export interface ExportBundle {
   exportedAt: string
@@ -27,8 +28,8 @@ export async function collectUserData(): Promise<ExportBundle> {
     readMarksAsync(),
     loadLabReportsAsync(),
   ])
-  let theme = 'indigo'
-  try { theme = localStorage.getItem('biotrack.theme.v1') || 'indigo' } catch { /* yok */ }
+  let theme: string = DEFAULT_THEME
+  try { theme = normalizeThemeId(localStorage.getItem('biotrack.theme.v1')) } catch { /* yok */ }
   return {
     exportedAt: new Date().toISOString(),
     app: 'LongevityAI',
