@@ -4,8 +4,8 @@
 export type ThemeId = 'light' | 'dark'
 export interface ThemeDef { id: ThemeId; name: string; mode: 'dark' | 'light'; preview: string[] }
 export const THEMES: ThemeDef[] = [
-  { id: 'light', name: 'Açık', mode: 'light', preview: ['#FBFAF7', '#FFFFFF', '#2E7D71', '#1C211F'] },
-  { id: 'dark', name: 'Koyu', mode: 'dark', preview: ['#121614', '#1A1F1D', '#6FC2B3', '#ECEFEC'] },
+  { id: 'light', name: 'Açık', mode: 'light', preview: ['#F5F2EB', '#FFFFFF', '#2E7D71', '#1C211F'] },
+  { id: 'dark', name: 'Koyu', mode: 'dark', preview: ['#0F1412', '#18201D', '#6FC2B3', '#ECEFEC'] },
 ]
 export const DEFAULT_THEME: ThemeId = 'light'
 

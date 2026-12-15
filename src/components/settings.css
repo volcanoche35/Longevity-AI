@@ -33,7 +33,7 @@
   border-radius: 10px;
   padding: 10px 12px;
 }
-.cz-status { color: var(--primary); background: var(--surface); border: 1px solid var(--line); }
+.cz-status { color: var(--primary-strong); background: var(--surface); border: 1px solid var(--line); }
 .cz-error { color: var(--alert); background: var(--surface); border: 1px solid color-mix(in srgb, var(--alert) 40%, var(--line)); }
 
 /* --- Ortak ayar içeriği ---------------------------------------------- */
@@ -122,7 +122,7 @@
 .settings-link-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .settings-link-title { font-size: 14px; font-weight: 600; }
 .settings-link-detail { font-size: 12px; line-height: 1.5; color: var(--text-3); }
-.settings-link-arrow { color: var(--primary); font-size: 16px; }
+.settings-link-arrow { color: var(--primary-strong); font-size: 16px; }
 
 /* --- /settings tam sayfa --------------------------------------------- */
 .settings-page {
@@ -140,7 +140,7 @@
   font-size: 12px;
   letter-spacing: .2em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--primary-strong);
   font-weight: 600;
 }
 .settings-page-title { margin: 0; font-size: 20px; font-weight: 600; color: var(--text); }
@@ -149,7 +149,7 @@
 .settings-page-link {
   align-self: flex-start;
   font-size: 12px;
-  color: var(--primary);
+  color: var(--primary-strong);
   text-decoration: underline;
   text-underline-offset: 2px;
   padding: 8px 2px;

@@ -137,7 +137,7 @@ export default function DoseEditor({ plan, onChange }: { plan: DosePlan; onChang
               <div key={index}>
                 <div className="flex justify-between items-center mb-1">
                   <span className="text-xs text-[var(--text-3)]">↳ içerik {index + 1}</span>
-                  <button type="button" aria-label={`${index + 1}. içeriği kaldır`} className="text-xs text-[var(--primary)]"
+                  <button type="button" aria-label={`${index + 1}. içeriği kaldır`} className="text-xs text-[var(--primary-strong)]"
                     onClick={() => removePart(index)}>Kaldır</button>
                 </div>
                 <IngredientNameInput
@@ -185,7 +185,7 @@ export function ScheduleEditor({ value, onChange }: { value: string[]; onChange:
         {value.map(t => (
           <span key={t} className="chip inline-flex items-center gap-1">
             {t}
-            <button type="button" aria-label={`${t} saatini kaldır`} className="px-1 text-[var(--primary)]"
+            <button type="button" aria-label={`${t} saatini kaldır`} className="px-1 text-[var(--primary-strong)]"
               onClick={() => onChange(value.filter(x => x !== t))}>×</button>
           </span>
         ))}

@@ -14,7 +14,7 @@
   font-size: 12px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   letter-spacing: 0.2em;
-  color: var(--primary);
+  color: var(--primary-strong);
 }
 .rem-head h1 {
   margin: 8px 0 0;
@@ -311,7 +311,7 @@
 .rem-badge-done {
   border-color: color-mix(in srgb, var(--primary) 40%, var(--line));
   background: transparent;
-  color: var(--primary);
+  color: var(--primary-strong);
 }
 .rem-badge-upcoming { color: var(--text-3); }
 

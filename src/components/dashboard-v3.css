@@ -201,7 +201,7 @@
 }
 
 .mood-title { display: flex; align-items: center; gap: 8px; }
-.mood-title svg { color: var(--primary); }
+.mood-title svg { color: var(--primary-strong); }
 .mood-card .mood-chips { margin-top: 10px; }
 .mood-status { min-height: 0; margin: 8px 0 0; font-size: 12px; color: var(--text-2); }
 .mood-status:empty { display: none; }
@@ -221,7 +221,7 @@
 .dv-link {
   font-size: 14px;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--primary-strong);
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: border-color 160ms ease;
@@ -262,7 +262,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.dv-datalink:hover { color: var(--primary); }
+.dv-datalink:hover { color: var(--primary-strong); }
 
 .dv-alert {
   margin: 0;

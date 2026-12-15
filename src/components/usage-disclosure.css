@@ -15,7 +15,7 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--primary-strong);
 }
 
 .usage-disclosure__lead {
@@ -85,7 +85,7 @@
   border: 1px solid color-mix(in srgb, var(--input-border) 36%, transparent);
   border-radius: 10px;
   background: transparent;
-  color: var(--primary);
+  color: var(--primary-strong);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -114,7 +114,7 @@
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
-.usage-disclosure__sources a:hover { color: var(--primary); }
+.usage-disclosure__sources a:hover { color: var(--primary-strong); }
 .usage-disclosure__sources a:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -140,7 +140,7 @@
   font-size: 12px;
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   letter-spacing: 0.2em;
-  color: var(--primary);
+  color: var(--primary-strong);
 }
 .info-head h1 {
   margin: 8px 0 0;
@@ -191,7 +191,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--primary);
+  color: var(--primary-strong);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -227,7 +227,7 @@
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
-.info-sources a:hover { color: var(--primary); }
+.info-sources a:hover { color: var(--primary-strong); }
 .info-sources a:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;

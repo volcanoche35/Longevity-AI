@@ -54,7 +54,45 @@ forbid('css/background-clip-text', cssFiles, /background-clip\s*:\s*text/i)
 forbid('css/backdrop-filter', cssFiles, /backdrop-filter/i)
 forbid('css/drop-shadow', cssFiles, /drop-shadow/i)
 forbid('css/infinite', cssFiles, /\binfinite\b/i)
-forbid('css/gradient', cssFiles, /(linear|radial|conic)-gradient/i)
+forbid('css/conic-gradient', cssFiles, /conic-gradient/i)
+// v3: linear/radial degrade yalnız tüm renk durakları token ise serbest (sabit renkli degrade yasak).
+// Durak = var(--x) | transparent | color-mix(in srgb, var(--x) N%, var(--y)|transparent), ardından isteğe bağlı konum(lar).
+{
+  const TOKEN_COLOR = String.raw`(?:var\(--[a-z0-9-]+\)|transparent|color-mix\(in srgb,\s*var\(--[a-z0-9-]+\)\s+\d+%,\s*(?:var\(--[a-z0-9-]+\)|transparent)\))`
+  const STOP = new RegExp(`^${TOKEN_COLOR}(?:\\s+-?\\d+(?:\\.\\d+)?(?:%|px))*$`)
+  const DIRECTION = /^(?:-?\d+(?:\.\d+)?deg|to(?:\s+(?:top|bottom|left|right)){1,2}|(?:circle|ellipse)?(?:\s*(?:closest|farthest)-(?:side|corner))?(?:\s*at\s+[a-z0-9%.\s-]+)?)$/
+  /** gradient( ... ) argümanlarını parantez dengesiyle ayırır. */
+  const gradientArgs = (line) => {
+    const out = []
+    for (const m of line.matchAll(/(?:linear|radial)-gradient\(/gi)) {
+      let depth = 1
+      let i = m.index + m[0].length
+      let cur = ''
+      const parts = []
+      for (; i < line.length && depth > 0; i++) {
+        const ch = line[i]
+        if (ch === '(') depth++
+        if (ch === ')') depth--
+        if (depth === 0) break
+        if (ch === ',' && depth === 1) { parts.push(cur.trim()); cur = '' } else cur += ch
+      }
+      parts.push(cur.trim())
+      out.push(depth === 0 ? parts : null)
+    }
+    return out
+  }
+  for (const { file, text } of cssFiles) {
+    text.split('\n').forEach((line, i) => {
+      for (const parts of gradientArgs(line)) {
+        checks++
+        if (!parts) { failures.push(`[css/gradient tek satırda kapanmalı] ${rel(file)}:${i + 1}`); continue }
+        const stops = DIRECTION.test(parts[0]) && !STOP.test(parts[0]) ? parts.slice(1) : parts
+        const bad = stops.filter(stop => !STOP.test(stop))
+        if (stops.length < 2 || bad.length) failures.push(`[css/gradient sabit renk] ${rel(file)}:${i + 1}  ${bad.join(' | ') || line.trim().slice(0, 90)}`)
+      }
+    })
+  }
+}
 forbid('css/blur', cssFiles, /blur\(/i)
 forbid('css/text-shadow', cssFiles, /text-shadow/i)
 // Parıltı = ofsetsiz bulanık gölge ("0 0 8px renk"). Odak halkası ("0 0 0 3px") serbest.
@@ -105,9 +143,12 @@ forbid('mood-glow/css', cssFiles, /\.mood-glow|mg-aura|mg-breathe/)
 }
 
 // ── Task 6: 12px taban, yazı ölçeği, yarıçap ölçeği ───────────────────
-// Ölçek: caption 12 · small 14 · body 16 · title 17 · h2 20 · h1 24 · display 30 (· 36 masaüstü display)
-const FONT_PX = new Set([12, 14, 16, 17, 20, 24, 30, 36])
-const RADIUS_OK = new Set(['0', '6px', '10px', '14px', '999px', 'var(--r-md)', 'var(--r-lg)', 'inherit'])
+// Ölçek: caption 12 · meta 13 · small 14 · row 15 · body 16 · title 17 · ring 18 · h2 20 · h1 24 · display 30 (· 36)
+// v3 (brif 2026-12-15): satır saati 13, satır adı 15, halka sayacı 18 eklendi; 12px taban aynen.
+const FONT_PX = new Set([12, 13, 14, 15, 16, 17, 18, 20, 24, 30, 36])
+// v3 yarıçap kümesi: {0, 6, 10, 12, 14, 18, 20, 22, 999}
+const RADIUS_OK = new Set(['0', '6px', '10px', '12px', '14px', '18px', '20px', '22px', '999px',
+  'var(--r-md)', 'var(--r-lg)', 'var(--r-card)', 'var(--r-ctl)', 'var(--r-chip)', 'inherit'])
 {
   const declRe = (prop) => new RegExp(`(?:^|[;{\\s])${prop}\\s*:\\s*([^;}]+)`, 'gi')
   for (const { file, text } of cssFiles) {
@@ -146,6 +187,10 @@ const RADIUS_OK = new Set(['0', '6px', '10px', '14px', '999px', 'var(--r-md)', '
   checks += 2
   if (!/--r-lg\s*:\s*14px/.test(globals)) failures.push('[radius token] --r-lg 14px olmalı')
   if (!/--r-md\s*:\s*10px/.test(globals)) failures.push('[radius token] --r-md 10px olmalı')
+  checks += 3
+  if (!/--r-card\s*:\s*20px/.test(globals)) failures.push('[radius token] --r-card 20px olmalı')
+  if (!/--r-ctl\s*:\s*12px/.test(globals)) failures.push('[radius token] --r-ctl 12px olmalı')
+  if (!/--r-chip\s*:\s*999px/.test(globals)) failures.push('[radius token] --r-chip 999px olmalı')
 }
 
 // ── Task 7: hitap her yerde "sen" (arayüz metinleri) ───────────────────
@@ -205,9 +250,31 @@ const RADIUS_OK = new Set(['0', '6px', '10px', '14px', '999px', 'var(--r-md)', '
   forbid('color/tsx-tw-palette', code, /\b(?:text|bg|border|ring|placeholder|accent|from|via|to|fill|stroke|outline|divide)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/)
   forbid('color/tsx-tw-shadow', code, /(?<![-\w])shadow-(?:sm|md|lg|xl|2xl|inner)\b/)
 
-  // Gölge süs değildir: yalnız odak halkası (0 0 0 Npx), none, ya da --shadow-pop / --shadow-sheet
-  forbid('card/box-shadow', compCss, /box-shadow\s*:(?!\s*(?:none\b|var\(--shadow-(?:pop|sheet)\)|(?:inset\s+)?0\s+0\s+0\s))/i)
-  forbid('card/tsx-box-shadow', code, /boxShadow\s*:(?!\s*['"]var\(--shadow-(?:pop|sheet)\)['"])/)
+  // v3: gölge yalnız token'dan (none | var(--shadow-*)), ya da renksiz-ofsetsiz odak/seçim halkası (0 0 0 Npx).
+  // Sabit renkli gölge zaten hex/rgb yasağına takılır; burada keyfi ofset/bulanıklık da yasak.
+  const SHADOW_LAYER = /^(?:none|var\(--shadow-[a-z]+\)|(?:inset\s+)?0\s+0\s+0\s+\d+(?:\.\d+)?px\s+\S.*)$/i
+  const topLevelSplit = (value) => {
+    const parts = []
+    let depth = 0
+    let cur = ''
+    for (const ch of value) {
+      if (ch === '(') depth++
+      if (ch === ')') depth--
+      if (ch === ',' && depth === 0) { parts.push(cur.trim()); cur = '' } else cur += ch
+    }
+    parts.push(cur.trim())
+    return parts
+  }
+  for (const { file, text } of [...compCss, { file: GLOBALS, text: stripCssComments(fs.readFileSync(GLOBALS, 'utf8')) }]) {
+    text.split('\n').forEach((line, i) => {
+      for (const m of line.matchAll(/(?:^|[;{\s])box-shadow\s*:\s*([^;}]+)/gi)) {
+        checks++
+        const bad = topLevelSplit(m[1].replace(/\s*!important\s*$/, '').trim()).filter(layer => !SHADOW_LAYER.test(layer))
+        if (bad.length) failures.push(`[card/box-shadow] ${rel(file)}:${i + 1}  ${bad.join(' | ').slice(0, 100)}`)
+      }
+    })
+  }
+  forbid('card/tsx-box-shadow', code, /boxShadow\s*:(?!\s*['"]var\(--shadow-[a-z]+\)['"])/)
 
   // IBM Plex yalnız 400/500/600 yüklenir; 700+ sahte kalın üretir
   forbid('font/weight', cssFiles, /font-weight\s*:\s*(?:[7-9]00|650|bold|bolder)\b/i)
@@ -216,14 +283,20 @@ const RADIUS_OK = new Set(['0', '6px', '10px', '14px', '999px', 'var(--r-md)', '
 
   // Kart ve input dili (globals.css)
   const g = stripCssComments(fs.readFileSync(GLOBALS, 'utf8'))
-  checks += 3
+  checks += 5
   const card = g.match(/\.glass-card,\.glass-strong\s*\{([^}]*)\}/)
   if (!card || !/background:var\(--surface\)/.test(card[1]) || !/border:1px solid var\(--line\)/.test(card[1]) ||
-      !/border-radius:14px/.test(card[1]) || !/box-shadow:none/.test(card[1])) failures.push('[card] .glass-card/.glass-strong = surface + 1px line + 14px + gölgesiz olmalı')
+      !/border-radius:var\(--r-card\)/.test(card[1]) || !/box-shadow:var\(--shadow-card\)/.test(card[1])) failures.push('[card] .glass-card/.glass-strong = surface + 1px line + var(--r-card) + var(--shadow-card) olmalı')
   const input = g.match(/\.dose-input\s*\{([^}]*)\}/)
   if (!input || !/background:var\(--input-bg\)/.test(input[1]) || !/border:1px solid var\(--input-border\)/.test(input[1]) ||
-      !/border-radius:10px/.test(input[1])) failures.push('[input] .dose-input = input-bg + 1px input-border + 10px olmalı')
-  if (!/@theme\s*\{[^}]*--radius-xl:\s*14px/.test(g)) failures.push('[radius] @theme ile Tailwind --radius-* 6/10/14 ölçeğine indirilmeli')
+      !/border-radius:var\(--r-ctl\)/.test(input[1]) || !/min-height:48px/.test(input[1])) failures.push('[input] .dose-input = input-bg + 1px input-border + var(--r-ctl) + 48px olmalı')
+  if (!/\.dose-input:focus-visible\s*\{[^}]*0 0 0 3px color-mix\(in srgb, var\(--primary\) 25%, transparent\)/.test(g)) failures.push('[input] odak halkası 3px color-mix(primary 25%) olmalı')
+  if (!/@theme\s*\{[^}]*--radius-xl:\s*14px[^}]*--radius-2xl:\s*20px[^}]*--radius-3xl:\s*22px/.test(g)) failures.push('[radius] @theme Tailwind --radius-* v3 ölçeğine (xl 14 · 2xl 20 · 3xl 22) hizalanmalı')
+  // Gölge token'ları iki temada da tanımlı
+  for (const name of ['shadow-card', 'shadow-float', 'shadow-btn']) {
+    checks++
+    if ((g.match(new RegExp(`--${name}\\s*:`, 'g')) || []).length < 2) failures.push(`[shadow token] --${name} açık + koyu temada tanımlı olmalı`)
+  }
 
   // dashboard-v3.css: "daha insani arayüz" override bloğu ve koyu tema kalıntısı yok
   const dv = fs.readFileSync(path.join(SRC, 'components', 'dashboard-v3.css'), 'utf8')

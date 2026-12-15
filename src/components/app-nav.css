@@ -73,7 +73,7 @@ html:has(.appbar) {
 }
 .avatar-circle .nav-icon { width: 18px; height: 18px; }
 .avatar-btn:hover .avatar-circle,
-.avatar-btn[aria-expanded='true'] .avatar-circle { border-color: var(--primary); color: var(--primary); }
+.avatar-btn[aria-expanded='true'] .avatar-circle { border-color: var(--primary); color: var(--primary-strong); }
 .avatar-menu {
   position: absolute;
   top: calc(100% + 6px);
@@ -103,8 +103,8 @@ html:has(.appbar) {
 }
 .avatar-item .nav-icon { width: 20px; height: 20px; color: var(--text-2); }
 .avatar-item:hover, .avatar-item:focus-visible { background: var(--overlay); outline: none; }
-.avatar-item[aria-current='page'] { color: var(--primary); font-weight: 600; }
-.avatar-item[aria-current='page'] .nav-icon { color: var(--primary); }
+.avatar-item[aria-current='page'] { color: var(--primary-strong); font-weight: 600; }
+.avatar-item[aria-current='page'] .nav-icon { color: var(--primary-strong); }
 .avatar-sep { height: 1px; margin: 6px 4px; background: var(--line); }
 
 /* ── mobil alt bar (4 sekme) ────────────────────────────────────── */
@@ -153,7 +153,7 @@ html:has(.appbar) {
 }
 @media (hover: hover) { .app-nav-link:hover { color: var(--text); } }
 .app-nav-link:active .nav-icon { transform: scale(.92); }
-.app-nav-link[aria-current='page'] { font-weight: 600; color: var(--primary); }
+.app-nav-link[aria-current='page'] { font-weight: 600; color: var(--primary-strong); }
 .app-nav-link[aria-current='page']::after { opacity: 1; }
 
 /* ── masaüstü yan menü ──────────────────────────────────────────── */
@@ -179,8 +179,8 @@ html:has(.appbar) {
 }
 .side-link .nav-icon { width: 20px; height: 20px; color: var(--text-2); }
 .side-link:hover { background: var(--overlay); }
-.side-link[aria-current='page'] { color: var(--primary); font-weight: 600; }
-.side-link[aria-current='page'] .nav-icon { color: var(--primary); }
+.side-link[aria-current='page'] { color: var(--primary-strong); font-weight: 600; }
+.side-link[aria-current='page'] .nav-icon { color: var(--primary-strong); }
 .side-link[aria-current='page']::before {
   content: '';
   position: absolute;

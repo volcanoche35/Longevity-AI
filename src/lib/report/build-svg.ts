@@ -69,13 +69,13 @@ const C = {
   muted: '#3F4744', // --text-2
   faint: '#646D69', // --text-3
   accent: '#2E7D71', // --primary
-  accentSoft: '#EAF3F1', // --primary-soft
-  line: '#E4E0D6', // --line
-  headerBg: '#F3F1EB', // --bg-2
-  planned: '#CFC9BC', // --input-border
+  accentSoft: '#DFF1ED', // --primary-soft
+  line: '#E7E1D6', // --line
+  headerBg: '#ECE7DC', // --bg-2
+  planned: '#D2CABB', // --line-strong
   warn: '#8A5A00', // --warn
   warnBg: '#FFF4DC', // rapor §3.2 --warn-bg
-  warnBorder: '#CFC9BC', // --input-border
+  warnBorder: '#D2CABB', // --line-strong
 }
 
 const MONTHS_TR = [

@@ -166,7 +166,7 @@ export default function SupplementsPage() {
           </button>
           <button onClick={toggleForm}
             className="w-11 h-11 rounded-full grid place-items-center text-xl transition-colors"
-            style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--primary)' }}>
+            style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--primary-strong)' }}>
             {showForm ? '×' : '+'}
           </button>
         </div>
@@ -230,7 +230,7 @@ export default function SupplementsPage() {
               <input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Kendi notun" className="dose-input" />
             </label>
           </div>
-          {error && <p role="alert" className="text-sm text-[var(--primary)]">{error}</p>}
+          {error && <p role="alert" className="text-sm text-[var(--primary-strong)]">{error}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={() => setShowForm(false)}
               className="flex-1 py-3 text-sm text-[var(--text-3)] hover:text-[var(--text)] transition-colors">İptal</button>
@@ -270,11 +270,11 @@ export default function SupplementsPage() {
           ) : (
             <button type="button" onClick={runVerify} disabled={extLoading}
               className="w-full py-3 rounded-xl text-sm font-semibold transition-colors"
-              style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--primary)' }}>
+              style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--primary-strong)' }}>
               {extLoading ? 'Doğrulanıyor…' : 'Yapay zekâ ile doğrula'}
             </button>
           )}
-          {extError && <p role="alert" className="text-sm text-[var(--primary)]">{extError}</p>}
+          {extError && <p role="alert" className="text-sm text-[var(--primary-strong)]">{extError}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={() => setShowExternal(false)} className="flex-1 py-3 text-sm text-[var(--text-3)] hover:text-[var(--text)] transition-colors">İptal</button>
             {extResult && (
@@ -308,7 +308,7 @@ export default function SupplementsPage() {
                   <InteractionNotes name={s.name} />
                 </div>
                 <button onClick={() => deleteSupplement(s.id)} aria-label={`${s.name} çıkar`}
-                  className="text-[var(--text-3)] hover:text-[var(--primary)] transition-colors px-2"><Icon name="close" size={20} /></button>
+                  className="text-[var(--text-3)] hover:text-[var(--primary-strong)] transition-colors px-2"><Icon name="close" size={20} /></button>
               </div>
             ))}
           </div>

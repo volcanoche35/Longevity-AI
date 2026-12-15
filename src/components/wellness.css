@@ -252,7 +252,7 @@
   font-size: 12px;
   line-height: 1.6;
 }
-.wl-status { margin: 0; font-size: 12px; color: var(--primary); }
+.wl-status { margin: 0; font-size: 12px; color: var(--primary-strong); }
 
 /* ── kapsam düğmeleri ──────────────────────────────────────────── */
 .wl-switch { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
