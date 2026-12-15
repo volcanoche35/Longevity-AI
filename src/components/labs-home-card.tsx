@@ -6,6 +6,7 @@
  * Veri yokken büyük boş kart yerine tek satırlık bağlantı; yüklenirken hiçbir şey.
  */
 import Link from 'next/link'
+import { FlaskConical } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getAnalyte } from '@/lib/labs/catalog'
 import { INTERPRETATION_LABEL } from '@/lib/labs/interpret'
@@ -60,15 +61,18 @@ export default function LabsHomeCard() {
 
   return (
     <section className="dv-card lh-card" aria-labelledby="lh-title">
-      <div>
-        <h2 id="lh-title" className="dv-card-title">Tahlillerim</h2>
-        {summary && (
-          <p className="lh-meta">
-            Son tahlil {formatDay(summary.takenOn)} · {summary.total} sonuç
-            {summary.critical > 0 && <> · <b>{summary.critical} kritik işaret</b></>}
-            {summary.outside > 0 && <> · {summary.outside} aralık dışı</>}
-          </p>
-        )}
+      <div className="dv-card-head">
+        <span className="icon-badge" data-tone="midday" aria-hidden="true"><FlaskConical size={20} strokeWidth={1.75} /></span>
+        <div className="dv-card-heading">
+          <h2 id="lh-title" className="dv-card-title">Tahlillerim</h2>
+          {summary && (
+            <p className="lh-meta">
+              Son tahlil {formatDay(summary.takenOn)} · {summary.total} sonuç
+              {summary.critical > 0 && <> · <b>{summary.critical} kritik işaret</b></>}
+              {summary.outside > 0 && <> · {summary.outside} aralık dışı</>}
+            </p>
+          )}
+        </div>
       </div>
 
       {failed ? (

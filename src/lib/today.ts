@@ -47,6 +47,55 @@ export function rowTime(row: TodayRow): string | null {
   return normalizeSchedule(row.schedule)[0] ?? null
 }
 
+/* ── Katlanabilir saat grupları ───────────────────────────────────────
+   Durum localStorage'da { "Sabah": true } biçiminde: true = kapalı. Anahtar yoksa
+   grup AÇIKTIR (varsayılan). Bozuk/yabancı içerik sessizce boş haritaya düşer. */
+
+export const COLLAPSED_STORAGE_KEY = 'biotrack.today.collapsed.v1'
+
+export type CollapsedMap = Readonly<Record<string, true>>
+
+const EMPTY_COLLAPSED: CollapsedMap = Object.freeze({})
+
+/** JSON → { grup: true }. Yalnız boş olmayan string anahtar + `true` değer kabul edilir. */
+export function readCollapsed(json: string | null | undefined): CollapsedMap {
+  if (!json) return EMPTY_COLLAPSED
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    return EMPTY_COLLAPSED
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return EMPTY_COLLAPSED
+  const out: Record<string, true> = {}
+  for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+    if (key.trim() && value === true) out[key] = true
+  }
+  return Object.keys(out).length ? out : EMPTY_COLLAPSED
+}
+
+/** Grubu çevirir; yeni harita döner (girdi değişmez). Açılan grup haritadan silinir. */
+export function toggleCollapsed(map: CollapsedMap, name: string): CollapsedMap {
+  if (map[name]) {
+    const next: Record<string, true> = { ...map }
+    delete next[name]
+    return next
+  }
+  return { ...map, [name]: true }
+}
+
+export function isCollapsed(map: CollapsedMap, name: string): boolean {
+  return map[name] === true
+}
+
+/** Saate göre selam: 05–11 Günaydın · 12–17 İyi günler · 18–04 İyi akşamlar. Ad yoksa yalnız selam. */
+export function greeting(hour: number, name?: string | null): string {
+  const h = ((Math.floor(hour) % 24) + 24) % 24
+  const word = h >= 5 && h < 12 ? 'Günaydın' : h >= 12 && h < 18 ? 'İyi günler' : 'İyi akşamlar'
+  const first = (name ?? '').trim().split(/\s+/)[0]
+  return first ? `${word}, ${first}` : word
+}
+
 /** "Salı, 16 Aralık" */
 export function formatToday(date: Date): string {
   const weekday = date.toLocaleDateString('tr-TR', { weekday: 'long' })

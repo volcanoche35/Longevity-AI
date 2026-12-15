@@ -1,15 +1,16 @@
 /* ═══════════════════════════════════════════════════════════════════
-   Longevity · Navigasyon: mobil üst bar + avatar menüsü + 4 sekmeli alt bar,
-   masaüstü (≥1024px) 240px yan menü, sayfa alanı.
-   Renkler yalnız tema değişkenlerinden; tek vurgu rengi var(--primary).
-   Etkin öğe: renkli zemin yok → 2px çizgi + var(--primary) metin/ikon.
+   Longevity · Navigasyon (v3): yapışkan mobil üst bar + avatar menüsü, yüzen hap
+   biçimli 4 sekmeli alt bar, masaüstü (≥1024px) 248px yan menü, sayfa alanı.
+   Renkler yalnız tema değişkenlerinden. Etkin öğe: --primary-soft zemin +
+   --primary-strong metin (+ yan menüde solda 3px --primary çubuk).
    ═══════════════════════════════════════════════════════════════════ */
 
 :root {
-  --appbar-h: calc(56px + env(safe-area-inset-top, 0px));
-  --tabbar-h: calc(56px + env(safe-area-inset-bottom, 0px));
-  --sidenav-w: 240px;
-  --nav-ease: cubic-bezier(.2, .8, .2, 1);
+  --appbar-h: calc(60px + env(safe-area-inset-top, 0px));
+  /* Yüzen bar: 64px yükseklik + 10px alt boşluk + güvenli alan; içerik bunun altında kalmasın */
+  --tabbar-h: calc(64px + 10px + 12px + env(safe-area-inset-bottom, 0px));
+  --sidenav-w: 248px;
+  --nav-ease: var(--ease);
 }
 /* Klavye odağı ve sayfa içi bağlantılar sabit barların altında kalmasın. */
 html:has(.appbar) {
@@ -18,8 +19,22 @@ html:has(.appbar) {
 }
 
 .nav-icon { flex: none; width: 22px; height: 22px; stroke-width: 1.5; }
-.nav-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; color: var(--text); }
-.nav-brand .brand-mark { color: var(--primary); }
+.nav-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.nav-brand-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+}
+.nav-brand .brand-mark { color: var(--primary-strong); }
+.nav-brand--side { gap: 12px; }
+.nav-brand--side .nav-brand-tile { width: 36px; height: 36px; border-radius: 12px; }
+.nav-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.nav-brand--side .nav-brand-name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.nav-brand-sub { margin-top: 2px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--text-3); }
 
 /* ── mobil üst bar ──────────────────────────────────────────────── */
 .appbar {
@@ -28,11 +43,11 @@ html:has(.appbar) {
   z-index: 50;
   height: var(--appbar-h);
   padding-top: env(safe-area-inset-top, 0px);
-  border-bottom: 1px solid transparent;
-  background: var(--bg);
-  transition: border-color .18s ease;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  transition: box-shadow .2s var(--ease);
 }
-.appbar[data-scrolled] { border-bottom-color: var(--line); }
+.appbar[data-scrolled] { box-shadow: var(--shadow-card); }
 .appbar-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
@@ -43,7 +58,7 @@ html:has(.appbar) {
   padding: 0 8px 0 16px;
 }
 .appbar-title { display: grid; justify-items: start; align-items: center; margin: 0; overflow: hidden; }
-.appbar-title > span { grid-area: 1 / 1; max-width: 100%; transition: opacity .18s ease, transform .24s var(--nav-ease); }
+.appbar-title > span { grid-area: 1 / 1; max-width: 100%; transition: opacity .18s var(--ease), transform .24s var(--ease); }
 .appbar-section { font-size: 16px; font-weight: 600; color: var(--text); opacity: 0; transform: translateY(10px); }
 .appbar[data-scrolled] .appbar-brand { opacity: 0; transform: translateY(-10px); }
 .appbar[data-scrolled] .appbar-section { opacity: 1; transform: none; }
@@ -64,19 +79,24 @@ html:has(.appbar) {
 .avatar-circle {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--line);
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--surface);
-  transition: border-color .18s ease, color .18s ease;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  transition: border-color .18s var(--ease), transform .18s var(--ease);
 }
 .avatar-circle .nav-icon { width: 18px; height: 18px; }
+.avatar-btn:active .avatar-circle { transform: scale(.94); }
 .avatar-btn:hover .avatar-circle,
-.avatar-btn[aria-expanded='true'] .avatar-circle { border-color: var(--primary); color: var(--primary); }
+.avatar-btn[aria-expanded='true'] .avatar-circle { border-color: var(--primary); }
 .avatar-menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
   z-index: 60;
   width: min(264px, calc(100vw - 16px));
@@ -84,18 +104,20 @@ html:has(.appbar) {
   padding: 6px;
   overflow-y: auto;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--surface);
-  box-shadow: var(--shadow-pop);
+  box-shadow: var(--shadow-float);
+  animation: menu-in .18s var(--ease);
 }
 .avatar-menu[hidden] { display: none; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
 .avatar-item {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 500;
   color: var(--text);
@@ -103,22 +125,27 @@ html:has(.appbar) {
 }
 .avatar-item .nav-icon { width: 20px; height: 20px; color: var(--text-2); }
 .avatar-item:hover, .avatar-item:focus-visible { background: var(--overlay); outline: none; }
-.avatar-item[aria-current='page'] { color: var(--primary); font-weight: 600; }
-.avatar-item[aria-current='page'] .nav-icon { color: var(--primary); }
+.avatar-item[aria-current='page'] { background: var(--primary-soft); color: var(--primary-strong); font-weight: 600; }
+.avatar-item[aria-current='page'] .nav-icon { color: var(--primary-strong); }
 .avatar-sep { height: 1px; margin: 6px 4px; background: var(--line); }
 
-/* ── mobil alt bar (4 sekme) ────────────────────────────────────── */
+/* ── mobil alt bar: yüzen hap (4 sekme) ──────────────────────────── */
 .app-nav {
   position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
   z-index: 50;
   display: flex;
-  height: var(--tabbar-h);
-  padding: 0 4px env(safe-area-inset-bottom, 0px);
-  border-top: 1px solid var(--line);
-  background: var(--bg);
+  align-items: center;
+  height: 64px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
 }
 .app-nav-link {
   position: relative;
@@ -130,64 +157,64 @@ html:has(.appbar) {
   gap: 2px;
   min-width: 0;
   height: 56px;
+  border-radius: 18px;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
   color: var(--nav-text);
   text-decoration: none;
-  transition: color .18s ease;
+  transition: color .18s var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
-.app-nav-link > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: 4px;
-  left: 50%;
-  width: 24px;
-  height: 2px;
-  background: var(--primary);
-  opacity: 0;
-  transform: translateX(-50%);
-  transition: opacity .18s ease;
+.app-nav-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  transition: background .2s var(--ease), transform .2s var(--ease);
 }
+.app-nav-icon .nav-icon { width: 20px; height: 20px; }
+.app-nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) { .app-nav-link:hover { color: var(--text); } }
-.app-nav-link:active .nav-icon { transform: scale(.92); }
-.app-nav-link[aria-current='page'] { font-weight: 600; color: var(--primary); }
-.app-nav-link[aria-current='page']::after { opacity: 1; }
+.app-nav-link:active .app-nav-icon { transform: scale(.92); }
+.app-nav-link[aria-current='page'] { font-weight: 600; color: var(--primary-strong); }
+.app-nav-link[aria-current='page'] .app-nav-icon { background: var(--primary-soft); }
 
 /* ── masaüstü yan menü ──────────────────────────────────────────── */
 .sidenav { display: none; }
 .sidenav ul { margin: 0; padding: 0; list-style: none; }
-.sidenav-brand { display: flex; flex: none; align-items: center; height: 64px; padding: 0 20px; text-decoration: none; }
+.sidenav-brand { display: flex; flex: none; align-items: center; height: 76px; padding: 0 20px; text-decoration: none; }
 .sidenav-nav { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .sidenav-scroll { flex: 1; min-height: 0; padding: 0 12px 12px; overflow-y: auto; overscroll-behavior: contain; }
-.side-group { margin: 0; padding: 16px 8px 6px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.side-group { margin: 0; padding: 18px 12px 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .side-link {
   position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 40px;
-  padding: 0 8px 0 12px;
-  border-radius: 6px;
+  min-height: 44px;
+  margin: 1px 0;
+  padding: 0 10px 0 14px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 500;
   color: var(--text);
   text-decoration: none;
-  transition: background .18s ease, color .18s ease;
+  transition: background .18s var(--ease), color .18s var(--ease);
 }
 .side-link .nav-icon { width: 20px; height: 20px; color: var(--text-2); }
 .side-link:hover { background: var(--overlay); }
-.side-link[aria-current='page'] { color: var(--primary); font-weight: 600; }
-.side-link[aria-current='page'] .nav-icon { color: var(--primary); }
+.side-link[aria-current='page'] { background: var(--primary-soft); color: var(--primary-strong); font-weight: 600; }
+.side-link[aria-current='page'] .nav-icon { color: var(--primary-strong); }
 .side-link[aria-current='page']::before {
   content: '';
   position: absolute;
-  top: 8px;
-  bottom: 8px;
+  top: 10px;
+  bottom: 10px;
   left: 0;
-  width: 2px;
+  width: 3px;
+  border-radius: 999px;
   background: var(--primary);
 }
 .sidenav-nav .sidenav-account { flex: none; padding: 8px 12px 12px; border-top: 1px solid var(--line); }
@@ -220,7 +247,7 @@ html:has(.appbar) {
     flex-direction: column;
     width: var(--sidenav-w);
     border-right: 1px solid var(--line);
-    background: var(--bg);
+    background: var(--surface);
   }
   .app-frame--nav { padding-left: var(--sidenav-w); }
   .app-view { padding-bottom: 32px; }

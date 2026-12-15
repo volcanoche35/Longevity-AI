@@ -32,12 +32,6 @@ function contrast(a, b) {
   const [hi, lo] = la > lb ? [la, lb] : [lb, la]
   return (hi + 0.05) / (lo + 0.05)
 }
-/** CSS color-mix(in srgb, a p%, b) */
-function mix(a, b, p) {
-  const A = parseHex(a)
-  const B = parseHex(b)
-  return A.map((v, i) => Math.round(v * p + B[i] * (1 - p)))
-}
 
 // Bilinen değerler: formül doğru mu?
 assert.ok(Math.abs(contrast('#000000', '#ffffff') - 21) < 0.01)
@@ -59,8 +53,8 @@ const themes = {
   dark: block('\\[data-theme="dark"\\]', '[data-theme="dark"]'),
 }
 // Tasarım raporu §3.2 değerleri CSS'te mi? (yanlışlıkla eski palet kalmasın)
-assert.equal(themes.light.bg.toUpperCase(), '#FBFAF7')
-assert.equal(themes.dark.bg.toUpperCase(), '#121614')
+assert.equal(themes.light.bg.toUpperCase(), '#F5F2EB')
+assert.equal(themes.dark.bg.toUpperCase(), '#0F1412')
 const ids = Object.keys(themes)
 
 const failures = []
@@ -73,8 +67,9 @@ function need(id, label, ratio, min) {
 
 const TEXT = 4.5
 const UI = 3
-const USER_BUBBLE_MIX = 0.14 // chat.css: color-mix(in srgb, var(--primary) 14%, var(--surface))
-const REQUIRED = ['bg', 'surface', 'surface-2', 'input-bg', 'line', 'input-border', 'primary', 'primary-soft', 'on-primary',
+const REQUIRED = ['bg', 'surface', 'surface-2', 'input-bg', 'line', 'line-strong', 'input-border', 'primary', 'primary-strong', 'primary-soft', 'on-primary',
+  't-morning', 't-morning-soft', 't-midday', 't-midday-soft', 't-evening', 't-evening-soft', 't-night', 't-night-soft', 't-other', 't-other-soft',
+  'alert-soft', 'warn-soft', 'info-soft',
   'text', 'text-2', 'text-3', 'placeholder', 'nav-text', 'amber', 'warn', 'alert', 'magenta', 'electric', 'grade-a', 'grade-b', 'grade-c']
 for (const id of ids) {
   const t = themes[id]
@@ -91,7 +86,25 @@ for (const id of ids) {
   need(id, 'text-3 / bg', c('text-3', 'bg'), TEXT)
   need(id, 'nav-text / surface', c('nav-text', 'surface'), TEXT)
   need(id, 'primary / surface (bağlantı, çip)', c('primary', 'surface'), TEXT)
-  need(id, 'primary / bg', c('primary', 'bg'), TEXT)
+  need(id, 'primary / surface-2 (işaretli satır)', c('primary', 'surface-2'), TEXT)
+  // v3: zemin (--bg) üstündeki bağlantı metni --primary-strong'dur; --primary zeminde yalnız grafik/UI.
+  need(id, 'primary-strong / bg (zemin üstü bağlantı)', c('primary-strong', 'bg'), TEXT)
+  need(id, 'primary-strong / surface', c('primary-strong', 'surface'), TEXT)
+  need(id, 'primary-strong / primary-soft (aktif sekme, seçili çip)', c('primary-strong', 'primary-soft'), TEXT)
+  need(id, 'text / surface-2', c('text', 'surface-2'), TEXT)
+  need(id, 'text-2 / surface-2 (işaretli satır adı)', c('text-2', 'surface-2'), TEXT)
+  need(id, 'text-3 / surface-2', c('text-3', 'surface-2'), TEXT)
+  // Renk kodlu saat dilimleri + anlam tonları: ton metni kendi yumuşak zemininde ve kartta
+  for (const tone of ['morning', 'midday', 'evening', 'night', 'other']) {
+    need(id, `t-${tone} / t-${tone}-soft`, c(`t-${tone}`, `t-${tone}-soft`), TEXT)
+    need(id, `t-${tone} / surface`, c(`t-${tone}`, 'surface'), TEXT)
+    need(id, `text / t-${tone}-soft`, c('text', `t-${tone}-soft`), TEXT)
+  }
+  need(id, 'alert / alert-soft', c('alert', 'alert-soft'), TEXT)
+  need(id, 'warn / warn-soft', c('warn', 'warn-soft'), TEXT)
+  need(id, 'electric / info-soft', c('electric', 'info-soft'), TEXT)
+  need(id, 'text / alert-soft', c('text', 'alert-soft'), TEXT)
+  need(id, 'text / warn-soft', c('text', 'warn-soft'), TEXT)
   // Seçili çip / doz toplamı / seçili seçenek: primary metin, tonsuz zemin (açıkta primary/bg zaten 4.69;
   // %4 ton bile 4.5 altına iter). --primary-soft yalnız --text taşıyan yumuşak zemindir.
   notes.push(`${id}: primary / primary-soft = ${c('primary', 'primary-soft').toFixed(2)}:1 — primary-soft üstünde primary metin kullanma`)
@@ -103,18 +116,21 @@ for (const id of ids) {
     need(id, `${k} / bg`, c(k, 'bg'), TEXT)
   }
   need(id, 'asistan yanıtı (text / bg)', c('text', 'bg'), TEXT)
-  need(id, 'kullanıcı balonu (text / primary %14 + surface)', contrast(parseHex(t.text), mix(t.primary, t.surface, USER_BUBBLE_MIX)), TEXT)
+  need(id, 'kullanıcı balonu (on-primary / primary)', c('on-primary', 'primary'), TEXT)
 
   // UI bileşenleri / anlamlı grafik (≥ 3)
-  need(id, 'odak halkası (primary / bg, UI)', c('primary', 'bg'), UI)
+  need(id, 'odak halkası / ilerleme halkası (primary / bg, UI)', c('primary', 'bg'), UI)
+  need(id, 'ilerleme halkası (primary / surface, UI)', c('primary', 'surface'), UI)
+  need(id, 'input kenarı (input-border / input-bg, UI)', c('input-border', 'input-bg'), UI)
+  need(id, 'input kenarı (input-border / surface, UI)', c('input-border', 'surface'), UI)
   need(id, 'gönder ikonu (surface / primary, UI)', c('surface', 'primary'), UI)
   need(id, 'ikon (text-3 / surface, UI)', c('text-3', 'surface'), UI)
   need(id, 'placeholder / input-bg (ipucu, UI)', c('placeholder', 'input-bg'), UI)
 
-  // Bilinçli istisna: --line / --input-border raporda (§3.2) "ayraç" ve "input kenarı" olarak
-  // düşük kontrastlı seçildi; input'lar etiket + yer tutucu ile tanınır. Burada geriye gitmesin diye
-  // alt sınır 1.2, gerçek oran rapora yazılır (ekran görüntüsü kontrolü listesinde).
-  for (const [a, b] of [['line', 'surface'], ['input-border', 'input-bg']]) {
+  // Bilinçli istisna: --line / --line-strong ayraç ve dekoratif çerçevedir (bilgi taşımaz).
+  // v3'te input kenarı (--input-border) artık 3:1'i sağlar (yukarıda). Ayraçlar geriye gitmesin
+  // diye alt sınır 1.2, gerçek oran rapora yazılır.
+  for (const [a, b] of [['line', 'surface'], ['line-strong', 'surface']]) {
     checks++
     const r = c(a, b)
     if (r < 1.2) failures.push(`${id}: ${a} / ${b} = ${r.toFixed(2)}:1 (< 1.2)`)
@@ -153,7 +169,8 @@ const disclaimer = rule('.chat-disclaimer')
 assert.match(disclaimer, /font-size:\s*12px/)
 assert.match(disclaimer, /color:\s*var\(--text-2\)/)
 assert.doesNotMatch(disclaimer, /opacity/)
-assert.match(rule('.chat-bubble-user'), /color-mix\(in srgb, var\(--primary\) 14%, var\(--surface\)\)/)
+assert.match(rule('.chat-bubble-user'), /background:\s*var\(--primary\)/)
+assert.match(rule('.chat-bubble-user'), /color:\s*var\(--on-primary\)/)
 assert.match(rule('.chat-send'), /background:\s*var\(--primary\)/)
 checks += 5
 

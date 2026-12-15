@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { Activity } from 'lucide-react'
 import {
   buildChart,
   getWellnessServerSnapshot,
@@ -183,7 +184,10 @@ export default function PerformancePanel() {
   return (
     <section className="dv-card pf-card" aria-labelledby="pf-title">
       <div className="pf-head">
-        <h2 id="pf-title" className="pf-title">Performans grafiği</h2>
+        <div className="dv-card-head">
+          <span className="icon-badge" data-tone="primary" aria-hidden="true"><Activity size={20} strokeWidth={1.75} /></span>
+          <h2 id="pf-title" className="pf-title">Performans grafiği</h2>
+        </div>
         <span className="pf-range">son {RANGE} gün</span>
       </div>
 

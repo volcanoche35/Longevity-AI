@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import BrandMark from '@/components/brand-mark'
 import { supabase } from '@/lib/data'
 import '../auth.css'
 
@@ -43,8 +44,9 @@ export default function ResetPage() {
 
   return (
     <main className="auth-main">
-      <div className="glass-card auth-card">
+      <div className="auth-card">
         <div className="auth-head">
+          <span className="auth-brand" aria-hidden="true"><BrandMark size={26} /></span>
           <h1 className="auth-title">Parola Sıfırlama</h1>
           <p className="auth-sub">{recovery ? 'Yeni şifreni belirle' : 'E-postana sıfırlama bağlantısı gönder'}</p>
         </div>

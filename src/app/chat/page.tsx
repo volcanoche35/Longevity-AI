@@ -2,7 +2,7 @@
 
 import { Suspense, useState, useEffect, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
-import Icon from '@/components/icon'
+import Icon, { type IconName } from '@/components/icon'
 import '@/components/chat.css'
 import { SYSTEMS } from '@/lib/anatomy-regions'
 import { loadProfile, onProfileChange } from '@/lib/profile'
@@ -31,11 +31,11 @@ function renderRich(text: string): React.ReactNode {
   })
 }
 
-const QUICK_QUESTIONS = [
-  'Bu iki takviye birlikte alınır mı?',
-  'Hangi saatte almalıyım?',
-  'Yan etkileri neler?',
-  'Ürün etiketini nasıl okumalıyım?',
+const QUICK_QUESTIONS: { text: string; icon: IconName; tone: string }[] = [
+  { text: 'Bu iki takviye birlikte alınır mı?', icon: 'handshake', tone: 'primary' },
+  { text: 'Hangi saatte almalıyım?', icon: 'clock', tone: 'morning' },
+  { text: 'Yan etkileri neler?', icon: 'alert', tone: 'warn' },
+  { text: 'Ürün etiketini nasıl okumalıyım?', icon: 'file-text', tone: 'night' },
 ]
 
 export default function ChatPage() {
@@ -84,7 +84,10 @@ function ChatContent() {
     <div className="chat-shell">
       <header className="chat-head">
         <div className="chat-head-row">
-          <h2 className="chat-title">Kişisel asistan</h2>
+          <div className="chat-title-wrap">
+            <span className="icon-badge" data-tone="primary" aria-hidden="true"><Icon name="sparkles" size={20} /></span>
+            <h2 className="chat-title">Kişisel asistan</h2>
+          </div>
           <div className="chat-head-actions">
             <details className="chat-info">
               <summary aria-label="Asistan hakkında bilgi"><Icon name="info" size={20} /></summary>
@@ -111,10 +114,11 @@ function ChatContent() {
             <p className="chat-empty-title">Takviyelerin hakkında soru sor</p>
             <ul className="chat-quick">
               {QUICK_QUESTIONS.map(q => (
-                <li key={q}>
-                  <button type="button" onClick={() => send(q)}>
-                    <span>{q}</span>
-                    <span aria-hidden="true">→</span>
+                <li key={q.text}>
+                  <button type="button" onClick={() => send(q.text)}>
+                    <span className="icon-badge icon-badge--sm" data-tone={q.tone} aria-hidden="true"><Icon name={q.icon} size={16} /></span>
+                    <span className="chat-quick-text">{q.text}</span>
+                    <span className="chat-quick-arrow" aria-hidden="true">→</span>
                   </button>
                 </li>
               ))}

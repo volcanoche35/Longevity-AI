@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Check } from 'lucide-react'
 import { THEMES, DEFAULT_THEME, normalizeThemeId, type ThemeId } from '@/lib/themes'
 import './theme-selector.css'
 
@@ -41,13 +42,14 @@ export default function ThemeSelector() {
           onClick={() => { applyTheme(t.id); setCurrent(t.id) }}
         >
           {/* data-theme alt ağaçta o temanın token'larını açar; önizleme gerçek token'ları gösterir */}
-          <span className="theme-swatches" data-theme={t.id} aria-hidden="true">
-            <span className="theme-swatch theme-swatch--bg" />
-            <span className="theme-swatch theme-swatch--surface" />
-            <span className="theme-swatch theme-swatch--primary" />
-            <span className="theme-swatch theme-swatch--text" />
+          <span className="theme-preview" data-theme={t.id} aria-hidden="true">
+            <span className="theme-preview-card"><span className="theme-preview-dot" /><span className="theme-preview-line" /></span>
+            <span className="theme-preview-card"><span className="theme-preview-dot" /><span className="theme-preview-line theme-preview-line--short" /></span>
           </span>
-          <span className="theme-name">{t.name}</span>
+          <span className="theme-foot">
+            <span className="theme-name">{t.name}</span>
+            <span className="theme-check" aria-hidden="true"><Check size={14} strokeWidth={2.5} /></span>
+          </span>
         </button>
       ))}
     </div>

@@ -43,10 +43,10 @@ const themeBlocks = [...css.matchAll(/\[data-theme="([^"]+)"\]/g)].map(m => m[1]
 assert.deepEqual([...new Set(themeBlocks)].sort(), ['dark', 'light'], 'globals.css içinde yalnız açık + koyu tema olmalı')
 const root = css.match(/:root,\s*\[data-theme="light"\]\s*\{([^}]*)\}/)[1]
 assert.match(root, /color-scheme:\s*light/)
-assert.match(root, /--bg:\s*#FBFAF7/i)
+assert.match(root, /--bg:\s*#F5F2EB/i)
 const dark = css.match(/\[data-theme="dark"\]\s*\{([^}]*)\}/)[1]
 assert.match(dark, /color-scheme:\s*dark/)
-assert.match(dark, /--bg:\s*#121614/i)
+assert.match(dark, /--bg:\s*#0F1412/i)
 assert.doesNotMatch(css, /--serif|Fraunces|DM Sans/)
 assert.match(css, /font-family:\s*'IBM Plex Sans'/)
 assert.match(css, /\.num\s*\{[^}]*'IBM Plex Mono'[^}]*tabular-nums/)

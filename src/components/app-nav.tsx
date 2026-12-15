@@ -2,8 +2,9 @@
 
 /**
  * Uygulama navigasyonu.
- *  - <1024px: üst bar (marka/bölüm adı + avatar menüsü) ve 4 sekmeli alt bar (TabBar).
- *  - ≥1024px: solda 240px sabit yan menü (SideNav, tüm rotalar gruplu); üst bar ve
+ *  - <1024px: yapışkan üst bar (marka/bölüm adı + baş harf avatarı) ve yüzen hap
+ *    biçimli 4 sekmeli alt bar (TabBar).
+ *  - ≥1024px: solda 248px sabit yan menü (SideNav, tüm rotalar gruplu); üst bar ve
  *    alt bar CSS ile gizlenir (app-nav.css).
  *
  * Avatar menüsü WAI-ARIA "menu button" kalıbı: aria-haspopup="menu" + aria-expanded,
@@ -11,7 +12,8 @@
  * tıklama ve rota değişimi menüyü kapatır. Sekme olmayan her rota buradadır.
  */
 import Link from 'next/link'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { loadProfile, onProfileChange } from '@/lib/profile'
 import {
   BRAND_NAME,
   NAV_ACCOUNT,
@@ -50,8 +52,16 @@ function NavIcon({ kind }: { kind: NavIconKind }) {
 const current = (pathname: string, href: string) => (isActiveRoute(pathname, href) ? 'page' as const : undefined)
 
 function Brand({ size = 20 }: { size?: number }) {
-  return <span className="nav-brand"><BrandMark size={size} /> {BRAND_NAME}</span>
+  return (
+    <span className="nav-brand">
+      <span className="nav-brand-tile" aria-hidden="true"><BrandMark size={size} /></span>
+      <span className="nav-brand-name">{BRAND_NAME}</span>
+    </span>
+  )
 }
+
+/** Profil adının baş harfi (yoksa boş → kişi ikonu). Sunucuda boş. */
+const profileInitial = () => (loadProfile().displayName ?? '').trim().charAt(0).toLocaleUpperCase('tr-TR')
 
 /** Sağ üstteki avatar düğmesi + hesap menüsü (yalnız <1024px görünür). */
 function AvatarMenu({ pathname }: { pathname: string }) {
@@ -103,6 +113,7 @@ function AvatarMenu({ pathname }: { pathname: string }) {
   }
 
   const accountCount = NAV_ACCOUNT.length
+  const initial = useSyncExternalStore(onProfileChange, profileInitial, () => '')
   return (
     <div className="avatar-wrap">
       <button
@@ -116,7 +127,7 @@ function AvatarMenu({ pathname }: { pathname: string }) {
         aria-controls={`${baseId}-menu`}
         onClick={() => setOpenOn(open ? null : pathname)}
       >
-        <span className="avatar-circle"><NavIcon kind="profile" /></span>
+        <span className="avatar-circle" aria-hidden="true">{initial || <NavIcon kind="profile" />}</span>
       </button>
       <div
         ref={menuRef}
@@ -164,7 +175,7 @@ export function AppBar({ pathname }: { pathname: string }) {
       <div className="appbar-inner">
         {/* Sayfa başlığı kayınca marka yerini bölüm adına bırakır; asıl başlık sayfadaki h1'dir. */}
         <p className="appbar-title" aria-hidden="true">
-          <span className="appbar-brand"><Brand /></span>
+          <span className="appbar-brand"><Brand size={18} /></span>
           <span className="appbar-section">{routeLabel(pathname)}</span>
         </p>
         <AvatarMenu pathname={pathname} />
@@ -186,7 +197,15 @@ export function SideNav({ pathname }: { pathname: string }) {
   )
   return (
     <aside className="sidenav">
-      <Link href="/dashboard" className="sidenav-brand" aria-label={`${BRAND_NAME} · Bugün`}><Brand size={22} /></Link>
+      <Link href="/dashboard" className="sidenav-brand" aria-label={`${BRAND_NAME} · Bugün`}>
+        <span className="nav-brand nav-brand--side">
+          <span className="nav-brand-tile" aria-hidden="true"><BrandMark size={22} /></span>
+          <span className="nav-brand-text">
+            <span className="nav-brand-name">{BRAND_NAME}</span>
+            <span className="nav-brand-sub">Kişisel takviye defteri</span>
+          </span>
+        </span>
+      </Link>
       <nav className="sidenav-nav" aria-label="Ana menü">
         <div className="sidenav-scroll">
           {NAV_GROUPS.map((group, index) => (
@@ -208,8 +227,8 @@ export function TabBar({ pathname }: { pathname: string }) {
     <nav className="app-nav tabbar" aria-label="Ana menü">
       {NAV_TABS.map(tab => (
         <Link key={tab.href} href={tab.href} className="app-nav-link" aria-current={current(pathname, tab.href)}>
-          <NavIcon kind={tab.icon} />
-          <span>{tab.label}</span>
+          <span className="app-nav-icon"><NavIcon kind={tab.icon} /></span>
+          <span className="app-nav-label">{tab.label}</span>
         </Link>
       ))}
     </nav>

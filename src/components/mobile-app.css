@@ -1,33 +1,28 @@
-/* Bugün ekranı mobil katmanı: his ölçeği, hedef kartları */
-.mood-card{position:relative;padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
-.mood-chips{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
-.mood-chip{flex:1 1 0;min-width:44px;min-height:44px;border-radius:10px;display:grid;place-items:center;font-size:16px;font-weight:600;line-height:1;padding:0;cursor:pointer;color:var(--text-2);background:transparent;border:1px solid var(--line);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .18s cubic-bezier(.2,.8,.2,1),border-color .18s cubic-bezier(.2,.8,.2,1),color .18s cubic-bezier(.2,.8,.2,1)}
-.mood-chip.is-on{color:var(--primary);border-color:var(--primary);background: transparent}
-.mood-chip:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+/* Hedef kartları (profil düzenleyici). Ruh hali ölçeği: dashboard-v3.css */
 .goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.goal-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:84px;padding:12px;border-radius:14px;text-align:left;cursor:pointer;color:var(--text);font-size:14px;font-weight:600;background:transparent;border:1px solid var(--line);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:border-color .18s,background .18s}
-.goal-card.is-on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent);box-shadow:0 0 0 1px var(--primary)}
-@media (prefers-reduced-motion:reduce){.mood-chip,.goal-card{transition:none}}
+.goal-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:84px;padding:14px;border-radius:18px;text-align:left;cursor:pointer;color:var(--text);font-size:14px;font-weight:600;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-card);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:border-color .18s var(--ease),background .18s var(--ease),transform .18s var(--ease)}
+.goal-card.is-on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-strong);box-shadow:inset 0 0 0 1px var(--primary)}
+@media (prefers-reduced-motion:reduce){.goal-card{transition:none}}
 
 /* ── Satır menüsü (⋯) + alt-sheet ── */
 .row-more:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.row-more { flex: none; width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); font-size: 20px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.row-more:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.row-more { display: grid; flex: none; place-items: center; width: 44px; min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--text-3); line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .16s var(--ease), color .16s var(--ease); }
+.row-more:hover { background: var(--overlay); color: var(--text); }
 
-.sheet { margin: auto auto 0; padding: 0; width: 100%; max-width: 520px; max-height: 90dvh; border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--surface); color: var(--text); overflow: hidden; }
+.sheet { margin: auto auto 0; padding: 0; width: 100%; max-width: 520px; max-height: 90dvh; border: 1px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0; background: var(--surface); color: var(--text); overflow: hidden; box-shadow: var(--shadow-float); }
 .sheet::backdrop { background: var(--scrim); }
 .sheet-body { max-height: 90dvh; overflow-y: auto; padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); }
-.sheet-grab { width: 40px; height: 4px; border-radius: 999px; background: var(--line); margin: 4px auto 10px; }
+.sheet-grab { width: 40px; height: 4px; border-radius: 999px; background: var(--line-strong); margin: 4px auto 10px; }
 .sheet-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .sheet-title { flex: 1; font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sheet-back, .sheet-x { width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); font-size: 24px; cursor: pointer; }
+.sheet-back, .sheet-x { width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--text-2); font-size: 24px; cursor: pointer; }
 .sheet-row { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 0; border-radius: 14px; background: transparent; color: var(--text); font-size: 16px; text-align: left; cursor: pointer; }
-.sheet-row:hover, .sheet-row:focus-visible { background: var(--surface-2); outline: none; }
+.sheet-row:hover, .sheet-row:focus-visible { background: var(--overlay); outline: none; }
 .sheet-row small { margin-left: auto; color: var(--text-3); font-size: 12px; }
 .sheet-row--danger { color: var(--magenta); }
-.sheet-primary { width: 100%; min-height: 48px; margin-top: 16px; border: 0; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; cursor: pointer; }
+.sheet-primary { width: 100%; min-height: 48px; margin-top: 16px; border: 0; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-btn); }
 .sheet-primary:disabled { opacity: .6; cursor: default; }
 .sheet-primary--danger { background: var(--magenta); }
 .chip-time { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text-2); font-size: 14px; cursor: pointer; }
-.chip-time.is-on { border-color: var(--primary); color: var(--primary); background: transparent; }
-@media (min-width: 640px) { .sheet { margin: auto; border-bottom: 1px solid var(--line); border-radius: 14px; } }
+.chip-time.is-on { border-color: var(--primary); color: var(--primary-strong); background: var(--primary-soft); font-weight: 600; }
+@media (min-width: 640px) { .sheet { margin: auto; border-bottom: 1px solid var(--line); border-radius: 22px; } }

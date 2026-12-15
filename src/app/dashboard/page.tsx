@@ -1,9 +1,9 @@
 'use client'
 
 /**
- * Bugün ekranı — tarih + "Bugün" başlığı, tek satır özet ("2/4 alındı · sıradaki:
- * 21:30") + ilerleme çubuğu, saat gruplu zaman çizelgesi, kompakt his kartı; tahlil
- * ve performans yalnız veri varsa kart, yoksa tek satır bağlantı.
+ * Bugün ekranı (v3) — saate göre selam + tarih, sağda ilerleme halkası ("2/4") ve tek
+ * satır özet ("alındı · sıradaki: 21:30"); renk kodlu, katlanabilir saat grupları;
+ * ruh hali kartı; tahlil ve performans yalnız veri varsa kart, yoksa tek satır bağlantı.
  *
  * Veri dürüstlüğü kuralları:
  *  - Uydurma laboratuvar sonucu, sağlık skoru, "kanıt derecesi" YOK.
@@ -22,9 +22,20 @@ import ProfileEditor from '@/components/profile-editor'
 import { DAY_MARKS_KEY as MARKS_KEY, localDayKey, readMarks, readMarksAsync, toggleDayMark, toggleDayMarkAsync } from '@/lib/daymarks'
 import { isRemoteMode } from '@/lib/supabase'
 import { storageNotice } from '@/lib/storage-notice'
-import Icon from '@/components/icon'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { formatToday, rowTime, summarizeToday, todaySummaryLine } from '@/lib/today'
+import {
+  COLLAPSED_STORAGE_KEY,
+  formatToday,
+  greeting,
+  isCollapsed,
+  readCollapsed,
+  rowTime,
+  summarizeToday,
+  todaySummaryLine,
+  toggleCollapsed,
+  type CollapsedMap,
+} from '@/lib/today'
+import { Check, ChevronDown, Clock3, Ellipsis, Moon, Smile, Sun, SunMedium, Sunset, type LucideIcon } from 'lucide-react'
 import SupplementSheet from '@/components/supplement-sheet'
 import ReportDownload from '@/components/report-download'
 import LabsHomeCard from '@/components/labs-home-card'
@@ -33,7 +44,7 @@ import { usePreferences } from '@/lib/preferences'
 import '@/components/mobile-app.css'
 import '@/components/dashboard-v3.css'
 import { listSupplements, onDemoChange, type ClientSupplement } from '@/lib/data'
-import { onStorageKey, readRaw } from '@/lib/local-store'
+import { onStorageKey, readRaw, writeRaw } from '@/lib/local-store'
 import { deleteWellnessDayAsync, loadWellnessAsync, saveWellnessAsync, subscribeWellness, type WellnessEntry } from '@/lib/wellness'
 import {
   EMPTY_PROFILE,
@@ -99,13 +110,65 @@ function notifyMarks(): void {
   marksListeners.forEach(listener => listener())
 }
 
+/* ── katlanmış saat grupları: { Sabah: true } — SSR'de ve ilk açılışta hepsi açık ── */
+const collapsedListeners = new Set<() => void>()
+let collapsedRawCache: string | null | undefined
+let collapsedCache: CollapsedMap = readCollapsed(null)
+const SERVER_COLLAPSED: CollapsedMap = readCollapsed(null)
+
+function subscribeCollapsed(callback: () => void): () => void {
+  collapsedListeners.add(callback)
+  const offStorage = onStorageKey(COLLAPSED_STORAGE_KEY, callback)
+  return () => {
+    collapsedListeners.delete(callback)
+    offStorage()
+  }
+}
+
+function collapsedSnapshot(): CollapsedMap {
+  const raw = readRaw(COLLAPSED_STORAGE_KEY).raw
+  if (raw === collapsedRawCache) return collapsedCache
+  collapsedRawCache = raw
+  collapsedCache = readCollapsed(raw)
+  return collapsedCache
+}
+
+function toggleGroup(name: string): void {
+  try {
+    writeRaw(COLLAPSED_STORAGE_KEY, JSON.stringify(toggleCollapsed(collapsedSnapshot(), name)))
+  } catch {
+    // Depolama kapalıysa katlama yalnız bu oturumda geçerli olur (ham değer değişmedi →
+    // collapsedSnapshot bellekteki haritayı döndürmeye devam eder).
+    collapsedCache = toggleCollapsed(collapsedCache, name)
+  }
+  collapsedListeners.forEach(listener => listener())
+}
+
+/** Saat dilimi → ikon + renk ailesi (globals.css --t-*). */
+const SLICE_META: Record<string, { icon: LucideIcon; tone: string }> = {
+  Sabah: { icon: Sun, tone: 'morning' },
+  Öğle: { icon: SunMedium, tone: 'midday' },
+  Akşam: { icon: Sunset, tone: 'evening' },
+  Gece: { icon: Moon, tone: 'night' },
+  Diğer: { icon: Clock3, tone: 'other' },
+}
+
+/* Seçili ruh hali yumuşak tonla boyanır (globals.css data-tone); emoji yok, sayı + etiket. */
 const MOODS = [
-  { value: 1, label: 'Çok yorgun' },
-  { value: 2, label: 'Düşük' },
-  { value: 3, label: 'Orta' },
-  { value: 4, label: 'İyi' },
-  { value: 5, label: 'Harika' },
+  { value: 1, label: 'Çok yorgun', tone: 'alert' },
+  { value: 2, label: 'Düşük', tone: 'morning' },
+  { value: 3, label: 'Orta', tone: 'midday' },
+  { value: 4, label: 'İyi', tone: 'primary' },
+  { value: 5, label: 'Harika', tone: 'evening' },
 ] as const
+
+/* İlerleme halkası geometrisi (72px, çizgi 7) */
+const RING_DIM = 72
+const RING_STROKE = 7
+const RING_R = (RING_DIM - RING_STROKE) / 2
+const RING_C = 2 * Math.PI * RING_R
+
+const currentHour = () => new Date().getHours()
 
 const subscribeDay = (callback: () => void) => {
   const timer = window.setInterval(callback, 60_000)
@@ -141,7 +204,9 @@ export default function DashboardPage() {
   }, [remote, reloadRemoteMarks])
   const todayKey = useSyncExternalStore(subscribeDay, localDayKey, () => '')
   const minutes = useSyncExternalStore(subscribeDay, nowMinutes, () => 0)
+  const hour = useSyncExternalStore(subscribeDay, currentHour, () => 12)
   const dashboardPrefs = usePreferences().dashboard
+  const collapsed = useSyncExternalStore(subscribeCollapsed, collapsedSnapshot, () => SERVER_COLLAPSED)
 
   const [rows, setRows] = useState<ClientSupplement[]>([])
   const [reloadTick, setReloadTick] = useState(0)
@@ -288,9 +353,7 @@ export default function DashboardPage() {
           onClick={() => toggleTaken(row.id)}
         >
           <span className="tl-dot" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
+            <Check size={18} strokeWidth={2.4} />
           </span>
         </button>
         <button
@@ -300,7 +363,7 @@ export default function DashboardPage() {
           aria-label={`${row.name} için işlemler`}
           onClick={() => setSheetRow(row)}
         >
-          <span aria-hidden="true">⋯</span>
+          <Ellipsis size={20} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </li>
     )
@@ -317,13 +380,14 @@ export default function DashboardPage() {
   return (
     <div className="dv-shell">
       <header className="dv-head">
-        <p className="dv-date">{today}</p>
-        <h1 className="dv-title">Bugün</h1>
-        {summary.total > 0 && (
-          <>
-            <p className="dv-summary num">{summaryLine}</p>
+        <div className="dv-hero">
+          <div className="dv-hello">
+            <h1 className="dv-title">{greeting(hour, profile.displayName)}</h1>
+            <p className="dv-date">{today}</p>
+          </div>
+          {summary.total > 0 && (
             <div
-              className="dv-progress"
+              className="dv-ring"
               role="progressbar"
               aria-label="Bugün alınanlar"
               aria-valuemin={0}
@@ -331,9 +395,30 @@ export default function DashboardPage() {
               aria-valuenow={summary.taken}
               aria-valuetext={summaryLine}
             >
-              <span className="dv-progress-fill" style={{ width: `${summary.percent}%` }} />
+              <svg width={RING_DIM} height={RING_DIM} viewBox={`0 0 ${RING_DIM} ${RING_DIM}`} aria-hidden="true">
+                <circle className="dv-ring-track" cx={RING_DIM / 2} cy={RING_DIM / 2} r={RING_R} strokeWidth={RING_STROKE} fill="none" />
+                <circle
+                  className="dv-ring-fill"
+                  cx={RING_DIM / 2}
+                  cy={RING_DIM / 2}
+                  r={RING_R}
+                  strokeWidth={RING_STROKE}
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray={RING_C}
+                  strokeDashoffset={RING_C * (1 - summary.percent / 100)}
+                  transform={`rotate(-90 ${RING_DIM / 2} ${RING_DIM / 2})`}
+                />
+              </svg>
+              <span className="dv-ring-num num" aria-hidden="true">{summary.taken}/{summary.total}</span>
             </div>
-          </>
+          )}
+        </div>
+        {summary.total > 0 && (
+          <p className="dv-summary">
+            <span className="dv-summary-dot" aria-hidden="true" />
+            <span className="num">{summaryLine}</span>
+          </p>
         )}
         {DEMO_MODE && <span className="dv-demo">{storageNotice('demo')}</span>}
       </header>
@@ -348,15 +433,32 @@ export default function DashboardPage() {
           </p>
         )}
 
-        {groups.map(g => (
-          <section key={g.name} className="tl-group" aria-labelledby={`tl-${g.name}`}>
-            <h2 id={`tl-${g.name}`} className="tl-head">
-              <span>{g.name}</span>
-              <span className="tl-count num">{g.taken}/{g.rows.length}</span>
-            </h2>
-            <ul className="tl-list">{g.rows.map(renderRow)}</ul>
-          </section>
-        ))}
+        {groups.map(g => {
+          const meta = SLICE_META[g.name] ?? SLICE_META.Diğer
+          const SliceIcon = meta.icon
+          const open = !isCollapsed(collapsed, g.name)
+          const listId = `tl-list-${meta.tone}`
+          return (
+            <section key={g.name} className="tl-group" data-tone={meta.tone} aria-labelledby={`tl-${meta.tone}`}>
+              <h2 className="tl-head">
+                <button
+                  type="button"
+                  id={`tl-${meta.tone}`}
+                  className="tl-toggle"
+                  aria-expanded={open}
+                  aria-controls={listId}
+                  onClick={() => toggleGroup(g.name)}
+                >
+                  <span className="tl-badge" aria-hidden="true"><SliceIcon size={18} strokeWidth={1.75} /></span>
+                  <span className="tl-label">{g.name}</span>
+                  <span className="tl-count num" aria-label={`${g.taken} / ${g.rows.length} alındı`}>{g.taken}/{g.rows.length}</span>
+                  <ChevronDown className="tl-chev" size={18} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </h2>
+              <ul id={listId} className="tl-list" hidden={!open}>{g.rows.map(renderRow)}</ul>
+            </section>
+          )
+        })}
 
         {storageError && <p className="dv-alert" role="alert">{storageError}</p>}
       </section>
@@ -371,21 +473,26 @@ export default function DashboardPage() {
       )}
 
       <section className="dv-card mood-card" aria-labelledby="mood-title">
-        <h2 id="mood-title" className="dv-card-title mood-title">
-          <Icon name="zap" size={16} /> Bugün nasıl hissediyorsun?
-        </h2>
+        <div className="dv-card-head">
+          <span className="icon-badge" data-tone="evening" aria-hidden="true"><Smile size={20} strokeWidth={1.75} /></span>
+          <div className="dv-card-heading">
+            <h2 id="mood-title" className="dv-card-title">Bugün nasıl hissediyorsun?</h2>
+            <p className="dv-card-sub">1 çok yorgun · 5 harika</p>
+          </div>
+        </div>
         <div className="mood-chips" role="group" aria-labelledby="mood-title">
           {MOODS.map(m => (
             <button
               key={m.value}
               type="button"
-              className={`mood-chip ${mood === m.value ? 'is-on' : ''}`}
+              className={`mood-chip${mood === m.value ? ' is-on' : ''}`}
+              data-tone={m.tone}
               aria-pressed={mood === m.value}
               aria-label={`${m.label} (${m.value}/5)`}
               disabled={moodBusy || !todayKey}
               onClick={() => pickMood(m.value)}
             >
-              <span aria-hidden="true">{m.value}</span>
+              <span className="num" aria-hidden="true">{m.value}</span>
             </button>
           ))}
         </div>

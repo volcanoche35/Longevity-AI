@@ -110,9 +110,9 @@ export default function ProfileEditor({ welcome = false }: { welcome?: boolean }
   const storage = profileStorageInfo()
   return <div className="p-4 pb-28 min-h-screen max-w-lg mx-auto">
     <header className="mb-5 pt-2">
-      <p className="text-xs font-mono tracking-[.2em] text-[var(--primary)]">LongevityAI · {welcome ? 'HOŞ GELDİN' : 'PROFİLİM'}</p>
-      <h1 className="text-2xl font-semibold text-[var(--text)] mt-2">{welcome ? 'Sana göre bir başlangıç.' : 'Sağlık profilin'}</h1>
-      <p className="text-sm text-[var(--text-2)] mt-2 leading-relaxed">{welcome ? 'Profilini bir kez doldur; sonraki açılışlarda kaldığın yerden devam et. İzin verdiğin AI değerlendirmesi bu bilgilerle kişiselleşir.' : 'Bilgilerini güncelle, paylaşımı yönet ve istersen AI ile değerlendir.'}</p>
+      <p className="text-xs font-mono tracking-[.2em] text-[var(--primary-strong)]">LongevityAI · {welcome ? 'HOŞ GELDİN' : 'PROFİLİM'}</p>
+      <h1 className="page-title mt-2">{welcome ? 'Sana göre bir başlangıç.' : 'Sağlık profilin'}</h1>
+      <p className="page-sub mt-2">{welcome ? 'Profilini bir kez doldur; sonraki açılışlarda kaldığın yerden devam et. İzin verdiğin AI değerlendirmesi bu bilgilerle kişiselleşir.' : 'Bilgilerini güncelle, paylaşımı yönet ve istersen AI ile değerlendir.'}</p>
       <span className="chip chip-b mt-3">{storageNotice(storageMode(remote, isDemoMode()))}</span>
     </header>
     <form onSubmit={save} className="space-y-4">
@@ -145,13 +145,13 @@ export default function ProfileEditor({ welcome = false }: { welcome?: boolean }
       <button type="submit" className="w-full rounded-xl py-3 font-semibold text-sm bg-[var(--primary)] text-[var(--on-primary)]">{welcome ? 'Profilimi kaydet ve başla' : 'Kaydet'}</button>
       {!welcome && <button type="button" onClick={analyze} disabled={analyzing} className="dose-add disabled:opacity-50">{analyzing ? 'Profilin değerlendiriliyor…' : 'Profilimi AI ile değerlendir'}</button>}
       {error && <p role="alert" className="text-sm text-[var(--alert)]">{error}</p>}
-      {status && <p role="status" className="text-sm text-[var(--primary)]">{status}</p>}
+      {status && <p role="status" className="text-sm text-[var(--primary-strong)]">{status}</p>}
     </form>
     {analysis && <section className="dose-section mt-4" aria-label="AI profil değerlendirmesi"><h2 className="font-semibold mb-3 text-[var(--amber)]">Profiline göre genel değerlendirme</h2><p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-2)]">{analysis}</p></section>}
     <div className="text-xs text-[var(--text-2)] leading-relaxed mt-4">
       <p>AI paylaşım izni kapalı olsa bile gönderdiğin sohbet mesajı ve takviye adları yanıt için sağlayıcıya iletilir.</p>
       {storage.mode !== 'local' && <p role="alert" className="text-[var(--alert)] mt-2">Tarayıcı depolamasına erişilemiyor; kalıcı kayıt yapılamayabilir.</p>}
     </div>
-    {!welcome && <><Link href="/dashboard" className="block text-center mt-4 text-sm text-[var(--primary)]">Panele dön →</Link>{remote ? <><button type="button" onClick={logout} className="dose-add mt-5">Çıkış yap</button><button type="button" onClick={deleteAccount} className="dose-add mt-3 text-[var(--alert)]">Hesabımı ve verilerimi sil</button></> : <button type="button" onClick={clear} className="dose-add mt-5">Bu cihazdaki verilerimi sil</button>}</>}
+    {!welcome && <><Link href="/dashboard" className="block text-center mt-4 text-sm text-[var(--primary-strong)]">Panele dön →</Link>{remote ? <><button type="button" onClick={logout} className="dose-add mt-5">Çıkış yap</button><button type="button" onClick={deleteAccount} className="dose-add mt-3 text-[var(--alert)]">Hesabımı ve verilerimi sil</button></> : <button type="button" onClick={clear} className="dose-add mt-5">Bu cihazdaki verilerimi sil</button>}</>}
   </div>
 }
