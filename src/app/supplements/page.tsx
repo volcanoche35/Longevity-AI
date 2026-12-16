@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'
+import Link from 'next/link'
 import { listSupplements, addSupplement as createSupplement, removeSupplement as deleteRow, verifyIngredient, type VerifiedIngredient } from '@/lib/data'
 import { suggest, findEntry, catalogSize, type CatalogEntry } from '@/lib/catalog'
 import ThemeSelect from '@/components/theme-select'
@@ -12,7 +13,10 @@ import { interactionsFor, type InteractionKind } from '@/lib/supplement-interact
 import { unitsForForm, validateDose, dailyIntakeSummary, emptyPart, type DosePlan } from '@/lib/dosage'
 import { loadProfile, onProfileChange } from '@/lib/profile'
 import Icon, { CategoryMark, type IconName } from '@/components/icon'
-import { Clock3, Moon, Plus, Sun, SunMedium, Sunset, X, type LucideIcon } from 'lucide-react'
+import { Check, Clock3, Moon, Plus, RefreshCw, Sparkles, Sun, SunMedium, Sunset, Timer, TriangleAlert, Utensils, X, type LucideIcon } from 'lucide-react'
+import { getUsageAdvice, applyAdvice, type UsageAdviceOptions } from '@/lib/usage-advisor-client'
+import { adviceForSupplementsMap, isAdviceApplied, profileChips, type AdviceItem } from '@/lib/usage-advisor'
+import type { HealthProfile } from '@/lib/health-profile'
 import './supplements.css'
 
 interface Supplement { id: string; name: string; dosage: string; frequency: string; time_of_day: string; notes: string; schedule: string[] }
@@ -47,6 +51,54 @@ function InteractionNotes({ name }: { name: string }) {
   )
 }
 
+/** "Sabah 08:00" — 'Fark etmez' ise yalnız saat(ler). */
+function whenLabel(advice: Pick<AdviceItem, 'slot' | 'times'>): string {
+  const times = advice.times.join(', ')
+  if (advice.slot === 'Fark etmez') return times || 'Günün uygun bir saati'
+  return times ? `${advice.slot} ${times}` : advice.slot
+}
+
+/** Takviye kartındaki "Kullanım önerisi" bloğu. */
+function AdviceBlock({ supp, advice, busy, onApply }: { supp: Supplement; advice: AdviceItem; busy: boolean; onApply: () => void }) {
+  const meta = TIME_META[advice.slot] ?? OTHER_TIME
+  const SlotIcon = meta.icon
+  const applied = isAdviceApplied(advice, supp)
+  return (
+    <div className="sp-advice" data-tone={meta.tone} role="group" aria-label={`${supp.name} kullanım önerisi`}>
+      <div className="sp-advice-head">
+        <span className="icon-badge icon-badge--sm icon-badge--round" aria-hidden="true"><SlotIcon size={16} strokeWidth={1.75} /></span>
+        <span className="sp-advice-kicker">Kullanım önerisi · <span className="num">{whenLabel(advice)}</span></span>
+        <span className="sp-advice-tag" data-source={advice.source} title={advice.source === 'ai' ? 'Yapay zekâ önerisi' : 'Genel kural tabanlı öneri'}>
+          {advice.source === 'ai' ? 'AI' : 'Kural'}
+        </span>
+      </div>
+      <p className="sp-advice-summary">{advice.summary}</p>
+      {advice.why && <p className="sp-advice-why">{advice.why}</p>}
+      {(advice.food || advice.spacing.length > 0 || advice.cautions.length > 0) && (
+        <ul className="sp-advice-lines">
+          {advice.food && (
+            <li><Utensils size={16} strokeWidth={1.75} aria-hidden="true" /><span><span className="sr-only">Yemek: </span>{advice.food}</span></li>
+          )}
+          {advice.spacing.map((line, i) => (
+            <li key={`s${i}`}><Timer size={16} strokeWidth={1.75} aria-hidden="true" /><span><span className="sr-only">Zaman ayrımı: </span>{line}</span></li>
+          ))}
+          {advice.cautions.map((line, i) => (
+            <li key={`c${i}`} data-kind="caution"><TriangleAlert size={16} strokeWidth={1.75} aria-hidden="true" /><span><span className="sr-only">Dikkat: </span>{line}</span></li>
+          ))}
+        </ul>
+      )}
+      {advice.times.length > 0 && (applied ? (
+        <p className="sp-advice-applied"><Check size={16} strokeWidth={2} aria-hidden="true" /> Uygulandı · <span className="num">{whenLabel(advice)}</span></p>
+      ) : (
+        <button type="button" className="sp-advice-apply" onClick={onApply} disabled={busy}
+          aria-label={`${supp.name} için ${whenLabel(advice)} saatini uygula`}>
+          {busy ? 'Uygulanıyor…' : 'Saati uygula'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 const emptyPlan = (form = 'Hap'): DosePlan => ({ parts: [], form, dailyCount: '', dailyAmount: '', dailyUnit: unitsForForm(form)[0] })
 
 export default function SupplementsPage() {
@@ -60,6 +112,15 @@ export default function SupplementsPage() {
   const [schedule, setSchedule] = useState<string[]>([])
   const [showForm, setShowForm] = useState(false); const [loading, setLoading] = useState(false)
   const [open, setOpen] = useState(false)
+
+  // Kullanım danışmanı: açılışta yalnız önbellek/kurallar (ağ yok); AI isteği butonla.
+  const [advice, setAdvice] = useState<Record<string, AdviceItem>>({})
+  const [advisorProfile, setAdvisorProfile] = useState<HealthProfile | null | undefined>(undefined)
+  const [advisorLoading, setAdvisorLoading] = useState(false)
+  const [advisorMode, setAdvisorMode] = useState<'none' | 'ai' | 'ai-cached' | 'rules'>('none')
+  const [advisorError, setAdvisorError] = useState('')
+  const [applyingId, setApplyingId] = useState<string | null>(null)
+  const [liveMsg, setLiveMsg] = useState('')
 
   // Harici ürün ekleme (katalogda olmayan ürün, AI ile etken madde doğrulama)
   const [showExternal, setShowExternal] = useState(false)
@@ -110,10 +171,56 @@ export default function SupplementsPage() {
   const suggestions = useMemo(() => suggest(name, 7), [name])
   const picked = useMemo(() => findEntry(name), [name])
 
+  // Liste her yüklendiğinde önbellek/kural önerileri de tazelenir (ağ isteği yok; AI butonla).
   const fetchSupplements = () =>
-    listSupplements().then(setSupplements).catch(() => setSupplements([]))
+    listSupplements()
+      .then(list => {
+        setSupplements(list)
+        if (list.length > 0) void loadAdvice({ cacheOnly: true }, false)
+      })
+      .catch(() => setSupplements([]))
 
+  // Yalnız ilk açılışta yükle; fetchSupplements her render yeniden tanımlanır (bilerek bağımlılık değil).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { fetchSupplements() }, [])
+
+  const loadAdvice = async (options: UsageAdviceOptions, manual: boolean) => {
+    if (manual) { setAdvisorLoading(true); setAdvisorError('') }
+    try {
+      const r = await getUsageAdvice(options)
+      setAdvice(adviceForSupplementsMap(r.items))
+      setAdvisorProfile(r.profile)
+      setAdvisorMode(r.items.length === 0 ? 'none' : r.fallback ? 'rules' : r.cached ? 'ai-cached' : 'ai')
+      if (manual) setAdvisorError(r.error ?? '')
+    } catch (e) {
+      if (manual) setAdvisorError(e instanceof Error ? e.message : 'Öneriler alınamadı')
+    } finally {
+      if (manual) setAdvisorLoading(false)
+    }
+  }
+
+  const hasAiAdvice = advisorMode === 'ai' || advisorMode === 'ai-cached'
+  const requestAdvice = () => loadAdvice(hasAiAdvice ? { refresh: true } : {}, true)
+
+  const runApply = async (supp: Supplement, item: AdviceItem) => {
+    setApplyingId(supp.id); setLiveMsg('')
+    try {
+      const ok = await applyAdvice(supp.id, item)
+      if (!ok) { setLiveMsg(`${supp.name} için saat uygulanamadı, tekrar dene.`); return }
+      setLiveMsg(`Uygulandı: ${supp.name} · ${whenLabel(item)}`)
+      await fetchSupplements()
+    } finally { setApplyingId(null) }
+  }
+
+  const chips = profileChips(advisorProfile ?? null)
+  const advisorStatus = advisorLoading
+    ? 'Öneriler hazırlanıyor…'
+    : advisorError
+      ? `AI'ya ulaşılamadı (${advisorError}). Genel kurallar gösteriliyor; tekrar deneyebilirsin.`
+      : advisorMode === 'ai' ? 'AI önerileri hazır. Kartlardaki "Saati uygula" ile planına yazabilirsin.'
+      : advisorMode === 'ai-cached' ? 'AI önerileri son 24 saat içinde hazırlandı.'
+      : advisorMode === 'rules' ? 'Genel kurallar gösteriliyor. Kişisel AI önerileri için "Önerileri al".'
+      : ''
 
   const applySuggestion = (s: CatalogEntry) => {
     setName(s.name)
@@ -293,6 +400,36 @@ export default function SupplementsPage() {
       )}
 
       {/* ── Zaman grupları ── */}
+      {supplements.length > 0 && (
+        <section className="sp-advisor" aria-labelledby="sp-advisor-title" aria-busy={advisorLoading}>
+          <div className="sp-advisor-head">
+            <span className="icon-badge" data-tone="primary" aria-hidden="true"><Sparkles size={20} strokeWidth={1.75} /></span>
+            <div className="sp-advisor-text">
+              <h3 id="sp-advisor-title" className="sp-advisor-title">Kullanım danışmanı</h3>
+              <p className="sp-advisor-sub">Yaş, kilo, boy ve cinsiyetine göre kişisel kullanım önerileri — genel bilgi, tıbbi tavsiye değil.</p>
+            </div>
+            <button type="button" className="sp-advisor-btn" onClick={requestAdvice} disabled={advisorLoading}>
+              {hasAiAdvice ? <RefreshCw size={16} strokeWidth={2} aria-hidden="true" /> : <Sparkles size={16} strokeWidth={2} aria-hidden="true" />}
+              {advisorLoading ? 'Hazırlanıyor…' : advisorError ? 'Tekrar dene' : hasAiAdvice ? 'Yenile' : 'Önerileri al'}
+            </button>
+          </div>
+          {advisorProfile === null ? (
+            <p className="sp-advisor-note">AI profilinle çalışmıyor — öneriler genel kalır. <Link href="/profile" className="sp-advisor-link">Profil&apos;den izin ver</Link></p>
+          ) : advisorProfile && chips.length === 0 ? (
+            <p className="sp-advisor-note">Profilinde yaş, boy, kilo veya cinsiyet yok. <Link href="/profile" className="sp-advisor-link">Profili tamamla</Link></p>
+          ) : chips.length > 0 ? (
+            <ul className="sp-advisor-chips" aria-label="Önerilerde kullanılan profil bilgileri">
+              {chips.map(c => <li key={c} className="sp-chip num">{c}</li>)}
+            </ul>
+          ) : null}
+          {advisorLoading && (
+            <div className="sp-advisor-skel" aria-hidden="true"><span /><span /><span /></div>
+          )}
+          <p className="sp-advisor-status" data-error={advisorError ? 'true' : undefined} aria-live="polite">{advisorStatus}</p>
+        </section>
+      )}
+      <p className="sr-only" aria-live="polite">{liveMsg}</p>
+
       {supplements.length > 0 && <InteractionPanel supplements={supplements.map(s => ({ name: s.name, dosage: s.dosage }))} medications={medications} />}
       {orderedGroups.map(([timeGroup, items]) => {
         const meta = TIME_META[timeGroup] ?? OTHER_TIME
@@ -306,7 +443,7 @@ export default function SupplementsPage() {
             </h3>
             <div className="sp-list">
               {items.map(s => (
-                <div key={s.id} className="sp-card animate-fade-in">
+                <div key={s.id} className="sp-card animate-fade-in" data-has-advice={advice[s.id] ? 'true' : undefined}>
                   <CategoryMark category={findEntry(s.name)?.category} />
                   <div className="sp-card-main">
                     <p className="sp-card-name">{s.name}</p>
@@ -316,6 +453,9 @@ export default function SupplementsPage() {
                       {s.schedule.length > 0 && <span className="sp-chip num"><Icon name="clock" size={16} /> {s.schedule.join(', ')}</span>}
                     </div>
                     <InteractionNotes name={s.name} />
+                    {advice[s.id] && (
+                      <AdviceBlock supp={s} advice={advice[s.id]} busy={applyingId === s.id} onApply={() => runApply(s, advice[s.id])} />
+                    )}
                   </div>
                   <button type="button" onClick={() => deleteSupplement(s.id)} aria-label={`${s.name} çıkar`}
                     className="sp-remove"><Icon name="close" size={20} /></button>

@@ -1,9 +1,12 @@
 'use client'
 
 /**
- * Bugün ekranı (v3) — saate göre selam + tarih, sağda ilerleme halkası ("2/4") ve tek
- * satır özet ("alındı · sıradaki: 21:30"); renk kodlu, katlanabilir saat grupları;
- * ruh hali kartı; tahlil ve performans yalnız veri varsa kart, yoksa tek satır bağlantı.
+ * Bugün ekranı (v3) — "yaşayan" hero kartı: tarih + saate göre selam + tek satır özet
+ * ("alındı · sıradaki: 21:30"), sağda ilerleme halkası ("2/4"); arka planda three.js
+ * aura (yalnız istemcide, dinamik yüklenir; WebGL yoksa token'lı CSS degradesi kalır).
+ * Renk kodlu saat grupları varsayılan KAPALI gelir (sakin açılış), açılan grup
+ * hatırlanır. Ruh hali kartı; tahlil ve performans yalnız veri varsa kart, yoksa tek
+ * satır bağlantı. Kartlarda işaretçi ışığı (--mx/--my, yalnız fare).
  *
  * Veri dürüstlüğü kuralları:
  *  - Uydurma laboratuvar sonucu, sağlık skoru, "kanıt derecesi" YOK.
@@ -18,21 +21,23 @@
  */
 
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import ProfileEditor from '@/components/profile-editor'
 import { DAY_MARKS_KEY as MARKS_KEY, localDayKey, readMarks, readMarksAsync, toggleDayMark, toggleDayMarkAsync } from '@/lib/daymarks'
 import { isRemoteMode } from '@/lib/supabase'
 import { storageNotice } from '@/lib/storage-notice'
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
   COLLAPSED_STORAGE_KEY,
   formatToday,
   greeting,
-  isCollapsed,
+  isGroupCollapsed,
   readCollapsed,
   rowTime,
   summarizeToday,
   todaySummaryLine,
   toggleCollapsed,
+  toneForHour,
   type CollapsedMap,
 } from '@/lib/today'
 import { Check, ChevronDown, Clock3, Ellipsis, Moon, Smile, Sun, SunMedium, Sunset, type LucideIcon } from 'lucide-react'
@@ -56,6 +61,9 @@ import {
 } from '@/lib/profile'
 
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
+
+/* three.js aura yalnız istemcide ve yalnız bu ekranda yüklenir (ilk bundle'a girmez). */
+const HeroAura = dynamic(() => import('@/components/three/hero-aura'), { ssr: false })
 
 /** Kullanıcının kendi "aldım" işaretleri — cihazda, gün bazında. */
 
@@ -110,7 +118,7 @@ function notifyMarks(): void {
   marksListeners.forEach(listener => listener())
 }
 
-/* ── katlanmış saat grupları: { Sabah: true } — SSR'de ve ilk açılışta hepsi açık ── */
+/* ── saat grupları: varsayılan kapalı; kullanıcının açtığı grup { Sabah: false } olarak hatırlanır ── */
 const collapsedListeners = new Set<() => void>()
 let collapsedRawCache: string | null | undefined
 let collapsedCache: CollapsedMap = readCollapsed(null)
@@ -162,13 +170,35 @@ const MOODS = [
   { value: 5, label: 'Harika', tone: 'evening' },
 ] as const
 
-/* İlerleme halkası geometrisi (72px, çizgi 7) */
-const RING_DIM = 72
+/* İlerleme halkası geometrisi (76px, çizgi 7) */
+const RING_DIM = 76
 const RING_STROKE = 7
 const RING_R = (RING_DIM - RING_STROKE) / 2
 const RING_C = 2 * Math.PI * RING_R
 
 const currentHour = () => new Date().getHours()
+
+/* ── kart işaretçi ışığı: --mx/--my yüzde olarak karta yazılır (yalnız fare) ── */
+function useCardSpotlight() {
+  const last = useRef<HTMLElement | null>(null)
+  const reset = useCallback(() => {
+    last.current?.style.removeProperty('--mx')
+    last.current?.style.removeProperty('--my')
+    last.current = null
+  }, [])
+  const onPointerMove = useCallback((event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== 'mouse') return
+    const card = (event.target as Element).closest<HTMLElement>('.dv-card')
+    if (card !== last.current) reset()
+    if (!card) return
+    const rect = card.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    card.style.setProperty('--mx', `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`)
+    card.style.setProperty('--my', `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`)
+    last.current = card
+  }, [reset])
+  return { onPointerMove, onPointerLeave: reset }
+}
 
 const subscribeDay = (callback: () => void) => {
   const timer = window.setInterval(callback, 60_000)
@@ -207,6 +237,7 @@ export default function DashboardPage() {
   const hour = useSyncExternalStore(subscribeDay, currentHour, () => 12)
   const dashboardPrefs = usePreferences().dashboard
   const collapsed = useSyncExternalStore(subscribeCollapsed, collapsedSnapshot, () => SERVER_COLLAPSED)
+  const spotlight = useCardSpotlight()
 
   const [rows, setRows] = useState<ClientSupplement[]>([])
   const [reloadTick, setReloadTick] = useState(0)
@@ -372,54 +403,62 @@ export default function DashboardPage() {
   const emptyInventory = listReady && sortedRows.length === 0
   const today = todayKey ? formatToday(new Date(`${todayKey}T12:00:00`)) : ''
   const showPerformance = dashboardPrefs.showPerformance !== false
+  const heroTone = toneForHour(hour)
 
   if (!mounted) return <div className="p-4" aria-busy="true">Bugün yükleniyor…</div>
   if (remote && remoteProfile === null) return <div className="p-4" aria-busy="true">Bugün yükleniyor…</div>
   if (!profile.onboardingComplete) return <ProfileEditor welcome />
 
   return (
-    <div className="dv-shell">
+    <div className="dv-shell" {...spotlight}>
       <header className="dv-head">
-        <div className="dv-hero">
-          <div className="dv-hello">
-            <h1 className="dv-title">{greeting(hour, profile.displayName)}</h1>
-            <p className="dv-date">{today}</p>
-          </div>
-          {summary.total > 0 && (
-            <div
-              className="dv-ring"
-              role="progressbar"
-              aria-label="Bugün alınanlar"
-              aria-valuemin={0}
-              aria-valuemax={summary.total}
-              aria-valuenow={summary.taken}
-              aria-valuetext={summaryLine}
-            >
-              <svg width={RING_DIM} height={RING_DIM} viewBox={`0 0 ${RING_DIM} ${RING_DIM}`} aria-hidden="true">
-                <circle className="dv-ring-track" cx={RING_DIM / 2} cy={RING_DIM / 2} r={RING_R} strokeWidth={RING_STROKE} fill="none" />
-                <circle
-                  className="dv-ring-fill"
-                  cx={RING_DIM / 2}
-                  cy={RING_DIM / 2}
-                  r={RING_R}
-                  strokeWidth={RING_STROKE}
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeDasharray={RING_C}
-                  strokeDashoffset={RING_C * (1 - summary.percent / 100)}
-                  transform={`rotate(-90 ${RING_DIM / 2} ${RING_DIM / 2})`}
-                />
-              </svg>
-              <span className="dv-ring-num num" aria-hidden="true">{summary.taken}/{summary.total}</span>
+        <div className="dv-hero" data-tone={heroTone}>
+          <HeroAura tone={heroTone} percent={summary.percent} />
+          <span className="dv-hero-veil" aria-hidden="true" />
+          <div className="dv-hero-body">
+            <div className="dv-hello">
+              <p className="dv-date">{today}</p>
+              <h1 className="dv-title">{greeting(hour, profile.displayName)}</h1>
+              {summary.total > 0 && (
+                <p className="dv-summary">
+                  <span className="dv-summary-dot" aria-hidden="true" />
+                  <span className="num">{summaryLine}</span>
+                </p>
+              )}
             </div>
-          )}
+            {summary.total > 0 && (
+              <div className="dv-ring-wrap">
+                <div
+                  className="dv-ring"
+                  role="progressbar"
+                  aria-label="Bugün alınanlar"
+                  aria-valuemin={0}
+                  aria-valuemax={summary.total}
+                  aria-valuenow={summary.taken}
+                  aria-valuetext={summaryLine}
+                >
+                  <svg width={RING_DIM} height={RING_DIM} viewBox={`0 0 ${RING_DIM} ${RING_DIM}`} aria-hidden="true">
+                    <circle className="dv-ring-track" cx={RING_DIM / 2} cy={RING_DIM / 2} r={RING_R} strokeWidth={RING_STROKE} fill="none" />
+                    <circle
+                      className="dv-ring-fill"
+                      cx={RING_DIM / 2}
+                      cy={RING_DIM / 2}
+                      r={RING_R}
+                      strokeWidth={RING_STROKE}
+                      fill="none"
+                      strokeLinecap="round"
+                      strokeDasharray={RING_C}
+                      strokeDashoffset={RING_C * (1 - summary.percent / 100)}
+                      transform={`rotate(-90 ${RING_DIM / 2} ${RING_DIM / 2})`}
+                    />
+                  </svg>
+                  <span className="dv-ring-num num" aria-hidden="true">{summary.taken}/{summary.total}</span>
+                </div>
+                <span className="dv-ring-cap" aria-hidden="true">Bugünkü plan</span>
+              </div>
+            )}
+          </div>
         </div>
-        {summary.total > 0 && (
-          <p className="dv-summary">
-            <span className="dv-summary-dot" aria-hidden="true" />
-            <span className="num">{summaryLine}</span>
-          </p>
-        )}
         {DEMO_MODE && <span className="dv-demo">{storageNotice('demo')}</span>}
       </header>
 
@@ -436,7 +475,7 @@ export default function DashboardPage() {
         {groups.map(g => {
           const meta = SLICE_META[g.name] ?? SLICE_META.Diğer
           const SliceIcon = meta.icon
-          const open = !isCollapsed(collapsed, g.name)
+          const open = !isGroupCollapsed(collapsed, g.name)
           const listId = `tl-list-${meta.tone}`
           return (
             <section key={g.name} className="tl-group" data-tone={meta.tone} aria-labelledby={`tl-${meta.tone}`}>

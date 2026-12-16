@@ -48,16 +48,18 @@ export function rowTime(row: TodayRow): string | null {
 }
 
 /* ── Katlanabilir saat grupları ───────────────────────────────────────
-   Durum localStorage'da { "Sabah": true } biçiminde: true = kapalı. Anahtar yoksa
-   grup AÇIKTIR (varsayılan). Bozuk/yabancı içerik sessizce boş haritaya düşer. */
+   Sakin açılış: gruplar varsayılan KAPALI gelir. Durum localStorage'da
+   { "Sabah": false } biçiminde: false = kullanıcı açtı, true = kapalı. Kayıt yoksa
+   grup kapalıdır. Eski v1 kayıtları ({ X: true }) aynen geçerli kalır.
+   Bozuk/yabancı içerik sessizce boş haritaya (= hepsi kapalı) düşer. */
 
 export const COLLAPSED_STORAGE_KEY = 'biotrack.today.collapsed.v1'
 
-export type CollapsedMap = Readonly<Record<string, true>>
+export type CollapsedMap = Readonly<Record<string, boolean>>
 
 const EMPTY_COLLAPSED: CollapsedMap = Object.freeze({})
 
-/** JSON → { grup: true }. Yalnız boş olmayan string anahtar + `true` değer kabul edilir. */
+/** JSON → { grup: boolean }. Yalnız boş olmayan string anahtar + boolean değer kabul edilir. */
 export function readCollapsed(json: string | null | undefined): CollapsedMap {
   if (!json) return EMPTY_COLLAPSED
   let parsed: unknown
@@ -67,25 +69,38 @@ export function readCollapsed(json: string | null | undefined): CollapsedMap {
     return EMPTY_COLLAPSED
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return EMPTY_COLLAPSED
-  const out: Record<string, true> = {}
+  const out: Record<string, boolean> = {}
   for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-    if (key.trim() && value === true) out[key] = true
+    if (key.trim() && typeof value === 'boolean') out[key] = value
   }
   return Object.keys(out).length ? out : EMPTY_COLLAPSED
 }
 
-/** Grubu çevirir; yeni harita döner (girdi değişmez). Açılan grup haritadan silinir. */
-export function toggleCollapsed(map: CollapsedMap, name: string): CollapsedMap {
-  if (map[name]) {
-    const next: Record<string, true> = { ...map }
-    delete next[name]
-    return next
-  }
-  return { ...map, [name]: true }
+/** Kayıt yoksa kapalı; yalnız açıkça `false` yazılmış grup açıktır. */
+export function isGroupCollapsed(map: CollapsedMap, name: string): boolean {
+  return map[name] !== false
 }
 
-export function isCollapsed(map: CollapsedMap, name: string): boolean {
-  return map[name] === true
+/** Geriye uyumlu takma ad. */
+export const isCollapsed = isGroupCollapsed
+
+/** Grubu çevirir; yeni harita döner (girdi değişmez). Açılan grup `false` olarak yazılır. */
+export function toggleCollapsed(map: CollapsedMap, name: string): CollapsedMap {
+  return { ...map, [name]: !isGroupCollapsed(map, name) }
+}
+
+/* ── Zaman tonu (hero tint + three.js aura'nın ikinci rengi) ─────────── */
+
+export type DayTone = 'morning' | 'midday' | 'evening' | 'night'
+
+/** 05–11 morning · 11–16 midday · 16–21 evening · kalan night. Geçersiz saat → midday. */
+export function toneForHour(hour: number): DayTone {
+  if (!Number.isFinite(hour)) return 'midday'
+  const h = ((Math.floor(hour) % 24) + 24) % 24
+  if (h >= 5 && h < 11) return 'morning'
+  if (h >= 11 && h < 16) return 'midday'
+  if (h >= 16 && h < 21) return 'evening'
+  return 'night'
 }
 
 /** Saate göre selam: 05–11 Günaydın · 12–17 İyi günler · 18–04 İyi akşamlar. Ad yoksa yalnız selam. */
