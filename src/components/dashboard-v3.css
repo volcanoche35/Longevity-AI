@@ -90,7 +90,26 @@
   width: 76px;
   height: 76px;
 }
-.dv-ring svg { display: block; }
+.dv-ring svg { position: relative; z-index: 1; display: block; }
+/* Aura üzerinde okunurluk: halkanın arkasında yumuşak kontrast diski (tam daire, track dahil)
+   + merkezde opak --surface disk; "2/4" mobilde parlak aura üstünde de net okunur. */
+.dv-ring::before,
+.dv-ring::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.dv-ring::before {
+  inset: -4px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  box-shadow: var(--shadow-card);
+}
+.dv-ring::after {
+  inset: 10px;
+  background: var(--surface);
+}
 .dv-ring-cap { font-size: 12px; font-weight: 500; color: var(--text-3); white-space: nowrap; }
 .dv-ring-track { stroke: var(--line); }
 .dv-ring-fill {
@@ -100,6 +119,7 @@
 .dv-ring-num {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
   font-size: 18px;
