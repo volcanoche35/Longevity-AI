@@ -295,6 +295,25 @@ async function main() {
     assert.match(src, /kişiselleştirme iddiasında bulunma/)
   })
 
+  await test('arayüz: takviyeler sayfası danışman kartı + öneri bloğu + aria-live', () => {
+    const page = fs.readFileSync(path.join(ROOT, 'src', 'app', 'supplements', 'page.tsx'), 'utf8')
+    assert.match(page, /getUsageAdvice/)
+    assert.match(page, /applyAdvice/)
+    assert.match(page, /Kullanım danışmanı/)
+    assert.match(page, /Kullanım önerisi/)
+    assert.match(page, /aria-live="polite"/)
+    assert.match(page, /aria-busy/)
+    assert.match(page, /Sparkles/)
+    assert.match(page, /href="\/profile"/)
+  })
+
+  await test('hero halkası aura üstünde okunur: --surface merkez disk + kontrast katmanı', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'src', 'components', 'dashboard-v3.css'), 'utf8')
+    assert.match(css, /\.dv-ring::after\s*\{[^}]*background:\s*var\(--surface\)/)
+    assert.match(css, /\.dv-ring::before\s*\{[^}]*color-mix\(in srgb, var\(--surface\)/)
+    assert.match(css, /\.dv-ring-num\s*\{[^}]*z-index:\s*2/)
+  })
+
   for (const line of results) console.log(line)
   if (process.exitCode) console.log('FAILED: usage-advisor')
   else console.log('ALL PASS: usage-advisor')

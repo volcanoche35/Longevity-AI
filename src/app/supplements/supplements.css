@@ -121,6 +121,104 @@
 }
 .sp-remove:hover { background: var(--alert-soft); color: var(--alert); }
 
+/* ── Kullanım danışmanı kartı ──────────────────────────────────── */
+.sp-advisor {
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background-color: var(--surface);
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--primary) 8%, transparent), transparent 60%);
+  box-shadow: var(--shadow-card);
+}
+.sp-advisor-head { display: flex; align-items: flex-start; gap: 12px; }
+.sp-advisor-text { flex: 1 1 auto; min-width: 0; }
+.sp-advisor-title { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.sp-advisor-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.sp-advisor-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-btn);
+  transition: transform 160ms var(--ease), opacity 160ms var(--ease);
+}
+.sp-advisor-btn:active { transform: scale(.97); }
+.sp-advisor-btn:disabled { opacity: .6; cursor: progress; }
+.sp-advisor-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.sp-advisor-note { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.sp-advisor-link { color: var(--primary-strong); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.sp-advisor-status { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--text-3); }
+.sp-advisor-status:empty { display: none; }
+.sp-advisor-status[data-error='true'] { color: var(--warn); }
+.sp-advisor-skel { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.sp-advisor-skel span { display: block; height: 12px; border-radius: 6px; background: var(--surface-2); }
+.sp-advisor-skel span:nth-child(1) { width: 72%; }
+.sp-advisor-skel span:nth-child(2) { width: 92%; }
+.sp-advisor-skel span:nth-child(3) { width: 54%; }
+
+/* ── Takviye kartında "Kullanım önerisi" bloğu (data-tone → gün dilimi rengi) ── */
+.sp-card[data-has-advice='true'] { align-items: flex-start; }
+.sp-advice {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.sp-advice-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sp-advice-head .icon-badge { width: 28px; height: 28px; }
+.sp-advice-kicker { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 600; color: var(--tone); }
+.sp-advice-tag {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sp-advice-tag[data-source='ai'] { border-color: transparent; background: var(--primary-soft); color: var(--primary-strong); }
+.sp-advice-summary { margin: 8px 0 0; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--text); }
+.sp-advice-why { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.sp-advice-lines { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.sp-advice-lines li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.sp-advice-lines svg { flex: none; margin-top: 1px; color: var(--text-3); }
+.sp-advice-lines li[data-kind='caution'] svg { color: var(--warn); }
+.sp-advice-apply {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 160ms var(--ease), background 160ms var(--ease);
+}
+.sp-advice-apply:hover { border-color: var(--tone); }
+.sp-advice-apply:disabled { opacity: .6; cursor: progress; }
+.sp-advice-applied { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13px; font-weight: 600; color: var(--tone); }
+:is(.sp-advisor-btn, .sp-advice-apply, .sp-advisor-link):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+@media (max-width: 480px) {
+  .sp-advisor-head { flex-wrap: wrap; }
+  .sp-advisor-btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-advisor-btn, .sp-advice-apply { transition: none; }
+}
+
 .sp-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 72px 16px; text-align: center; }
 .sp-empty .icon-badge { width: 56px; height: 56px; border-radius: 18px; margin-bottom: 8px; }
 .sp-empty-title { margin: 0; font-size: 17px; font-weight: 600; color: var(--text); }

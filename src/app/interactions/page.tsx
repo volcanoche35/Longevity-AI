@@ -135,7 +135,7 @@ export default function InteractionsPage() {
                   <li key={`r-${i}`} className="ixp-item ixp-item--rec">
                     <p className="ixp-item__label">{rec.label}</p>
                     <div className="ixp-item__recs">
-                      <p><span className="ixp-item__tag"><Icon name="clock" size={16} /> Zaman</span>{rec.timing}</p>
+                      <p><span className="ixp-item__tag"><Icon name="clock" size={16} /> Zaman</span>{rec.timing}{rec.times.length > 0 && <span className="num"> Örnek plan: {rec.slot === 'Fark etmez' ? '' : `${rec.slot} `}{rec.times.join(', ')}.</span>}</p>
                       <p><span className="ixp-item__tag"><Icon name="utensils" size={16} /> Yiyecek</span>{rec.food}</p>
                       {rec.synergy.length > 0 && (
                         <p><span className="ixp-item__tag"><Icon name="handshake" size={16} /> Sinerji</span>{rec.synergy.join(', ')}</p>
