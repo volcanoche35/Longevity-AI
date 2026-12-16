@@ -60,7 +60,10 @@ forbid('css/conic-gradient', cssFiles, /conic-gradient/i)
 {
   const TOKEN_COLOR = String.raw`(?:var\(--[a-z0-9-]+\)|transparent|color-mix\(in srgb,\s*var\(--[a-z0-9-]+\)\s+\d+%,\s*(?:var\(--[a-z0-9-]+\)|transparent)\))`
   const STOP = new RegExp(`^${TOKEN_COLOR}(?:\\s+-?\\d+(?:\\.\\d+)?(?:%|px))*$`)
-  const DIRECTION = /^(?:-?\d+(?:\.\d+)?deg|to(?:\s+(?:top|bottom|left|right)){1,2}|(?:circle|ellipse)?(?:\s*(?:closest|farthest)-(?:side|corner))?(?:\s*at\s+[a-z0-9%.\s-]+)?)$/
+  // Radial: isteğe bağlı piksel boyut + şekil + "at" konumu; konum token'lı olabilir
+  // (ör. kart işaretçi ışığı: 220px circle at var(--mx, 50%) var(--my, 0%)).
+  const POS = String.raw`(?:-?\d+(?:\.\d+)?(?:%|px)?|left|right|top|bottom|center|var\(--[a-z0-9-]+(?:,\s*-?\d+(?:\.\d+)?(?:%|px)?)?\))`
+  const DIRECTION = new RegExp(String.raw`^(?:-?\d+(?:\.\d+)?deg|to(?:\s+(?:top|bottom|left|right)){1,2}|(?:\d+px\s+)?(?:circle|ellipse)?(?:\s*(?:closest|farthest)-(?:side|corner))?(?:\s*at(?:\s+${POS}){1,2})?)$`)
   /** gradient( ... ) argümanlarını parantez dengesiyle ayırır. */
   const gradientArgs = (line) => {
     const out = []
@@ -302,6 +305,24 @@ const RADIUS_OK = new Set(['0', '6px', '10px', '12px', '14px', '18px', '20px', '
   const dv = fs.readFileSync(path.join(SRC, 'components', 'dashboard-v3.css'), 'utf8')
   checks++
   if (/insani|!important/i.test(dv)) failures.push('[dashboard-v3] override bloğu (!important / "daha insani arayüz") temizlenmeli')
+}
+
+// ── Faz 5: three.js dosyaları ─────────────────────────────────────────
+// src/components/three/** zaten renk/gradient/inline stil kurallarının kapsamında; ek olarak
+// JS'te sayısal hex renk (0xRRGGBB) ve sabit THREE.Color yasak — renkler token'dan (lib/three hariç).
+{
+  const THREE_DIR = path.join(SRC, 'components', 'three')
+  checks++
+  if (!fs.existsSync(THREE_DIR)) failures.push('[three] src/components/three bulunamadı')
+  else {
+    const threeFiles = walk(THREE_DIR, ['.tsx', '.ts']).map(file => ({ file, text: fs.readFileSync(file, 'utf8') }))
+    checks++
+    if (threeFiles.length < 2) failures.push('[three] hero-aura + brand-orb kapsamda olmalı')
+    forbid('three/hex-literal', threeFiles, /\b0x[0-9a-fA-F]{6}\b/)
+    forbid('three/color-literal', threeFiles, /new\s+(?:THREE\.)?Color\(\s*['"\d]/)
+    forbid('three/inline-style', threeFiles, /style=\{\{/)
+    forbid('three/hex', threeFiles, /(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/)
+  }
 }
 
 if (failures.length) {

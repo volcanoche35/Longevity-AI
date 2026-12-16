@@ -32,6 +32,11 @@ html:has(.appbar) {
 .nav-brand .brand-mark { color: var(--primary-strong); }
 .nav-brand--side { gap: 12px; }
 .nav-brand--side .nav-brand-tile { width: 36px; height: 36px; border-radius: 12px; }
+/* Canlı marka orb'u (brand-orb.tsx): hazır olunca statik SVG'nin yerini alır. */
+.nav-brand-tile--orb { position: relative; overflow: hidden; }
+.nav-brand-orb { position: absolute; inset: 0; display: block; width: 36px; height: 36px; opacity: 0; pointer-events: none; transition: opacity 320ms var(--ease); }
+.nav-brand-tile--orb[data-orb='ready'] .nav-brand-orb { opacity: 1; }
+.nav-brand-tile--orb[data-orb='ready'] .brand-mark { opacity: 0; }
 .nav-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .nav-brand--side .nav-brand-name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
 .nav-brand-sub { margin-top: 2px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--text-3); }

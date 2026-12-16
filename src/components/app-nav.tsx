@@ -26,6 +26,7 @@ import {
   type NavItem,
 } from '@/lib/nav'
 import BrandMark from './brand-mark'
+import BrandOrb from './three/brand-orb'
 import './app-nav.css'
 
 const SHAPES: Record<NavIconKind, React.ReactNode> = {
@@ -199,7 +200,8 @@ export function SideNav({ pathname }: { pathname: string }) {
     <aside className="sidenav">
       <Link href="/dashboard" className="sidenav-brand" aria-label={`${BRAND_NAME} · Bugün`}>
         <span className="nav-brand nav-brand--side">
-          <span className="nav-brand-tile" aria-hidden="true"><BrandMark size={22} /></span>
+          {/* Masaüstünde canlı orb (three, dinamik yüklenir); yüklenemezse statik SVG kalır. */}
+          <span className="nav-brand-tile nav-brand-tile--orb" aria-hidden="true"><BrandMark size={22} /><BrandOrb /></span>
           <span className="nav-brand-text">
             <span className="nav-brand-name">{BRAND_NAME}</span>
             <span className="nav-brand-sub">Kişisel takviye defteri</span>
