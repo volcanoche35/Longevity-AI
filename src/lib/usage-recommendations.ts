@@ -11,6 +11,9 @@
  * kelime aramasıyla yapılır. Eşleşme yoksa öneri üretilmez.
  */
 
+/** Önerilen gün dilimi; 'Fark etmez' = belirli bir dilim gerekmez. */
+export type AdviceSlot = 'Sabah' | 'Öğle' | 'Akşam' | 'Gece' | 'Fark etmez'
+
 export interface UsageRecommendation {
   /** Takviye adında aranacak anahtar kelimeler (küçük harf). */
   match: string[]
@@ -25,6 +28,12 @@ export interface UsageRecommendation {
   /** Dikkat / kaçınılması gereken. */
   caution: string
   source: string
+  /** Önerilen gün dilimi (kural tabanlı varsayılan). */
+  slot: AdviceSlot
+  /** Örnek plan saatleri, "HH:MM" (en çok 4). */
+  times: string[]
+  /** Kahve/çay ve diğer takviyelerle zaman ayrımı notları (isteğe bağlı). */
+  spacing?: string[]
 }
 
 function norm(value: string): string {
@@ -46,6 +55,9 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['C vitamini'],
     caution: 'Kalsiyum ve çinko ile aynı anda almaktan kaçın.',
     source: 'NIH ODS — Iron',
+    slot: 'Sabah',
+    times: ['07:30'],
+    spacing: ['Kahve/çaydan 1–2 saat ayrı tut.', 'Kalsiyum ve çinkoyu farklı öğüne bırak.'],
   },
   {
     match: ['kalsiyum', 'calcium'],
@@ -55,6 +67,9 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['D3', 'K2'],
     caution: 'Demir ve çinko ile aynı anda almaktan kaçın.',
     source: 'NIH ODS — Calcium',
+    slot: 'Akşam',
+    times: ['19:30'],
+    spacing: ['Demir ve çinkodan en az 2 saat ayrı al.'],
   },
   {
     match: ['d vitamini', 'vitamin d', 'd3', 'kolekalsiferol', 'cholecalciferol'],
@@ -64,6 +79,8 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['K2', 'Magnezyum'],
     caution: 'Çok yüksek dozda uzun süre kullanmaktan kaçının; düzey takibi önerilir.',
     source: 'NIH ODS — Vitamin D',
+    slot: 'Sabah',
+    times: ['08:00'],
   },
   {
     match: ['k2', 'menaquinon', 'menakinon', 'k vitamini', 'vitamin k', 'mk-7', 'mk7'],
@@ -73,6 +90,8 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['D3'],
     caution: 'Kan sulandırıcı (warfarin) kullanıyorsan hekime danışmadan alma.',
     source: 'NIH ODS — Vitamin K',
+    slot: 'Sabah',
+    times: ['08:00'],
   },
   {
     match: ['magnezyum', 'magnesium'],
@@ -82,6 +101,9 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['D3'],
     caution: 'Çok yüksek dozda kalsiyumla aynı anda almaktan kaçın.',
     source: 'NIH ODS — Magnesium',
+    slot: 'Akşam',
+    times: ['21:30'],
+    spacing: ['Yüksek doz kalsiyumla aynı saate koyma.'],
   },
   {
     match: ['cinko', 'zinc'],
@@ -91,6 +113,9 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['Bakır (uzun süreli kullanımda)'],
     caution: 'Demir ve yüksek doz kalsiyumla aynı anda almaktan kaçın.',
     source: 'NIH ODS — Zinc',
+    slot: 'Sabah',
+    times: ['08:00'],
+    spacing: ['Kahve/çaydan 1–2 saat ayrı tut.', 'Demirle aynı saate koyma.'],
   },
   {
     match: ['c vitamini', 'vitamin c', 'askorbik asit', 'ascorbic acid'],
@@ -100,6 +125,8 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['Demir'],
     caution: 'Yüksek dozda mide hassasiyeti yapabilir; öğünle alınabilir.',
     source: 'NIH ODS — Vitamin C',
+    slot: 'Sabah',
+    times: ['08:00'],
   },
   {
     match: ['b12', 'kobalamin', 'cobalamin', 'b kompleks', 'b-kompleks', 'b vitamini', 'b6'],
@@ -109,6 +136,8 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['Folat'],
     caution: 'Uzun süreli metformin kullananlarda B12 düzeyi takip edilmeli.',
     source: 'NIH ODS — Vitamin B12',
+    slot: 'Sabah',
+    times: ['08:00'],
   },
   {
     match: ['folat', 'folate', 'folik asit', 'folic acid', 'b9', 'metilfolat', 'methylfolate'],
@@ -118,6 +147,8 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['B12'],
     caution: 'Yüksek dozda uzun süre kullanmadan önce B12 düzeyini kontrol ettir.',
     source: 'NIH ODS — Folate',
+    slot: 'Sabah',
+    times: ['08:00'],
   },
   {
     match: ['omega-3', 'omega 3', 'balık yağı', 'balik yagi', 'fish oil', 'epa', 'dha'],
@@ -127,6 +158,8 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['E vitamini (antioksidan denge)'],
     caution: 'Kan sulandırıcı kullanıyorsan hekime danış.',
     source: 'NIH ODS — Omega-3',
+    slot: 'Öğle',
+    times: ['12:30'],
   },
   {
     match: ['koenzim q10', 'coq10', 'ubikinon', 'ubikinol', 'ubiquinone', 'ubiquinol'],
@@ -136,6 +169,8 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['Omega-3'],
     caution: 'Statin kullananlarda düzeyi düşebilir; hekim/eczacıya danış.',
     source: 'NIH ODS — CoQ10',
+    slot: 'Sabah',
+    times: ['08:00'],
   },
   {
     match: ['kreatin', 'creatine'],
@@ -145,6 +180,8 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['Karbonhidrat (alımda hafif destek)'],
     caution: 'Böbrek rahatsızlığında hekime danış.',
     source: 'ISSN pozisyonu',
+    slot: 'Fark etmez',
+    times: ['08:00'],
   },
   {
     match: ['probiyotik', 'probiotic'],
@@ -154,6 +191,8 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['Prebiyotik lif'],
     caution: 'Bağışıklığı baskılanmış kişilerde hekime danış.',
     source: 'Genel mutabakat',
+    slot: 'Sabah',
+    times: ['07:45'],
   },
   {
     match: ['melatonin'],
@@ -163,6 +202,8 @@ export const RECOMMENDATIONS: UsageRecommendation[] = [
     synergy: ['Magnezyum'],
     caution: 'Düzenli ilaç kullananlar hekime danışmalı.',
     source: 'NIH ODS — Melatonin',
+    slot: 'Gece',
+    times: ['22:00'],
   },
 ]
 
